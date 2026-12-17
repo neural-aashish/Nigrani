@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 
 export function AdminUsersPage() {
+  const { user } = useAuth();
+  const isDemoAdmin = Boolean(user?.isDemoAccount);
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState({
@@ -41,6 +44,7 @@ export function AdminUsersPage() {
       const res = await api.get('/admin/users', { params });
       return res.data;
     },
+    enabled: !isDemoAdmin,
   });
 
   const updateMutation = useMutation({
@@ -59,6 +63,27 @@ export function AdminUsersPage() {
       setActionFeedback({ type: 'error', message: getApiErrorMessage(err) });
     },
   });
+
+  if (isDemoAdmin) {
+    return (
+      <div className="border border-[#DCE7E0] bg-white p-8 rounded-[4px] space-y-4 max-w-2xl">
+        <p className="font-mono text-xs uppercase text-[#047857]">Demo Administrator Scope</p>
+        <h1 className="font-display text-2xl font-bold text-[#092218]">
+          Use Author Studio for Showcase Accounts
+        </h1>
+        <p className="text-sm leading-relaxed text-[#435A4F]">
+          Production account approval tables are restricted to full administrators. Use Author Studio
+          to create and manage temporary Citizen, Auditor, and Official showcase accounts and Judge IDs.
+        </p>
+        <Link
+          to="/admin/demo-users"
+          className="inline-flex items-center rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
+        >
+          Open Author &amp; Judge IDs
+        </Link>
+      </div>
+    );
+  }
 
   function openEditor(target) {
     setActionFeedback(null);

@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
+import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 
 export function AdminActivityLogsPage() {
+  const { user } = useAuth();
+  const isDemoAdmin = Boolean(user?.isDemoAccount);
   const [filters, setFilters] = useState({
     search: '',
     actorRole: '',
@@ -23,7 +27,37 @@ export function AdminActivityLogsPage() {
       const res = await api.get('/admin/activity-logs', { params });
       return res.data;
     },
+    enabled: !isDemoAdmin,
   });
+
+  if (isDemoAdmin) {
+    return (
+      <div className="border border-[#DCE7E0] bg-white p-8 rounded-[4px] space-y-4 max-w-2xl">
+        <p className="font-mono text-xs uppercase text-[#047857]">Demo Administrator Scope</p>
+        <h1 className="font-display text-2xl font-bold text-[#092218]">
+          System Activity Logs Restricted
+        </h1>
+        <p className="text-sm leading-relaxed text-[#435A4F]">
+          Organization-wide security logs are reserved for provisioned administrators. Your demo
+          session activity remains visible in Profile &amp; Sessions.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/admin/demo-users"
+            className="inline-flex items-center rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
+          >
+            Open Author &amp; Judge IDs
+          </Link>
+          <Link
+            to="/profile"
+            className="inline-flex items-center rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#F7FAF8]"
+          >
+            My Profile &amp; Sessions
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const logs = logsQuery.data?.data?.logs || [];
   const meta = logsQuery.data?.meta || { page: 1, totalPages: 1, total: 0 };

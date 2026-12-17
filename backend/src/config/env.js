@@ -68,6 +68,7 @@ const rawEnv = {
           process.env.JWT_ACCESS_SECRET || 'test-only-access-secret-32-chars-minimum-01',
         JWT_REFRESH_SECRET:
           process.env.JWT_REFRESH_SECRET || 'test-only-refresh-secret-32-chars-minimum-02',
+        RESEND_API_KEY: process.env.TEST_RESEND_API_KEY || '',
       }
     : {}),
 };

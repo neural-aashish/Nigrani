@@ -54,6 +54,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
       const res = await api.get(`/projects/${encodeURIComponent(id)}/timeline`);
       return res.data?.data;
     },
+    enabled: Boolean(detailQuery.data?.project),
   });
 
   const metaQuery = useQuery({
@@ -62,7 +63,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
       const res = await api.get('/projects/meta');
       return res.data?.data;
     },
-    enabled: isWorkspace && user?.role === 'admin',
+    enabled: isWorkspace && user?.role === 'admin' && Boolean(detailQuery.data?.project),
   });
 
   const evidenceQuery = useQuery({
@@ -71,6 +72,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
       const res = await api.get(`/projects/${encodeURIComponent(id)}/evidence`);
       return res.data?.data?.records || [];
     },
+    enabled: Boolean(detailQuery.data?.project),
   });
 
   const invalidateAll = () => {
@@ -146,6 +148,32 @@ export function ProjectDetailPage({ mode = 'public' }) {
   }
 
   if (detailQuery.isError) {
+    const status = detailQuery.error?.response?.status;
+    if (status === 403 || status === 404) {
+      return shellWrap(
+        <div className="border border-[#DCE7E0] bg-white p-8 rounded-[4px] space-y-4">
+          <p className="font-mono text-xs uppercase text-[#047857]">
+            {status === 403 ? 'Restricted Draft Record' : 'Record Not Found'}
+          </p>
+          <h1 className="font-display text-2xl font-bold text-[#092218]">
+            {status === 403 ? 'This project is currently in Draft status' : 'Project record unavailable'}
+          </h1>
+          <p className="text-sm leading-relaxed text-[#435A4F] max-w-2xl">
+            {getApiErrorMessage(detailQuery.error)}
+          </p>
+          <div className="pt-2">
+            <Link
+              to={backPath}
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Browse Published Projects</span>
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return shellWrap(
       <ErrorState
         title="Unable to load project"
