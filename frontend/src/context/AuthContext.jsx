@@ -57,9 +57,11 @@ export function AuthProvider({ children }) {
 
       try {
         if (!bootstrapRefreshPromise) {
-          bootstrapRefreshPromise = api.post('/auth/refresh').finally(() => {
-            bootstrapRefreshPromise = null;
-          });
+          bootstrapRefreshPromise = api
+            .post('/auth/refresh', undefined, { timeout: 10000 })
+            .finally(() => {
+              bootstrapRefreshPromise = null;
+            });
         }
         const res = await bootstrapRefreshPromise;
         if (!active) return;

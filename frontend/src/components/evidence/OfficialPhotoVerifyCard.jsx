@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { AI_REQUEST_TIMEOUT_MS, api, getApiErrorMessage } from '../../lib/api';
 import { StatusBadge } from '../common/StatusBadge';
 
 function resizeImageFileToDataUrl(file, maxEdge = 1280) {
@@ -133,7 +133,9 @@ export function OfficialPhotoVerifyCard({
 
   const verifyMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await api.post('/evidence/verify-upload', payload);
+      const res = await api.post('/evidence/verify-upload', payload, {
+        timeout: AI_REQUEST_TIMEOUT_MS,
+      });
       return res.data;
     },
     onSuccess: async (res) => {
@@ -164,7 +166,9 @@ export function OfficialPhotoVerifyCard({
 
   const checkDuplicateMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await api.post('/evidence/check-duplicate', payload);
+      const res = await api.post('/evidence/check-duplicate', payload, {
+        timeout: AI_REQUEST_TIMEOUT_MS,
+      });
       return res.data;
     },
     onSuccess: (res) => {

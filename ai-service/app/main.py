@@ -267,6 +267,19 @@ def _compute_visual_metrics(pil_img: Image.Image, ref_img: Image.Image | None) -
     )
 
 
+@app.get("/")
+def read_root():
+    """Return service metadata and direct pointer to /health and /docs."""
+    return {
+        "success": True,
+        "service": "nigrani-ai-service",
+        "status": "operational",
+        "version": app.version,
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health_check():
     """Return live service health and availability of required AI/CV libraries."""

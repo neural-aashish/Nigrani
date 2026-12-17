@@ -315,7 +315,7 @@ export function LandingPage() {
       const res = await api.get('/health');
       return res.data?.data;
     },
-    retry: 1,
+    retry: false,
     staleTime: 30000,
   });
 
@@ -325,7 +325,7 @@ export function LandingPage() {
       const res = await api.get('/projects', { params: { page: 1, limit: 15, sortBy: 'newest' } });
       return res.data?.data;
     },
-    retry: 1,
+    retry: false,
     staleTime: 30000,
   });
 
@@ -436,11 +436,36 @@ export function LandingPage() {
                   <div className="text-right">
                     <p className="font-mono text-xs text-emerald-200/80">AI Service</p>
                     <div className="mt-1.5">
-                      <StatusBadge status={health?.aiService?.status || 'unreachable'} />
+                      <StatusBadge
+                        status={
+                          health?.aiService?.status ||
+                          (healthQuery.isError ? 'unreachable' : 'pending')
+                        }
+                      />
                     </div>
                   </div>
                 </div>
               </div>
+
+              {(healthQuery.isError || projectsPreviewQuery.isError) &&
+              !healthQuery.isFetching &&
+              !projectsPreviewQuery.isFetching ? (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-red-400/40 bg-red-950/50 px-3.5 py-2 text-xs text-red-100">
+                  <span>
+                    Backend API is currently unavailable or restarting.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      healthQuery.refetch();
+                      projectsPreviewQuery.refetch();
+                    }}
+                    className="rounded-[3px] border border-red-300/50 bg-red-900/50 px-2.5 py-1 font-semibold text-white hover:bg-red-800/70 transition-colors cursor-pointer"
+                  >
+                    Retry Connection
+                  </button>
+                </div>
+              ) : null}
             </div>
 
             <div className="lg:col-span-6">

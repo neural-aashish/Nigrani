@@ -27,7 +27,12 @@ import { LandingPage } from './pages/public/LandingPage';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: (failureCount, error) => {
+        if (error?.code === 'ECONNABORTED' || !error?.response) return false;
+        const status = error.response?.status;
+        if (status >= 400 && status < 500) return false;
+        return failureCount < 1;
+      },
       refetchOnWindowFocus: false,
     },
   },

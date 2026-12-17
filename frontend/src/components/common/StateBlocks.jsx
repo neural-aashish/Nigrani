@@ -1,15 +1,30 @@
 import { AlertCircle, Inbox, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export function LoadingState({ label = 'Loading records...' }) {
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsSlow(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div
       role="status"
       aria-live="polite"
       className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] space-y-4"
     >
-      <div className="flex items-center gap-3">
-        <Loader2 className="h-4 w-4 animate-spin text-[#047857]" aria-hidden="true" />
-        <p className="text-sm font-medium text-[#092218]">{label}</p>
+      <div className="space-y-1">
+        <div className="flex items-center gap-3">
+          <Loader2 className="h-4 w-4 animate-spin text-[#047857]" aria-hidden="true" />
+          <p className="text-sm font-medium text-[#092218]">{label}</p>
+        </div>
+        {isSlow ? (
+          <p className="pl-7 text-xs text-[#435A4F]">
+            Still waiting for backend response — cold starts or restarts may take up to 20s before timing out.
+          </p>
+        ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-3" aria-hidden="true">
         <div className="h-16 rounded-[3px] skeleton-sweep sm:col-span-2" />

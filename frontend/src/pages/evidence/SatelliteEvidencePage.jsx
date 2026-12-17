@@ -10,7 +10,7 @@ import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInsp
 import { GisProjectMap } from '../../components/maps/GisProjectMap';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { AI_REQUEST_TIMEOUT_MS, api, getApiErrorMessage } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
 export function SatelliteEvidencePage() {
@@ -50,7 +50,9 @@ export function SatelliteEvidencePage() {
 
   const createCheckinMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await api.post('/evidence', payload);
+      const res = await api.post('/evidence', payload, {
+        timeout: AI_REQUEST_TIMEOUT_MS,
+      });
       return res.data;
     },
     onSuccess: async (res) => {

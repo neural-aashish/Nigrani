@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -69,6 +70,21 @@ export function createApp() {
   app.use('/api', apiLimiter);
 
   app.use('/api/health', healthRoutes);
+  app.use('/api', (req, _res, next) => {
+    if (req.path === '/auth/capabilities') {
+      return next();
+    }
+    if (mongoose.connection.readyState !== 1) {
+      return next(
+        new AppError(
+          503,
+          'DATABASE_UNAVAILABLE',
+          'Database is currently disconnected. Verify MONGODB_URI and Atlas network access.'
+        )
+      );
+    }
+    return next();
+  });
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/admin', adminRoutes);

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { AI_REQUEST_TIMEOUT_MS, api, getApiErrorMessage } from '../../lib/api';
 
 function resizeImageFileToDataUrl(file, maxEdge = 1280) {
   return new Promise((resolve, reject) => {
@@ -111,7 +111,9 @@ export function OfficialProgressUploadCard({
 
   const saveProgressMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await api.post('/evidence/verify-upload', payload);
+      const res = await api.post('/evidence/verify-upload', payload, {
+        timeout: AI_REQUEST_TIMEOUT_MS,
+      });
       return res.data;
     },
     onSuccess: async (res, variables) => {

@@ -21,10 +21,14 @@ function resolveApiBaseUrl() {
   return withScheme.endsWith('/api') ? withScheme : `${withScheme}/api`;
 }
 
+export const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
+export const AI_REQUEST_TIMEOUT_MS = 65000;
+
 const API_BASE_URL = resolveApiBaseUrl();
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: DEFAULT_REQUEST_TIMEOUT_MS,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -100,12 +104,18 @@ api.interceptors.response.use(
 );
 
 export function getApiErrorMessage(err, fallback = 'An unexpected error occurred') {
-  return (
-    err?.response?.data?.error?.message ||
-    err?.response?.data?.message ||
-    err?.message ||
-    fallback
-  );
+  const apiMessage =
+    err?.response?.data?.error?.message || err?.response?.data?.message;
+  if (apiMessage) {
+    return apiMessage;
+  }
+  if (err?.code === 'ECONNABORTED' || /timeout/i.test(err?.message || '')) {
+    return 'Request timed out (20s). The Nigrani backend service may be offline or restarting — please retry shortly.';
+  }
+  if (!err?.response && err?.request) {
+    return 'Cannot reach the Nigrani backend API right now. Please check backend service status and retry.';
+  }
+  return err?.message || fallback;
 }
 
 export function getApiErrorCode(err) {
