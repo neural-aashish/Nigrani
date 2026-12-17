@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { DroneProvider } from './models/DroneProvider.js';
 import { Project } from './models/Project.js';
 import { User } from './models/User.js';
 import { seedPhase2 } from './scripts/seedPhase2.js';
@@ -9,17 +10,18 @@ import { seedUsers } from './scripts/seedUsers.js';
 async function ensureDemoSeeded() {
   if (!env.AUTO_SEED_DEMO || env.NODE_ENV === 'test') return;
 
-  const [demoUsersCount, demoProjectsCount] = await Promise.all([
+  const [demoUsersCount, demoProjectsCount, droneCount] = await Promise.all([
     User.countDocuments({ isDemoAccount: true }),
     Project.countDocuments({ isDemoData: true }),
+    DroneProvider.countDocuments({ isDemoData: true }),
   ]);
 
   if (demoUsersCount === 0) {
     console.log('AUTO_SEED_DEMO: Seeding initial Author & Judge accounts...');
     await seedUsers({ manageConnection: false });
   }
-  if (demoProjectsCount === 0) {
-    console.log('AUTO_SEED_DEMO: Seeding initial projects and satellite geo-evidence...');
+  if (demoProjectsCount === 0 || droneCount === 0) {
+    console.log('AUTO_SEED_DEMO: Seeding initial projects, satellite evidence, and drone providers...');
     await seedPhase2({ manageConnection: false });
   }
 }

@@ -3,7 +3,9 @@ import mongoose from 'mongoose';
 export const EVIDENCE_STAGES = ['Before', 'During', 'After'];
 export const AI_VERDICTS = [
   'Verified Match',
+  'Duplicate Detected',
   'Coordinate Drift',
+  'Blurry / Low Quality',
   'Progress Mismatch',
   'Pending Review',
 ];
@@ -95,8 +97,16 @@ const geoEvidenceSchema = new mongoose.Schema(
         enum: AI_VERDICTS,
         default: 'Pending Review',
       },
+      authenticityScore: { type: Number, min: 0, max: 100, default: 86 },
+      blurScore: { type: Number, default: null },
       ssimScore: { type: Number, min: 0, max: 1, default: 0.84 },
       duplicateMatchFound: { type: Boolean, default: false },
+      matchedProjectId: { type: String, trim: true, default: '' },
+      matchedRecordId: { type: String, trim: true, default: '' },
+      similarityPct: { type: Number, min: 0, max: 100, default: 0 },
+      exifDetected: { type: Boolean, default: false },
+      engine: { type: String, trim: true, default: 'Nigrani AI Screening' },
+      findings: { type: [String], default: [] },
       notes: { type: String, trim: true, maxlength: 800, default: '' },
     },
     auditorReview: {

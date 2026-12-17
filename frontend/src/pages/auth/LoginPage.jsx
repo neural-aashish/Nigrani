@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { OtpCodeInput } from '../../components/auth/OtpCodeInput';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorCode, getApiErrorMessage } from '../../lib/api';
 
 const AUTHOR_ACCOUNT = {
@@ -32,6 +33,7 @@ const JUDGE_IDS = [
 
 export function LoginPage() {
   const { login, requestOtp, verifyOtp, demoLogin } = useAuth();
+  const { tx } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -200,10 +202,13 @@ export function LoginPage() {
             />
             <div>
               <h1 className="font-display text-2xl font-bold text-[#092218]">
-                Sign in to Nigrani
+                {tx('Sign in to Nigrani', 'निगरानी पोर्टल में लॉगिन करें')}
               </h1>
               <p className="mt-1 text-sm leading-relaxed text-[#435A4F]">
-                Verify with a random 6-digit Resend OTP, your password, or an Author / Judge ID.
+                {tx(
+                  'Verify with a random 6-digit Resend OTP, your password, or an Author / Judge ID.',
+                  '6-अंकीय Resend OTP कोड, पासवर्ड या ऑथर / जज आईडी से प्रवेश करें।'
+                )}
               </p>
             </div>
           </div>

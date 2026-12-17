@@ -1,16 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Plus, Search } from 'lucide-react';
+import { AlertTriangle, List, Map, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 import { EmptyState, ErrorState, LoadingState } from '../common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../common/StatusBadge';
+import { GisProjectMap } from '../maps/GisProjectMap';
 
 export function ProjectListView({ mode = 'public', userRole = null }) {
+  const { tx } = useLanguage();
   const isWorkspace = mode === 'workspace';
   const canCreate = isWorkspace && (userRole === 'official' || userRole === 'admin');
   const detailPrefix = isWorkspace ? '/workspace/projects' : '/projects';
+  const [viewMode, setViewMode] = useState('list');
 
   const [filters, setFilters] = useState({
     search: '',
@@ -70,23 +74,54 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#044E31] sm:text-3xl">
-            {isWorkspace ? 'Infrastructure Project Registry' : 'Public Infrastructure Explorer'}
+            {isWorkspace
+              ? tx('GIS & Infrastructure Project Registry', 'GIS एवं अवसंरचना परियोजना रजिस्ट्री')
+              : tx('Public GIS & Infrastructure Explorer', 'सार्वजनिक GIS व अवसंरचना मानचित्र')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Browse registered public works, sanctioned budgets, expenditure progress, and verified
-            status timelines.
+            {tx(
+              'Browse registered public works on the interactive GIS map or financial ledger table.',
+              'इंटरैक्टिव GIS मानचित्र या वित्तीय लेज़र पर पंजीकृत सार्वजनिक कार्य देखें।'
+            )}
           </p>
         </div>
 
-        {canCreate ? (
-          <Link
-            to="/workspace/projects/new"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] transition-colors self-start sm:self-auto"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Register Project</span>
-          </Link>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <div className="inline-flex rounded-[4px] border border-[#DCE7E0] bg-white p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
+                viewMode === 'list' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#092218]'
+              }`}
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tx('Registry Table', 'तालिका सूची')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('map')}
+              aria-pressed={viewMode === 'map'}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
+                viewMode === 'map' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#092218]'
+              }`}
+            >
+              <Map className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tx('GIS Map View', 'GIS मानचित्र')}</span>
+            </button>
+          </div>
+
+          {canCreate ? (
+            <Link
+              to="/workspace/projects/new"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] transition-colors"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>{tx('Register Project', 'परियोजना जोड़ें')}</span>
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
@@ -267,9 +302,11 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
         />
       ) : projects.length === 0 ? (
         <EmptyState
-          title="No projects matched your filters"
-          description="Try broadening your district, category, or status filters."
+          title={tx('No projects matched your filters', 'कोई परियोजना फ़िल्टर से मेल नहीं खाती')}
+          description={tx('Try broadening your district, category, or status filters.', 'कृपया जिला, श्रेणी या स्थिति फ़िल्टर बदलें।')}
         />
+      ) : viewMode === 'map' ? (
+        <GisProjectMap projects={projects} detailPrefix={detailPrefix} />
       ) : (
         <div className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
           <div className="overflow-x-auto">

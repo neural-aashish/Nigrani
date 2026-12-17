@@ -342,8 +342,11 @@ export function SatelliteInspectorPanel({
               icon={ShieldCheck}
               label="Perceptual Hash"
               value={`pHash ${field.perceptualHash} · ${
-                ai.duplicateMatchFound ? 'Duplicate alert' : 'Unique across registry'
+                ai.duplicateMatchFound
+                  ? `Duplicate (${ai.similarityPct || 100}% match with ${ai.matchedProjectId || 'registry'})`
+                  : 'Unique across registry'
               }`}
+              highlight={ai.duplicateMatchFound ? 'text-[#B91C1C]' : 'text-[#047857]'}
               mono
             />
           </div>
@@ -351,9 +354,11 @@ export function SatelliteInspectorPanel({
           {ai.notes ? (
             <div
               className={`border-t px-4 py-3.5 sm:px-5 text-xs leading-relaxed flex items-start gap-2 ${
-                ai.verdict === 'Verified Match'
-                  ? 'border-[#DCE7E0] bg-[#ECFDF5]/60 text-[#064E3B]'
-                  : 'border-amber-200 bg-amber-50 text-[#92400E]'
+                ai.duplicateMatchFound
+                  ? 'border-red-300 bg-red-50 text-[#991B1B]'
+                  : ai.verdict === 'Verified Match'
+                    ? 'border-[#DCE7E0] bg-[#ECFDF5]/60 text-[#064E3B]'
+                    : 'border-amber-200 bg-amber-50 text-[#92400E]'
               }`}
             >
               {ai.verdict === 'Verified Match' ? (

@@ -10,6 +10,7 @@ import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import directoryRoutes from './routes/directory.routes.js';
+import droneRoutes from './routes/drone.routes.js';
 import evidenceRoutes from './routes/evidence.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import projectRoutes from './routes/project.routes.js';
@@ -48,7 +49,14 @@ export function createApp() {
     app.use(morgan('dev'));
   }
 
-  app.use(express.json({ limit: '1mb' }));
+  const jsonStandard = express.json({ limit: '1mb' });
+  const jsonUpload = express.json({ limit: '8mb' });
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api/evidence/')) {
+      return jsonUpload(req, res, next);
+    }
+    return jsonStandard(req, res, next);
+  });
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());
 
@@ -60,6 +68,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/evidence', evidenceRoutes);
+  app.use('/api/drones', droneRoutes);
   app.use('/api', directoryRoutes);
 
   app.use(notFoundHandler);

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ParallaxFrame, ScrollReveal } from '../../components/common/MotionPrimitives';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
@@ -303,6 +304,7 @@ function StageVisualStage({ stage }) {
 
 export function LandingPage() {
   const { isAuthenticated, user } = useAuth();
+  const { tx } = useLanguage();
   const [activeStageIndex, setActiveStageIndex] = useState(0);
   const [heroBaseline, setHeroBaseline] = useState(false);
 
@@ -343,21 +345,28 @@ export function LandingPage() {
             <div className="lg:col-span-6">
               <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.05]">
                 <span className="reveal-line-wrap">
-                  <span className="reveal-line">Public works verified</span>
+                  <span className="reveal-line">
+                    {tx('Public works verified', 'सार्वजनिक निर्माण कार्यों का')}
+                  </span>
                 </span>
                 <span className="reveal-line-wrap">
                   <span className="reveal-line reveal-line-delay-1">
-                    by satellite &amp; field proof.
+                    {tx('by satellite & field proof.', 'सैटेलाइट व AI फ़ोटो सत्यापन।')}
                   </span>
                 </span>
               </h1>
 
               <p className="animate-settle-delay mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-emerald-100/90">
                 <strong className="font-semibold text-white">
-                  Every Project. Every Rupee. Every Ground Reality.
+                  {tx(
+                    'Every Project. Every Rupee. Every Ground Reality.',
+                    'हर परियोजना। हर रुपया। हर ज़मीनी हकीकत।'
+                  )}
                 </strong>{' '}
-                Nigrani links Panchayat coordinates, satellite orthophotos, geo-tagged inspection
-                photographs, and treasury tranches in one auditable public ledger.
+                {tx(
+                  'Nigrani links Panchayat GIS coordinates, satellite orthophotos, AI duplicate-checked photographs, drone partners, and treasury tranches in one auditable public ledger.',
+                  'निगरानी ग्राम पंचायत के GIS मानचित्र, सैटेलाइट चित्र, AI डुप्लीकेट फ़ोटो जांच, ड्रोन सर्वे प्रदाताओं और बजट किस्तों को एक पारदर्शी लेज़र में जोड़ता है।'
+                )}
               </p>
 
               <div className="animate-settle-delay mt-7 flex flex-wrap items-center gap-2.5">
@@ -365,7 +374,7 @@ export function LandingPage() {
                   to="/projects"
                   className="inline-flex items-center gap-2 rounded-[4px] bg-white px-4 py-2.5 text-sm font-semibold text-[#033624] hover:bg-emerald-50 transition-colors active:scale-[0.985]"
                 >
-                  <span>Explore Public Projects</span>
+                  <span>{tx('Explore GIS & Projects', 'GIS मानचित्र व परियोजनाएं')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
@@ -374,7 +383,7 @@ export function LandingPage() {
                     to={ROLE_HOME_PATHS[user.role] || '/profile'}
                     className="inline-flex items-center rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
                   >
-                    Open {user.role} workspace
+                    {tx(`Open ${user.role} workspace`, 'कार्यक्षेत्र खोलें')}
                   </Link>
                 ) : (
                   <>
@@ -383,13 +392,13 @@ export function LandingPage() {
                       className="inline-flex items-center gap-2 rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
                     >
                       <KeyRound className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-                      <span>Sign In / Judge ID</span>
+                      <span>{tx('Sign In / Judge ID', 'लॉगिन / जज आईडी')}</span>
                     </Link>
                     <Link
-                      to="/register"
+                      to="/drones"
                       className="inline-flex items-center rounded-[4px] px-3 py-2.5 text-sm font-medium text-emerald-100 hover:text-white transition-colors"
                     >
-                      Register via OTP
+                      {tx('Drone Survey Connect →', 'ड्रोन सर्वे कनेक्ट →')}
                     </Link>
                   </>
                 )}
@@ -569,17 +578,23 @@ export function LandingPage() {
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl font-bold text-[#092218] sm:text-3xl">
-              Five verification stages linking imagery, coordinates, and funds
+              {tx(
+                'Five verification stages linking imagery, coordinates, and funds',
+                'सैटेलाइट चित्र, AI फ़ोटो जांच, निर्देशांक और बजट के पाँच सत्यापन चरण'
+              )}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#435A4F]">
-              Switch stages to inspect the live visual evidence contract and governance guardrails.
+              {tx(
+                'Switch stages to inspect the live visual evidence contract, AI duplicate check, and governance guardrails.',
+                'प्रत्येक चरण का लाइव साक्ष्य अनुबंध, AI डुप्लीकेट जांच और शासन सुरक्षा देखने के लिए टैब बदलें।'
+              )}
             </p>
           </div>
           <Link
-            to="/about"
+            to="/drones"
             className="text-sm font-semibold text-[#047857] hover:text-[#033624] shrink-0"
           >
-            System architecture →
+            {tx('Connect with Drone Survey Operators →', 'ड्रोन सर्वे ऑपरेटरों से जुड़ें →')}
           </Link>
         </div>
 

@@ -4,6 +4,7 @@ import { ProtectedRoute, PublicOnlyRoute } from './components/auth/ProtectedRout
 import { AppShell } from './components/layout/AppShell';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AdminActivityLogsPage } from './pages/admin/AdminActivityLogsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -12,6 +13,7 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { RoleDashboardPage } from './pages/dashboard/RoleDashboardPage';
+import { DroneProvidersPage } from './pages/drones/DroneProvidersPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
 import { DirectoryPage } from './pages/projects/DirectoryPage';
 import { ProjectCreatePage } from './pages/projects/ProjectCreatePage';
@@ -55,72 +57,76 @@ function NotFoundPage() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/projects" element={<ProjectsListPage mode="public" />} />
-              <Route path="/projects/:id" element={<ProjectDetailPage mode="public" />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/projects" element={<ProjectsListPage mode="public" />} />
+                <Route path="/projects/:id" element={<ProjectDetailPage mode="public" />} />
+                <Route path="/drones" element={<DroneProvidersPage mode="public" />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-              <Route element={<PublicOnlyRoute />}>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
+                <Route element={<PublicOnlyRoute />}>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                </Route>
+
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-
-            <Route element={<ProtectedRoute allowedRoles={['official']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/official/dashboard" element={<RoleDashboardPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['official']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/official/dashboard" element={<RoleDashboardPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['auditor']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/auditor/dashboard" element={<RoleDashboardPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['auditor']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/auditor/dashboard" element={<RoleDashboardPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['citizen']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/citizen/dashboard" element={<RoleDashboardPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['citizen']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/citizen/dashboard" element={<RoleDashboardPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/admin/dashboard" element={<RoleDashboardPage />} />
-                <Route path="/admin/users" element={<AdminUsersPage />} />
-                <Route path="/admin/demo-users" element={<AdminDemoUsersPage />} />
-                <Route path="/admin/activity-logs" element={<AdminActivityLogsPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/admin/dashboard" element={<RoleDashboardPage />} />
+                  <Route path="/admin/users" element={<AdminUsersPage />} />
+                  <Route path="/admin/demo-users" element={<AdminDemoUsersPage />} />
+                  <Route path="/admin/activity-logs" element={<AdminActivityLogsPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['official', 'admin']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/workspace/projects/new" element={<ProjectCreatePage />} />
-                <Route path="/workspace/projects/:id/edit" element={<ProjectEditPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['official', 'admin']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/workspace/projects/new" element={<ProjectCreatePage />} />
+                  <Route path="/workspace/projects/:id/edit" element={<ProjectEditPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['admin', 'official', 'auditor', 'citizen']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
-                <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
-                <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
-                <Route path="/workspace/directory" element={<DirectoryPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
+              <Route element={<ProtectedRoute allowedRoles={['admin', 'official', 'auditor', 'citizen']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
+                  <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
+                  <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
+                  <Route path="/workspace/drones" element={<DroneProvidersPage mode="workspace" />} />
+                  <Route path="/workspace/directory" element={<DirectoryPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                </Route>
               </Route>
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

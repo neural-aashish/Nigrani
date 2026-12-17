@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Radar,
   Satellite,
   ShieldCheck,
   UserCog,
@@ -17,7 +18,9 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { BrandMark } from '../common/BrandMark';
+import { LanguageSwitch } from '../common/LanguageSwitch';
 import { GlobalQueryLoadingBar } from '../common/MotionPrimitives';
 import { DemoBadge, RoleBadge } from '../common/StatusBadge';
 
@@ -31,13 +34,15 @@ const ROUTE_TITLES = {
   '/citizen/dashboard': 'Citizen Transparency Workspace',
   '/workspace/projects': 'Infrastructure Project Registry',
   '/workspace/projects/new': 'Register Infrastructure Project',
-  '/workspace/evidence': 'Satellite & Geo-Tagged Evidence',
+  '/workspace/evidence': 'Satellite, GIS & AI Photo Verify',
+  '/workspace/drones': 'Drone Survey Connect',
   '/workspace/directory': 'Panchayats & Contractors',
   '/profile': 'Profile & Active Sessions',
 };
 
 export function AppShell() {
   const { user, logout } = useAuth();
+  const { tx } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -63,28 +68,28 @@ export function AppShell() {
 
   const navItems = [
     {
-      label: 'Role Dashboard',
+      label: tx('Role Dashboard', 'मुख्य डैशबोर्ड'),
       to: homePath,
       icon: LayoutDashboard,
     },
     ...(user?.role === 'citizen' || user?.role === 'auditor'
       ? [
           {
-            label: 'Satellite & Geo-Evidence',
+            label: tx('Satellite & Geo-Evidence', 'सैटेलाइट व भू-साक्ष्य'),
             to: '/workspace/evidence',
             icon: Satellite,
           },
         ]
       : []),
     {
-      label: 'Projects',
+      label: tx('GIS & Projects', 'GIS व परियोजनाएं'),
       to: '/workspace/projects',
       icon: FolderKanban,
     },
     ...(user?.role === 'official' || (user?.role === 'admin' && !isDemoAdmin)
       ? [
           {
-            label: 'Register Project',
+            label: tx('Register Project', 'नई परियोजना जोड़ें'),
             to: '/workspace/projects/new',
             icon: FolderPlus,
           },
@@ -93,33 +98,38 @@ export function AppShell() {
     ...(user?.role === 'official' || user?.role === 'admin'
       ? [
           {
-            label: 'Satellite & Geo-Evidence',
+            label: tx('Satellite & AI Photo Verify', 'सैटेलाइट व AI फ़ोटो जांच'),
             to: '/workspace/evidence',
             icon: Satellite,
           },
         ]
       : []),
     {
-      label: 'Panchayats & Contractors',
+      label: tx('Drone Survey Connect', 'ड्रोन सर्वे कनेक्ट'),
+      to: '/workspace/drones',
+      icon: Radar,
+    },
+    {
+      label: tx('Panchayats & Contractors', 'ग्राम पंचायत व ठेकेदार'),
       to: '/workspace/directory',
       icon: Building2,
     },
     ...(user?.role === 'admin'
       ? [
           {
-            label: 'Author & Judge IDs',
+            label: tx('Author & Judge IDs', 'ऑथर व जज आईडी'),
             to: '/admin/demo-users',
             icon: KeyRound,
           },
           ...(!isDemoAdmin
             ? [
                 {
-                  label: 'Users & Approvals',
+                  label: tx('Users & Approvals', 'उपयोगकर्ता व स्वीकृति'),
                   to: '/admin/users',
                   icon: Users,
                 },
                 {
-                  label: 'Activity Logs',
+                  label: tx('Activity Logs', 'गतिविधि लॉग'),
                   to: '/admin/activity-logs',
                   icon: Activity,
                 },
@@ -128,7 +138,7 @@ export function AppShell() {
         ]
       : []),
     {
-      label: 'Profile & Sessions',
+      label: tx('Profile & Sessions', 'प्रोफ़ाइल व सत्र'),
       to: '/profile',
       icon: UserCog,
     },
@@ -264,11 +274,12 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            <LanguageSwitch />
             <Link
               to="/about"
               className="hidden sm:inline-block text-xs font-medium text-[#435A4F] hover:text-[#047857]"
             >
-              Architecture
+              {tx('Architecture', 'संरचना')}
             </Link>
             <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-xs text-[#064E3B]">
               {user?.department || user?.role}

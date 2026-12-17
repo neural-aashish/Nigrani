@@ -32,3 +32,37 @@ export const createEvidenceSchema = z.object({
   deviceModel: z.string().trim().max(120).optional().default('Field Mobile GPS · EXIF v2.3'),
   notes: z.string().trim().max(600).optional().default(''),
 });
+
+export const verifyUploadEvidenceSchema = z.object({
+  projectId: z.string().trim().min(3).max(40),
+  title: z.string().trim().min(3).max(200),
+  stage: z.enum(EVIDENCE_STAGES).default('After'),
+  imageDataUrl: z
+    .string()
+    .trim()
+    .min(32)
+    .max(8_000_000)
+    .refine(
+      (val) => /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val),
+      'Upload a valid JPEG, PNG, or WebP photograph'
+    ),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+  deviceModel: z.string().trim().max(120).optional().default('Official Site Upload · Web Portal'),
+  notes: z.string().trim().max(600).optional().default(''),
+});
+
+export const checkDuplicateSchema = z.object({
+  projectId: z.string().trim().max(40).optional(),
+  imageDataUrl: z
+    .string()
+    .trim()
+    .min(32)
+    .max(8_000_000)
+    .refine(
+      (val) => /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val),
+      'Upload a valid JPEG, PNG, or WebP photograph'
+    ),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+});

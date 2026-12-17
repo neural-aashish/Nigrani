@@ -1,3 +1,5 @@
+import { useLanguage } from '../../context/LanguageContext';
+
 const STATUS_STYLES = {
   active: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   pending: 'border-amber-200 bg-amber-50 text-[#B45309]',
@@ -21,6 +23,8 @@ const STATUS_STYLES = {
   verified: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   'verified match': 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   flagged: 'border-red-300 bg-red-50 text-[#B91C1C]',
+  'duplicate detected': 'border-red-400 bg-red-50 text-[#991B1B]',
+  'blurry / low quality': 'border-amber-300 bg-amber-50 text-[#92400E]',
   'progress mismatch': 'border-red-300 bg-red-50 text-[#B91C1C]',
   'coordinate drift': 'border-amber-300 bg-amber-50 text-[#B45309]',
   unreviewed: 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]',
@@ -53,33 +57,38 @@ const ROLE_LABELS = {
 };
 
 export function StatusBadge({ status }) {
+  const { translateStatus } = useLanguage();
   const key = String(status || '').toLowerCase();
   const classes = STATUS_STYLES[key] || 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]';
+  const rawLabel = STATUS_LABELS[key] || status;
   return (
     <span
       className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
     >
-      {STATUS_LABELS[key] || status}
+      {translateStatus(key === 'active' || key === 'pending' || key === 'suspended' || key === 'rejected' ? key : rawLabel)}
     </span>
   );
 }
 
 export function RoleBadge({ role }) {
+  const { translateStatus, lang } = useLanguage();
   const key = String(role || '').toLowerCase();
   const classes = ROLE_STYLES[key] || 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]';
+  const enLabel = ROLE_LABELS[key] || role;
   return (
     <span
       className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
     >
-      {ROLE_LABELS[key] || role}
+      {lang === 'hi' ? translateStatus(key) : enLabel}
     </span>
   );
 }
 
-export function DemoBadge({ label = 'Demonstration Data' }) {
+export function DemoBadge({ label }) {
+  const { tx } = useLanguage();
   return (
     <span className="inline-flex items-center rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-medium text-[#92400E]">
-      {label}
+      {label || tx('Demonstration Data', 'प्रदर्शन डेटा')}
     </span>
   );
 }

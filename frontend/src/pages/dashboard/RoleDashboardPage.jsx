@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, KeyRound, Satellite } from 'lucide-react';
+import { ArrowRight, KeyRound, Radar, Satellite } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
@@ -17,6 +18,7 @@ function formatTimestamp(iso) {
 
 export function RoleDashboardPage() {
   const { user } = useAuth();
+  const { tx } = useLanguage();
   const isAdmin = user?.role === 'admin';
   const isDemoAdmin = isAdmin && Boolean(user?.isDemoAccount);
 
@@ -70,7 +72,7 @@ export function RoleDashboardPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-2xl font-bold text-[#092218]">
-              Welcome, {user?.name}
+              {tx('Welcome,', 'स्वागत है,')} {user?.name}
             </h1>
             <RoleBadge role={user?.role} />
             <StatusBadge status={user?.accountStatus} />
@@ -79,7 +81,7 @@ export function RoleDashboardPage() {
           <p className="mt-1.5 text-sm text-[#435A4F]">
             {user?.department
               ? `${user.department}${user.designation ? ` — ${user.designation}` : ''}`
-              : overview?.phase?.current || 'Nigrani Workspace'}
+              : overview?.phase?.current || tx('Nigrani Workspace', 'निगरानी कार्यक्षेत्र')}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ export function RoleDashboardPage() {
               to="/workspace/projects/new"
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors"
             >
-              <span>Register Project</span>
+              <span>{tx('Register Project', 'परियोजना जोड़ें')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : (
@@ -97,10 +99,17 @@ export function RoleDashboardPage() {
               to="/workspace/projects"
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors"
             >
-              <span>Browse Projects</span>
+              <span>{tx('GIS & Projects', 'GIS व परियोजनाएं')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
+          <Link
+            to="/workspace/drones"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
+          >
+            <Radar className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+            <span>{tx('Drone Connect', 'ड्रोन कनेक्ट')}</span>
+          </Link>
           {isAdmin ? (
             <Link
               to="/admin/demo-users"

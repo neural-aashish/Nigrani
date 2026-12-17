@@ -5,6 +5,8 @@ import { ActivityLog } from '../models/ActivityLog.js';
 import { Budget } from '../models/Budget.js';
 import { Contractor } from '../models/Contractor.js';
 import { Counter } from '../models/Counter.js';
+import { DroneProvider } from '../models/DroneProvider.js';
+import { DroneRequest } from '../models/DroneRequest.js';
 import { GeoEvidence } from '../models/GeoEvidence.js';
 import { Panchayat } from '../models/Panchayat.js';
 import { Project } from '../models/Project.js';
@@ -579,7 +581,7 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       polygon: [[12, 86], [28, 86], [88, 14], [74, 14]],
       pin: [54, 48],
       sha256: 'b9a4f1c80e24981ab02f79d47c8e9012f7e49c6e811245b9a4f1c80e249883d1',
-      pHash: 'f8d4c2a19073b6e2',
+      pHash: 'd029a492cb5e7a75',
     },
     'NGR-RJ-2026-0002': {
       title: 'Chaksu Ward 4 Stormwater & Embankment Reservoir Inspection',
@@ -603,7 +605,7 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       polygon: [[24, 34], [54, 24], [76, 36], [68, 72], [32, 66]],
       pin: [50, 52],
       sha256: '0e25d4c19f701a884c3902a17e6b4300192fa1c7388201a50e25d4c19f70c51a',
-      pHash: '9c61e3b47820d1a9',
+      pHash: 'cfb493e8f2c92438',
     },
     'NGR-RJ-2026-0003': {
       title: 'Danta Ramgarh Overhead Tank · Incomplete Staging vs 82% Expenditure',
@@ -627,7 +629,7 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       polygon: [[34, 36], [64, 36], [64, 66], [34, 66]],
       pin: [51, 50],
       sha256: '452c90b7d1128ae4e7a002c6c5f9b4d09811ee4320f9b111452c90b7d112912e',
-      pHash: '3a7f81c209e4d510',
+      pHash: 'e4f1ce1a906b19f8',
     },
     'NGR-RJ-2026-0004': {
       title: 'Mandore School Science Block · Roof Slab & Ramp Verification',
@@ -651,7 +653,7 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       polygon: [[46, 26], [82, 26], [82, 54], [46, 54]],
       pin: [64, 42],
       sha256: '71f892d4a5c88031227bc190fe44871290ac2117bc83091f71f892d4a5c8899a',
-      pHash: 'c209f4e18b73a615',
+      pHash: 'a1b48f874848b73f',
     },
     'NGR-RJ-2026-0009': {
       title: 'Sanganer Box Culvert & Approach Road · Final Field Geo-Tag',
@@ -763,6 +765,176 @@ export async function seedPhase2({ manageConnection = true } = {}) {
         },
       },
       { upsert: true, new: true }
+    );
+  }
+
+  const DEMO_DRONE_PROVIDERS = [
+    {
+      providerId: 'DRN-RJ-001',
+      companyName: 'SkyGrid GeoMetrics Jaipur',
+      pilotName: 'Raghavendra Rathore',
+      dgcaUin: 'UAIN-IN-RJ-4410',
+      rpcNumber: 'RPC-DGCA-2025-881',
+      equipmentModel: 'DJI Matrice 350 RTK + Zenmuse P1',
+      accuracyLabel: '1.2 cm/px RTK',
+      districts: ['Jaipur', 'Sikar', 'Alwar'],
+      capabilities: ['RTK Orthophoto', 'Corridor LiDAR', 'Volumetric Audit'],
+      dailyRateInr: 14500,
+      contactPhone: '+91 98290 44120',
+      contactEmail: 'dispatch@skygridgeo.example.in',
+      availabilityStatus: 'Available',
+      rating: 4.9,
+      completedSurveys: 46,
+    },
+    {
+      providerId: 'DRN-RJ-002',
+      companyName: 'Thar Aerial Survey & LiDAR',
+      pilotName: 'Vikramaditya Bhati',
+      dgcaUin: 'UAIN-IN-RJ-5108',
+      rpcNumber: 'RPC-DGCA-2025-912',
+      equipmentModel: 'ideaForge Q6 V2 PPK Mapping Drone',
+      accuracyLabel: '1.5 cm/px PPK',
+      districts: ['Jodhpur', 'Barmer', 'Pali'],
+      capabilities: ['RTK Orthophoto', 'Before/After Aerial Video', 'Corridor LiDAR'],
+      dailyRateInr: 12000,
+      contactPhone: '+91 94141 78210',
+      contactEmail: 'ops@tharaerial.example.in',
+      availabilityStatus: 'Available',
+      rating: 4.8,
+      completedSurveys: 38,
+    },
+    {
+      providerId: 'DRN-RJ-003',
+      companyName: 'Aravalli Thermal & Canal Drones',
+      pilotName: 'Priyanka Shekhawat',
+      dgcaUin: 'UAIN-IN-RJ-6092',
+      rpcNumber: 'RPC-DGCA-2026-104',
+      equipmentModel: 'Autel EVO Max 4T + Thermal Sensor',
+      accuracyLabel: '2.0 cm/px + Thermal',
+      districts: ['Sikar', 'Jaipur', 'Jhunjhunu'],
+      capabilities: ['Thermal Seepage', 'RTK Orthophoto', 'Before/After Aerial Video'],
+      dailyRateInr: 13500,
+      contactPhone: '+91 97845 31009',
+      contactEmail: 'flights@aravallidrones.example.in',
+      availabilityStatus: 'Available',
+      rating: 4.9,
+      completedSurveys: 29,
+    },
+    {
+      providerId: 'DRN-RJ-004',
+      companyName: 'Mewar InfraScan Aviation',
+      pilotName: 'Harshvardhan Sisodia',
+      dgcaUin: 'UAIN-IN-RJ-7214',
+      rpcNumber: 'RPC-DGCA-2025-655',
+      equipmentModel: 'DJI Mavic 3 Enterprise RTK',
+      accuracyLabel: '1.8 cm/px RTK',
+      districts: ['Udaipur', 'Rajsamand', 'Chittorgarh'],
+      capabilities: ['RTK Orthophoto', 'Volumetric Audit', 'Before/After Aerial Video'],
+      dailyRateInr: 9500,
+      contactPhone: '+91 96602 19844',
+      contactEmail: 'survey@mewarinfrascan.example.in',
+      availabilityStatus: 'On Standby',
+      rating: 4.7,
+      completedSurveys: 21,
+    },
+    {
+      providerId: 'DRN-RJ-005',
+      companyName: 'BhumiScan Panchayat Photogrammetry',
+      pilotName: 'Sandeep Chaudhary',
+      dgcaUin: 'UAIN-IN-RJ-8390',
+      rpcNumber: 'RPC-DGCA-2026-229',
+      equipmentModel: 'Asteria A200-XT Surveying UAV',
+      accuracyLabel: '1.0 cm/px Survey Grade',
+      districts: ['Jaipur', 'Jodhpur', 'Udaipur', 'Sikar'],
+      capabilities: ['RTK Orthophoto', 'Corridor LiDAR', 'Thermal Seepage', 'Volumetric Audit'],
+      dailyRateInr: 16000,
+      contactPhone: '+91 99280 55431',
+      contactEmail: 'connect@bhumiscan.example.in',
+      availabilityStatus: 'Available',
+      rating: 5.0,
+      completedSurveys: 64,
+    },
+  ];
+
+  const providerDocs = {};
+  for (const prov of DEMO_DRONE_PROVIDERS) {
+    providerDocs[prov.providerId] = await DroneProvider.findOneAndUpdate(
+      { providerId: prov.providerId },
+      { $set: { ...prov, verified: true, createdBy: owner._id, isDemoData: true } },
+      { upsert: true, new: true }
+    );
+  }
+
+  const [p1, p3] = await Promise.all([
+    Project.findOne({ projectId: 'NGR-RJ-2026-0001' }),
+    Project.findOne({ projectId: 'NGR-RJ-2026-0003' }),
+  ]);
+  if (p1 && providerDocs['DRN-RJ-001']) {
+    await DroneRequest.findOneAndUpdate(
+      { requestCode: 'DSR-2026-1001' },
+      {
+        $set: {
+          requestCode: 'DSR-2026-1001',
+          provider: providerDocs['DRN-RJ-001']._id,
+          providerId: 'DRN-RJ-001',
+          providerName: providerDocs['DRN-RJ-001'].companyName,
+          project: p1._id,
+          projectId: p1.projectId,
+          projectName: p1.name,
+          requestedBy: owner._id,
+          requestedByName: owner.name,
+          requesterRole: 'official',
+          surveyStage: 'During',
+          preferredDate: '2026-12-22',
+          deliverables: ['RTK Orthophoto', 'Corridor LiDAR'],
+          siteAreaHectares: 6.2,
+          estimatedFeeInr: 14500,
+          notes: 'Verify 1.8 km link road shoulder masonry and drain cross-slope.',
+          status: 'Confirmed',
+          operatorContactSnapshot: {
+            pilotName: providerDocs['DRN-RJ-001'].pilotName,
+            contactPhone: providerDocs['DRN-RJ-001'].contactPhone,
+            contactEmail: providerDocs['DRN-RJ-001'].contactEmail,
+            dgcaUin: providerDocs['DRN-RJ-001'].dgcaUin,
+          },
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
+    );
+  }
+  if (p3 && providerDocs['DRN-RJ-003']) {
+    await DroneRequest.findOneAndUpdate(
+      { requestCode: 'DSR-2026-1002' },
+      {
+        $set: {
+          requestCode: 'DSR-2026-1002',
+          provider: providerDocs['DRN-RJ-003']._id,
+          providerId: 'DRN-RJ-003',
+          providerName: providerDocs['DRN-RJ-003'].companyName,
+          project: p3._id,
+          projectId: p3.projectId,
+          projectName: p3.name,
+          requestedBy: (auditorUser || owner)._id,
+          requestedByName: (auditorUser || owner).name,
+          requesterRole: 'auditor',
+          surveyStage: 'Audit',
+          preferredDate: '2026-12-24',
+          deliverables: ['Thermal Seepage', 'RTK Orthophoto'],
+          siteAreaHectares: 3.4,
+          estimatedFeeInr: 13500,
+          notes: 'Priority audit dispatch due to 82.8% expenditure vs 38% tank staging progress.',
+          status: 'Requested',
+          operatorContactSnapshot: {
+            pilotName: providerDocs['DRN-RJ-003'].pilotName,
+            contactPhone: providerDocs['DRN-RJ-003'].contactPhone,
+            contactEmail: providerDocs['DRN-RJ-003'].contactEmail,
+            dgcaUin: providerDocs['DRN-RJ-003'].dgcaUin,
+          },
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
     );
   }
 

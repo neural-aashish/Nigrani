@@ -1,16 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MapPin, Plus, Search, X } from 'lucide-react';
+import { Camera, Map, MapPin, Plus, Satellite, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
+import { GisProjectMap } from '../../components/maps/GisProjectMap';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
 export function SatelliteEvidencePage() {
   const { user } = useAuth();
+  const { tx } = useLanguage();
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState({
     search: '',
@@ -19,6 +23,8 @@ export function SatelliteEvidencePage() {
   });
   const [selectedId, setSelectedId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showUploadVerify, setShowUploadVerify] = useState(false);
+  const [evidenceView, setEvidenceView] = useState('inspector');
   const [checkinForm, setCheckinForm] = useState({
     projectId: 'NGR-RJ-2026-0001',
     title: '',
@@ -78,41 +84,83 @@ export function SatelliteEvidencePage() {
   const activeRecord = records.find((r) => r._id === selectedId) || records[0] || null;
   const canReview = user?.role === 'auditor' || user?.role === 'admin';
   const canAddCheckin = user?.role === 'auditor' || user?.role === 'official' || user?.role === 'admin';
+  const canCheckDuplicate = Boolean(user);
+
+  useEffect(() => {
+    if (user?.role === 'official') {
+      setShowUploadVerify(true);
+    }
+  }, [user?.role]);
 
   return (
     <div className="space-y-6 animate-settle">
       <header className="border border-emerald-950 bg-[#033624] text-white p-6 rounded-[4px] flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="font-mono text-xs text-[#6EE7B7]">
-            {user?.role === 'auditor' ? 'Auditor Spatial Verification' : 'Citizen Evidence Explorer'} ·
-            Rajasthan
+            {user?.role === 'auditor'
+              ? tx('Auditor Spatial Verification', 'लेखा परीक्षक स्थानिक सत्यापन')
+              : user?.role === 'official'
+                ? tx('Official Completion Photo & AI Check', 'सरकारी अधिकारी पूर्ण कार्य फ़ोटो व AI जांच')
+                : tx('Citizen Evidence Explorer', 'नागरिक साक्ष्य अन्वेषक')}{' '}
+            · Rajasthan
           </span>
           <h1 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-            Satellite &amp; Geo-Tagged Evidence
+            {tx('Satellite, GIS & AI Photo Evidence', 'सैटेलाइट, GIS व AI फ़ोटो साक्ष्य')}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-emerald-100/85">
-            Inspect before/after satellite orthophotos, GeoJSON boundary polygons, EXIF GPS coordinates,
-            and SHA-256 digests across registered public infrastructure sites.
+            {tx(
+              'Inspect before/after satellite orthophotos, interactive GIS boundaries, AI duplicate photo screening, and EXIF GPS digests across public works.',
+              'सार्वजनिक निर्माण कार्यों के पहले/बाद के सैटेलाइट चित्र, GIS मानचित्र, AI डुप्लीकेट फ़ोटो जांच और EXIF GPS विवरण देखें।'
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <DemoBadge label="Demonstration Satellite Dataset" />
+          <DemoBadge label={tx('Demonstration Satellite Dataset', 'प्रदर्शन सैटेलाइट डेटासेट')} />
+          {canCheckDuplicate ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowUploadVerify((v) => !v);
+                setShowCreateForm(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-white px-3.5 py-2 text-xs font-semibold text-[#033624] hover:bg-emerald-50 cursor-pointer"
+            >
+              {showUploadVerify ? <X className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
+              <span>
+                {showUploadVerify
+                  ? tx('Close AI Photo Check', 'AI जांच बंद करें')
+                  : canAddCheckin
+                    ? tx('Upload Photo & Check Duplicate', 'फ़ोटो अपलोड व डुप्लीकेट जांच')
+                    : tx('Check Photo Duplicate (AI)', 'डुप्लीकेट फ़ोटो जांच (AI)')}
+              </span>
+            </button>
+          ) : null}
           {canAddCheckin ? (
             <button
               type="button"
               onClick={() => {
                 setCheckinFeedback(null);
                 setShowCreateForm((v) => !v);
+                setShowUploadVerify(false);
               }}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-white px-3.5 py-2 text-xs font-semibold text-[#033624] hover:bg-emerald-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-emerald-500/50 bg-[#064E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#065F46] cursor-pointer"
             >
               {showCreateForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-              <span>{showCreateForm ? 'Close Check-In' : 'Log Geo Check-In'}</span>
+              <span>{showCreateForm ? tx('Close Check-In', 'चेक-इन बंद करें') : tx('Log Geo Check-In', 'जीपीएस चेक-इन')}</span>
             </button>
           ) : null}
         </div>
       </header>
+
+      {canCheckDuplicate && showUploadVerify ? (
+        <OfficialPhotoVerifyCard
+          allowUpload={canAddCheckin}
+          onVerified={(ev) => {
+            if (ev?._id) setSelectedId(ev._id);
+          }}
+        />
+      ) : null}
 
       {checkinFeedback ? (
         <div
@@ -276,8 +324,10 @@ export function SatelliteEvidencePage() {
               onChange={(e) => setFilters((f) => ({ ...f, verdict: e.target.value }))}
               className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
             >
-              <option value="">All Verdicts</option>
+              <option value="">{tx('All Verdicts', 'सभी AI परिणाम')}</option>
               <option value="Verified Match">Verified Match</option>
+              <option value="Duplicate Detected">Duplicate Detected</option>
+              <option value="Blurry / Low Quality">Blurry / Low Quality</option>
               <option value="Progress Mismatch">Progress Mismatch</option>
               <option value="Coordinate Drift">Coordinate Drift</option>
               <option value="Pending Review">Pending Review</option>
@@ -287,25 +337,67 @@ export function SatelliteEvidencePage() {
 
         <div className="lg:col-span-4 border border-[#DCE7E0] bg-white p-4 rounded-[4px] grid grid-cols-3 divide-x divide-[#DCE7E0]">
           <div className="pr-3">
-            <p className="font-mono text-xs text-[#435A4F]">Captures</p>
+            <p className="font-mono text-xs text-[#435A4F]">{tx('Captures', 'कुल फ़ोटो')}</p>
             <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#092218]">
               {summary.totalRecords}
             </p>
           </div>
           <div className="px-3">
-            <p className="font-mono text-xs text-[#435A4F]">Verified</p>
+            <p className="font-mono text-xs text-[#435A4F]">{tx('Verified', 'सत्यापित')}</p>
             <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#047857]">
               {summary.verifiedCount}
             </p>
           </div>
           <div className="pl-3">
-            <p className="font-mono text-xs text-[#435A4F]">Flagged</p>
+            <p className="font-mono text-xs text-[#435A4F]">{tx('Flagged', 'चिह्नित')}</p>
             <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#B91C1C]">
               {summary.flaggedCount}
             </p>
           </div>
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-[4px] border border-[#DCE7E0] bg-white p-0.5 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setEvidenceView('inspector')}
+            className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
+              evidenceView === 'inspector' ? 'bg-[#033624] text-white' : 'text-[#435A4F]'
+            }`}
+          >
+            <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{tx('Satellite & Photo Inspector', 'सैटेलाइट व फ़ोटो निरीक्षक')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setEvidenceView('map')}
+            className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
+              evidenceView === 'map' ? 'bg-[#033624] text-white' : 'text-[#435A4F]'
+            }`}
+          >
+            <Map className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{tx('GIS Spatial Map', 'GIS स्थानिक मानचित्र')}</span>
+          </button>
+        </div>
+
+        <Link
+          to="/workspace/drones"
+          className="text-xs font-semibold text-[#047857] hover:text-[#033624]"
+        >
+          {tx('Need aerial orthophotos? Connect with Drone Providers →', 'हवाई सर्वे चाहिए? ड्रोन प्रदाताओं से जुड़ें →')}
+        </Link>
+      </div>
+
+      {evidenceView === 'map' ? (
+        <GisProjectMap
+          projects={records
+            .map((r) => r.projectInfo)
+            .filter(Boolean)
+            .filter((p, idx, arr) => arr.findIndex((x) => x.projectId === p.projectId) === idx)}
+          detailPrefix="/workspace/projects"
+        />
+      ) : null}
 
       {/* SITE PICKER RIBBON */}
       {evidenceQuery.isLoading ? (

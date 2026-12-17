@@ -2,11 +2,14 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { BrandMark } from '../common/BrandMark';
+import { LanguageSwitch } from '../common/LanguageSwitch';
 import { GlobalQueryLoadingBar, ScrollProgressHairline } from '../common/MotionPrimitives';
 
 export function PublicLayout() {
   const { isAuthenticated, user, logout } = useAuth();
+  const { tx } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -44,31 +47,35 @@ export function PublicLayout() {
 
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
             <NavLink to="/" end className={navLinkClass}>
-              Platform Overview
+              {tx('Overview', 'अवलोकन')}
             </NavLink>
             <NavLink to="/projects" className={navLinkClass}>
-              Public Projects
+              {tx('GIS & Projects', 'GIS व परियोजनाएं')}
+            </NavLink>
+            <NavLink to="/drones" className={navLinkClass}>
+              {tx('Drone Partners', 'ड्रोन सेवा')}
             </NavLink>
             <NavLink to="/about" className={navLinkClass}>
-              Architecture
+              {tx('Architecture', 'संरचना')}
             </NavLink>
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5">
+            <LanguageSwitch light />
             {isAuthenticated && user ? (
               <>
                 <Link
                   to={ROLE_HOME_PATHS[user.role] || '/profile'}
                   className="rounded-[4px] border border-emerald-700 bg-[#064E3B] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
                 >
-                  Open Workspace
+                  {tx('Open Workspace', 'कार्यक्षेत्र खोलें')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => logout()}
                   className="rounded-[4px] px-3.5 py-2 text-sm font-medium text-emerald-100 hover:text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
                 >
-                  Sign Out
+                  {tx('Sign Out', 'लॉग आउट')}
                 </button>
               </>
             ) : (
@@ -77,28 +84,31 @@ export function PublicLayout() {
                   to="/login"
                   className="rounded-[4px] border border-emerald-700/90 px-3.5 py-2 text-sm font-medium text-emerald-50 hover:border-emerald-400 hover:text-white transition-colors"
                 >
-                  Sign In / Judge ID
+                  {tx('Sign In / Judge ID', 'लॉगिन / जज आईडी')}
                 </Link>
                 <Link
                   to="/register"
                   className="rounded-[4px] bg-white px-4 py-2 text-sm font-semibold text-[#033624] hover:bg-emerald-50 transition-colors active:scale-[0.985]"
                 >
-                  Register Account
+                  {tx('Register', 'पंजीकरण')}
                 </Link>
               </>
             )}
           </div>
 
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="public-mobile-menu"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center rounded-[4px] border border-emerald-700 p-2 text-emerald-50 hover:bg-[#064E3B] cursor-pointer"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="lg:hidden flex items-center gap-2">
+            <LanguageSwitch light />
+            <button
+              type="button"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="public-mobile-menu"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center rounded-[4px] border border-emerald-700 p-2 text-emerald-50 hover:bg-[#064E3B] cursor-pointer"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen ? (
@@ -112,21 +122,28 @@ export function PublicLayout() {
               onClick={() => setMobileOpen(false)}
               className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
             >
-              Platform Overview
+              {tx('Overview', 'अवलोकन')}
             </NavLink>
             <NavLink
               to="/projects"
               onClick={() => setMobileOpen(false)}
               className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
             >
-              Public Projects
+              {tx('GIS & Projects', 'GIS व परियोजनाएं')}
+            </NavLink>
+            <NavLink
+              to="/drones"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
+            >
+              {tx('Drone Partners', 'ड्रोन सेवा')}
             </NavLink>
             <NavLink
               to="/about"
               onClick={() => setMobileOpen(false)}
               className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
             >
-              Architecture
+              {tx('Architecture', 'संरचना')}
             </NavLink>
             <div className="pt-2 border-t border-emerald-900/70 flex flex-col gap-2">
               {isAuthenticated && user ? (

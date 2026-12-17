@@ -1,17 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Edit3 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Camera, Edit3 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 
 export function ProjectDetailPage({ mode = 'public' }) {
   const { id } = useParams();
   const { user } = useAuth();
+  const { tx } = useLanguage();
   const queryClient = useQueryClient();
   const isWorkspace = mode === 'workspace';
   const backPath = isWorkspace ? '/workspace/projects' : '/projects';
@@ -215,6 +218,16 @@ export function ProjectDetailPage({ mode = 'public' }) {
           <div className="flex flex-wrap items-center gap-2">
             {project.isDemoData ? <DemoBadge /> : null}
             <StatusBadge status={project.status} />
+            {isWorkspace && user && ['official', 'auditor', 'admin'].includes(user.role) ? (
+              <button
+                type="button"
+                onClick={() => setActiveTab('evidence')}
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#065F46] cursor-pointer"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{tx('Upload Photo & AI Check', 'फ़ोटो अपलोड व AI जांच')}</span>
+              </button>
+            ) : null}
             {canEditDetails ? (
               <Link
                 to={`/workspace/projects/${project.projectId}/edit`}
@@ -313,10 +326,13 @@ export function ProjectDetailPage({ mode = 'public' }) {
 
       <div className="border-b border-[#DCE7E0] flex gap-2 overflow-x-auto">
         {[
-          { id: 'overview', label: 'Overview & Geography' },
-          { id: 'evidence', label: `Satellite & Geo-Tagged Data (${evidenceQuery.data?.length ?? 0})` },
-          { id: 'budget', label: 'Budget & Fund Tranches' },
-          { id: 'lifecycle', label: 'Status Lifecycle & Timeline' },
+          { id: 'overview', label: tx('Overview & Geography', 'सारांश और भूगोल') },
+          {
+            id: 'evidence',
+            label: `${tx('Satellite, Photo AI & Geo Data', 'सैटेलाइट, AI फ़ोटो व भू-डेटा')} (${evidenceQuery.data?.length ?? 0})`,
+          },
+          { id: 'budget', label: tx('Budget & Fund Tranches', 'बजट और किस्त लेज़र') },
+          { id: 'lifecycle', label: tx('Status Lifecycle & Timeline', 'स्थिति और समयरेखा') },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -334,29 +350,44 @@ export function ProjectDetailPage({ mode = 'public' }) {
       </div>
 
       {activeTab === 'evidence' ? (
-        evidenceQuery.isLoading ? (
-          <LoadingState label="Loading satellite and geo-tagged captures..." />
-        ) : evidenceQuery.isError ? (
-          <ErrorState
-            message={getApiErrorMessage(evidenceQuery.error)}
-            onRetry={() => evidenceQuery.refetch()}
-          />
-        ) : (evidenceQuery.data || []).length === 0 ? (
-          <EmptyState
-            title="No satellite passes linked to this project yet"
-            description="Sample satellite orthophotos and geo-tagged field captures are available in the Satellite & Geo-Evidence workspace."
-          />
-        ) : (
-          <div className="space-y-6">
-            {evidenceQuery.data.map((record) => (
-              <SatelliteInspectorPanel
-                key={record._id}
-                record={record}
-                canReview={isWorkspace && (user?.role === 'auditor' || user?.role === 'admin')}
-              />
-            ))}
-          </div>
-        )
+        <div className="space-y-6">
+          {isWorkspace && user && ['official', 'auditor', 'admin'].includes(user.role) ? (
+            <OfficialPhotoVerifyCard
+              projectId={project.projectId}
+              defaultLat={project.latitude}
+              defaultLng={project.longitude}
+              defaultStage={
+                project.status === 'Completed' || project.status === 'Pending Verification'
+                  ? 'After'
+                  : 'During'
+              }
+            />
+          ) : null}
+
+          {evidenceQuery.isLoading ? (
+            <LoadingState label="Loading satellite and geo-tagged captures..." />
+          ) : evidenceQuery.isError ? (
+            <ErrorState
+              message={getApiErrorMessage(evidenceQuery.error)}
+              onRetry={() => evidenceQuery.refetch()}
+            />
+          ) : (evidenceQuery.data || []).length === 0 ? (
+            <EmptyState
+              title="No satellite passes linked to this project yet"
+              description="Officials and auditors can upload a completion photograph above for AI authenticity & duplicate screening."
+            />
+          ) : (
+            <div className="space-y-6">
+              {evidenceQuery.data.map((record) => (
+                <SatelliteInspectorPanel
+                  key={record._id}
+                  record={record}
+                  canReview={isWorkspace && (user?.role === 'auditor' || user?.role === 'admin')}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       ) : null}
 
       {activeTab === 'overview' ? (

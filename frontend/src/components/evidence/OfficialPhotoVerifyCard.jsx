@@ -1,0 +1,547 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  AlertTriangle,
+  Camera,
+  CheckCircle2,
+  CopyCheck,
+  Crosshair,
+  Loader2,
+  ScanSearch,
+  ShieldAlert,
+  UploadCloud,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { api, getApiErrorMessage } from '../../lib/api';
+import { StatusBadge } from '../common/StatusBadge';
+
+function resizeImageFileToDataUrl(file, maxEdge = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        resolve({
+          dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+          width: targetW,
+          height: targetH,
+        });
+      };
+      img.onerror = () => reject(new Error('Could not decode selected image file.'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function urlToJpegDataUrl(url) {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+export function OfficialPhotoVerifyCard({
+  projectId: fixedProjectId = '',
+  defaultLat = 26.8321,
+  defaultLng = 76.0482,
+  defaultStage = 'After',
+  allowUpload,
+  onVerified,
+}) {
+  const { user } = useAuth();
+  const { tx } = useLanguage();
+  const queryClient = useQueryClient();
+  const canUploadRecord =
+    typeof allowUpload === 'boolean'
+      ? allowUpload
+      : ['official', 'auditor', 'admin'].includes(user?.role);
+
+  const [projectIdInput, setProjectIdInput] = useState(fixedProjectId || 'NGR-RJ-2026-0001');
+  const [title, setTitle] = useState('Completed Work Site Verification Photo');
+  const [stage, setStage] = useState(defaultStage);
+  const [latitude, setLatitude] = useState(String(defaultLat ?? 26.8321));
+  const [longitude, setLongitude] = useState(String(defaultLng ?? 76.0482));
+  const [notes, setNotes] = useState('');
+  const [preview, setPreview] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const [aiReport, setAiReport] = useState(null);
+
+  const verifyMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.post('/evidence/verify-upload', payload);
+      return res.data;
+    },
+    onSuccess: async (res) => {
+      setAiReport({
+        mode: 'uploaded',
+        message: res.message,
+        evidence: res.data?.evidence,
+        report: res.data?.aiReport,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['project-evidence'] }),
+        queryClient.invalidateQueries({ queryKey: ['geo-evidence'] }),
+      ]);
+      if (onVerified) onVerified(res.data?.evidence);
+    },
+    onError: (err) => {
+      setFileError(getApiErrorMessage(err, 'Unable to upload photograph for AI screening.'));
+    },
+  });
+
+  const checkDuplicateMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.post('/evidence/check-duplicate', payload);
+      return res.data;
+    },
+    onSuccess: (res) => {
+      setAiReport({
+        mode: 'precheck',
+        message: res.message,
+        evidence: null,
+        report: res.data?.aiReport,
+      });
+    },
+    onError: (err) => {
+      setFileError(getApiErrorMessage(err, 'Unable to check photograph for duplicates.'));
+    },
+  });
+
+  async function handleFileSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFileError('');
+    setAiReport(null);
+    try {
+      const processed = await resizeImageFileToDataUrl(file);
+      setPreview({
+        dataUrl: processed.dataUrl,
+        width: processed.width,
+        height: processed.height,
+        name: file.name,
+      });
+    } catch (err) {
+      setFileError(err.message);
+    }
+  }
+
+  async function handleLoadDuplicateSample() {
+    setFileError('');
+    setAiReport(null);
+    try {
+      const dataUrl = await urlToJpegDataUrl('/evidence/field-road-paving.jpg');
+      setPreview({
+        dataUrl,
+        width: 1152,
+        height: 864,
+        name: 'field-road-paving.jpg (Reused Sample Photo)',
+      });
+      setTitle('Completed Site Photo — Reused Duplicate Check');
+    } catch {
+      setFileError('Unable to load sample duplicate image.');
+    }
+  }
+
+  function handleUseBrowserGps() {
+    if (!navigator.geolocation) {
+      setFileError('Browser GPS unavailable on this device.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toFixed(5));
+        setLongitude(pos.coords.longitude.toFixed(5));
+      },
+      () => setFileError('Location permission denied or unavailable.')
+    );
+  }
+
+  function handleDuplicatePrecheck() {
+    setFileError('');
+    if (!preview?.dataUrl) {
+      setFileError(tx('Select or load a project photograph first.', 'पहले परियोजना की फ़ोटो चुनें।'));
+      return;
+    }
+    checkDuplicateMutation.mutate({
+      projectId: (fixedProjectId || projectIdInput).trim().toUpperCase(),
+      imageDataUrl: preview.dataUrl,
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+    });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setFileError('');
+    if (!canUploadRecord) {
+      handleDuplicatePrecheck();
+      return;
+    }
+    if (!preview?.dataUrl) {
+      setFileError(tx('Select or load a project photograph first.', 'पहले परियोजना की फ़ोटो चुनें।'));
+      return;
+    }
+    verifyMutation.mutate({
+      projectId: (fixedProjectId || projectIdInput).trim().toUpperCase(),
+      title: title.trim(),
+      stage,
+      imageDataUrl: preview.dataUrl,
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+      notes: notes.trim(),
+    });
+  }
+
+  const isBusy = verifyMutation.isPending || checkDuplicateMutation.isPending;
+
+  const isDuplicate = Boolean(aiReport?.report?.duplicateMatchFound);
+
+  return (
+    <section className="border border-[#A7F3D0] bg-white rounded-[4px] overflow-hidden">
+      <div className="border-b border-[#DCE7E0] bg-[#033624] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#6EE7B7]">
+            {tx('AI Authenticity & Duplicate Detector', 'AI प्रामाणिकता और डुप्लीकेट जांच')}
+          </span>
+          <h3 className="mt-1 font-display text-lg font-bold">
+            {tx(
+              'Official Completion Photo Upload & Verification',
+              'कार्य पूर्ण होने पर सरकारी अधिकारी द्वारा फ़ोटो अपलोड व AI सत्यापन'
+            )}
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={handleLoadDuplicateSample}
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-emerald-500/50 bg-[#064E3B] px-3 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-[#065F46] cursor-pointer"
+        >
+          <CopyCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{tx('Load Sample to Test Duplicate AI', 'डुप्लीकेट जांच हेतु नमूना लोड करें')}</span>
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-5 grid gap-5 lg:grid-cols-[1fr_1fr]">
+        <div className="space-y-4">
+          {!fixedProjectId ? (
+            <div>
+              <label htmlFor="ai-up-pid" className="block text-xs font-semibold text-[#092218]">
+                {tx('Project ID', 'परियोजना आईडी')}
+              </label>
+              <input
+                id="ai-up-pid"
+                type="text"
+                required
+                value={projectIdInput}
+                onChange={(e) => setProjectIdInput(e.target.value.toUpperCase())}
+                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-sm"
+              />
+            </div>
+          ) : null}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="ai-up-title" className="block text-xs font-semibold text-[#092218]">
+                {tx('Inspection / Completion Title', 'निरीक्षण / कार्य का शीर्षक')}
+              </label>
+              <input
+                id="ai-up-title"
+                type="text"
+                required
+                minLength={3}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="ai-up-stage" className="block text-xs font-semibold text-[#092218]">
+                {tx('Construction Stage', 'निर्माण चरण')}
+              </label>
+              <select
+                id="ai-up-stage"
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-2 text-sm"
+              >
+                <option value="Before">{tx('Before (Baseline)', 'पूर्व (बेसलाइन)')}</option>
+                <option value="During">{tx('During Execution', 'निर्माणाधीन')}</option>
+                <option value="After">{tx('After (Completed Work)', 'पूर्ण कार्य के बाद')}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="ai-up-file"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-[4px] border-2 border-dashed border-[#A7F3D0] bg-[#F7FAF8] p-4 text-center hover:border-[#047857] transition-colors"
+            >
+              <UploadCloud className="h-6 w-6 text-[#047857]" aria-hidden="true" />
+              <span className="mt-1.5 text-sm font-semibold text-[#092218]">
+                {tx('Choose Completed Site Photograph (JPEG / PNG)', 'पूर्ण कार्य की साइट फ़ोटो चुनें (JPEG / PNG)')}
+              </span>
+              <span className="mt-0.5 text-xs text-[#435A4F]">
+                {tx(
+                  'Checked by OpenCV + 64-bit pHash + SHA-256 against every submitted project photo',
+                  'सभी परियोजना फ़ोटो के विरुद्ध OpenCV, pHash और SHA-256 द्वारा जाँच की जाती है'
+                )}
+              </span>
+              <input
+                id="ai-up-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileSelect}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3 items-end">
+            <div>
+              <label htmlFor="ai-up-lat" className="block text-xs font-semibold text-[#092218]">
+                {tx('Latitude', 'अक्षांश')}
+              </label>
+              <input
+                id="ai-up-lat"
+                type="number"
+                step="0.00001"
+                required
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="ai-up-lng" className="block text-xs font-semibold text-[#092218]">
+                {tx('Longitude', 'देशांतर')}
+              </label>
+              <input
+                id="ai-up-lng"
+                type="number"
+                step="0.00001"
+                required
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-xs"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleUseBrowserGps}
+              className="inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-2 text-xs font-semibold text-[#047857] hover:bg-[#ECFDF5] cursor-pointer"
+            >
+              <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tx('Device GPS', 'डिवाइस GPS')}</span>
+            </button>
+          </div>
+
+          <div>
+            <label htmlFor="ai-up-notes" className="block text-xs font-semibold text-[#092218]">
+              {tx('Official Inspection Remarks (Optional)', 'अधिकारी टिप्पणी (वैकल्पिक)')}
+            </label>
+            <input
+              id="ai-up-notes"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder={tx('Final RCC road finishing & drainage inspection', 'अंतिम आरसीसी सड़क और नाली निर्माण निरीक्षण')}
+              className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 text-sm"
+            />
+          </div>
+
+          {fileError ? (
+            <div className="rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#991B1B]">
+              {fileError}
+            </div>
+          ) : null}
+
+          <div className={`grid gap-2.5 ${canUploadRecord ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+            <button
+              type="button"
+              onClick={handleDuplicatePrecheck}
+              disabled={isBusy}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-4 py-2.5 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] disabled:opacity-60 cursor-pointer"
+            >
+              {checkDuplicateMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ScanSearch className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {checkDuplicateMutation.isPending
+                  ? tx('Checking Duplicate...', 'डुप्लीकेट जांच जारी...')
+                  : tx('Check Duplicate Only', 'केवल डुप्लीकेट जांचें')}
+              </span>
+            </button>
+
+            {canUploadRecord ? (
+              <button
+                type="submit"
+                disabled={isBusy}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] disabled:opacity-60 cursor-pointer"
+              >
+                {verifyMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>
+                  {verifyMutation.isPending
+                    ? tx('Uploading & Running AI...', 'अपलोड व AI जांच जारी...')
+                    : tx('Upload & Verify with AI', 'फ़ोटो अपलोड व AI जांच करें')}
+                </span>
+              </button>
+            ) : null}
+          </div>
+
+          {!canUploadRecord ? (
+            <p className="text-[11px] text-[#435A4F]">
+              {tx(
+                'Citizens can verify whether any site image is unique or already used elsewhere. Official upload & persistence requires an Official, Auditor, or Admin sign-in.',
+                'नागरिक जांच सकते हैं कि फ़ोटो अद्वितीय है या पहले अपलोड हो चुकी है। रिकॉर्ड सहेजने के लिए अधिकारी या ऑडिटर लॉगिन आवश्यक है।'
+              )}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-4">
+          {preview ? (
+            <div className="border border-[#DCE7E0] rounded-[4px] overflow-hidden bg-[#F7FAF8]">
+              <img
+                src={preview.dataUrl}
+                width={preview.width}
+                height={preview.height}
+                alt={preview.name}
+                className="w-full max-h-56 object-cover"
+              />
+              <div className="px-3 py-2 flex items-center justify-between text-xs font-mono text-[#435A4F]">
+                <span className="truncate">{preview.name}</span>
+                <span>
+                  {preview.width}x{preview.height}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-48 flex-col items-center justify-center rounded-[4px] border border-[#DCE7E0] bg-[#F7FAF8] p-6 text-center text-xs text-[#435A4F]">
+              <p className="font-semibold text-[#092218]">
+                {tx('Photo Preview & Live AI Screening Report', 'फ़ोटो पूर्वावलोकन और लाइव AI जांच रिपोर्ट')}
+              </p>
+              <p className="mt-1">
+                {tx(
+                  'Upload a photograph to check image sharpness, structural edges, EXIF GPS drift, SHA-256, and cross-project perceptual duplicates.',
+                  'स्पष्टता, संरचना, GPS विचलन, SHA-256 और डुप्लीकेट फ़ोटो की जांच के लिए फ़ोटो चुनें।'
+                )}
+              </p>
+            </div>
+          )}
+
+          {aiReport?.report ? (
+            <div
+              className={`rounded-[4px] border p-4 space-y-3 ${
+                isDuplicate
+                  ? 'border-red-300 bg-red-50'
+                  : aiReport.report.verdict === 'Verified Match'
+                    ? 'border-[#A7F3D0] bg-[#ECFDF5]'
+                    : 'border-amber-300 bg-amber-50'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {isDuplicate ? (
+                    <ShieldAlert className="h-5 w-5 text-[#B91C1C]" aria-hidden="true" />
+                  ) : aiReport.report.verdict === 'Verified Match' ? (
+                    <CheckCircle2 className="h-5 w-5 text-[#047857]" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
+                  )}
+                  <span className="font-display text-sm font-bold text-[#092218]">
+                    {aiReport.message}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`rounded-[4px] border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                      aiReport.mode === 'uploaded'
+                        ? 'border-[#047857] bg-[#047857] text-white'
+                        : 'border-[#DCE7E0] bg-white text-[#435A4F]'
+                    }`}
+                  >
+                    {aiReport.mode === 'uploaded'
+                      ? tx('SAVED TO RECORD', 'रिकॉर्ड में सहेजा गया')
+                      : tx('PRE-CHECK ONLY', 'केवल पूर्व-जांच')}
+                  </span>
+                  <StatusBadge status={aiReport.report.verdict} />
+                </div>
+              </div>
+
+              {isDuplicate && aiReport.report.duplicateMatch ? (
+                <div className="rounded-[4px] border border-red-200 bg-white px-3 py-2 text-xs text-[#991B1B]">
+                  <strong>{tx('Duplicate Source:', 'मूल डुप्लीकेट स्रोत:')}</strong>{' '}
+                  <span className="font-mono">{aiReport.report.duplicateMatch.matchedProjectId}</span> ·{' '}
+                  {aiReport.report.duplicateMatch.similarityPct}% {tx('similarity', 'समानता')}
+                  {aiReport.report.duplicateMatch.matchedTitle
+                    ? ` (${aiReport.report.duplicateMatch.matchedTitle})`
+                    : ''}
+                </div>
+              ) : null}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-[4px] border border-black/10 bg-white p-2.5 font-mono text-xs">
+                <div>
+                  <span className="block text-[10px] text-[#435A4F]">{tx('AI Score', 'AI स्कोर')}</span>
+                  <strong className="text-sm text-[#092218]">
+                    {aiReport.report.authenticityScore}/100
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#435A4F]">{tx('Duplicate', 'डुप्लीकेट')}</span>
+                  <strong className={isDuplicate ? 'text-sm text-[#B91C1C]' : 'text-sm text-[#047857]'}>
+                    {isDuplicate ? tx('MATCH FOUND', 'पाया गया') : tx('Unique', 'अद्वितीय')}
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#435A4F]">{tx('Sharpness', 'स्पष्टता')}</span>
+                  <strong className="text-sm text-[#092218]">
+                    {aiReport.report.metrics?.blurScore ?? '—'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#435A4F]">{tx('pHash', 'पर्सेप्चुअल हैश')}</span>
+                  <strong className="text-[11px] text-[#092218] truncate block">
+                    {aiReport.report.perceptualHash}
+                  </strong>
+                </div>
+              </div>
+
+              <ul className="space-y-1 text-xs text-[#092218]">
+                {(aiReport.report.findings || []).map((f, idx) => (
+                  <li key={idx}>• {f}</li>
+                ))}
+              </ul>
+
+              <p className="font-mono text-[11px] text-[#435A4F]">
+                Engine: {aiReport.report.engine} · SHA-256: {String(aiReport.report.sha256).slice(0, 20)}...
+                {aiReport.evidence?.projectId
+                  ? ` · Uploaded to ${aiReport.evidence.projectId} (${aiReport.evidence.auditorReview?.status || 'Unreviewed'})`
+                  : ''}
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </form>
+    </section>
+  );
+}

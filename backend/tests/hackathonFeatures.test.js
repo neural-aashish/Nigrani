@@ -6,6 +6,8 @@ import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { ActivityLog } from '../src/models/ActivityLog.js';
+import { DroneProvider } from '../src/models/DroneProvider.js';
+import { DroneRequest } from '../src/models/DroneRequest.js';
 import { GeoEvidence } from '../src/models/GeoEvidence.js';
 import { OtpChallenge } from '../src/models/OtpChallenge.js';
 import { Project } from '../src/models/Project.js';
@@ -35,6 +37,8 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
       OtpChallenge.deleteMany({}),
       Project.deleteMany({}),
       GeoEvidence.deleteMany({}),
+      DroneProvider.deleteMany({}),
+      DroneRequest.deleteMany({}),
     ]);
   });
 
@@ -262,5 +266,197 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
       .send({ status: 'Verified', note: 'GPS and orthophoto match confirmed.' });
     expect(audReview.status).toBe(200);
     expect(audReview.body.data.evidence.auditorReview.status).toBe('Verified');
+  });
+
+  it('screens completed project uploads via AI/fallback and flags duplicate photographs', async () => {
+    const hash = await bcrypt.hash('Pass1234', 10);
+    const official = await User.create({
+      name: 'Official Upload',
+      email: 'off.up@nigrani.local',
+      passwordHash: hash,
+      role: 'official',
+      department: 'PWD',
+      accountStatus: 'active',
+      emailVerified: true,
+    });
+    const project = await Project.create({
+      projectId: 'NGR-RJ-2026-0888',
+      name: 'Test Completion Check Road',
+      description: 'Verification of completion photograph upload and duplicate detection.',
+      category: 'Roads and bridges',
+      department: 'PWD',
+      district: 'Jaipur',
+      block: 'Bassi',
+      gramPanchayat: 'Bassi',
+      village: 'Bassi',
+      exactLocation: 'Main Chowk',
+      location: { type: 'Point', coordinates: [76.048, 26.832] },
+      contractorName: 'Jaipur Infra',
+      sanctionedBudget: 900000,
+      startDate: new Date('2026-04-01'),
+      expectedCompletionDate: new Date('2026-12-30'),
+      status: 'Completed',
+      physicalProgress: 100,
+      createdBy: official._id,
+    });
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'off.up@nigrani.local',
+      password: 'Pass1234',
+    });
+    const token = loginRes.body.data.accessToken;
+    const tinyJpgDataUrl =
+      'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+
+    const firstUpload = await request(app)
+      .post('/api/evidence/verify-upload')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        projectId: project.projectId,
+        title: 'Final Completed Surface',
+        stage: 'After',
+        imageDataUrl: tinyJpgDataUrl,
+        latitude: 26.832,
+        longitude: 76.048,
+      });
+    expect(firstUpload.status).toBe(201);
+    expect(firstUpload.body.data.evidence.aiScreening.duplicateMatchFound).toBe(false);
+
+    // Re-submit identical image on same/another project -> must flag duplicate
+    const dupUpload = await request(app)
+      .post('/api/evidence/verify-upload')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        projectId: project.projectId,
+        title: 'Duplicate Submission Test',
+        stage: 'After',
+        imageDataUrl: tinyJpgDataUrl,
+        latitude: 26.832,
+        longitude: 76.048,
+      });
+    expect(dupUpload.status).toBe(201);
+    expect(dupUpload.body.data.evidence.aiScreening.duplicateMatchFound).toBe(true);
+    expect(dupUpload.body.data.evidence.aiScreening.verdict).toBe('Duplicate Detected');
+    expect(dupUpload.body.data.evidence.auditorReview.status).toBe('Flagged');
+
+    // Citizen can pre-check a picture for duplicates without saving an evidence record
+    await User.create({
+      name: 'Citizen Precheck',
+      email: 'cit.precheck@nigrani.local',
+      passwordHash: hash,
+      role: 'citizen',
+      accountStatus: 'active',
+      emailVerified: true,
+    });
+    const citLogin = await request(app).post('/api/auth/login').send({
+      email: 'cit.precheck@nigrani.local',
+      password: 'Pass1234',
+    });
+    const citToken = citLogin.body.data.accessToken;
+    const beforeCount = await GeoEvidence.countDocuments();
+
+    const precheckDup = await request(app)
+      .post('/api/evidence/check-duplicate')
+      .set('Authorization', `Bearer ${citToken}`)
+      .send({
+        projectId: project.projectId,
+        imageDataUrl: tinyJpgDataUrl,
+        latitude: 26.832,
+        longitude: 76.048,
+      });
+    expect(precheckDup.status).toBe(200);
+    expect(precheckDup.body.data.aiReport.duplicateMatchFound).toBe(true);
+    expect(precheckDup.body.data.aiReport.duplicateMatch.matchedProjectId).toBe(project.projectId);
+
+    const uniquePngDataUrl =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mP8z8BQz0AEwDiqAAAmLwQBF7rN2gAAAABJRU5ErkJggg==';
+    const precheckUnique = await request(app)
+      .post('/api/evidence/check-duplicate')
+      .set('Authorization', `Bearer ${citToken}`)
+      .send({
+        projectId: project.projectId,
+        imageDataUrl: uniquePngDataUrl,
+        latitude: 26.832,
+        longitude: 76.048,
+      });
+    expect(precheckUnique.status).toBe(200);
+    expect(precheckUnique.body.data.aiReport.duplicateMatchFound).toBe(false);
+
+    const afterCount = await GeoEvidence.countDocuments();
+    expect(afterCount).toBe(beforeCount);
+  });
+
+  it('supports listing drone providers, registering operators, and booking survey requests', async () => {
+    const hash = await bcrypt.hash('Pass1234', 10);
+    const official = await User.create({
+      name: 'Drone Requester',
+      email: 'off.drone@nigrani.local',
+      passwordHash: hash,
+      role: 'official',
+      department: 'PWD',
+      accountStatus: 'active',
+      emailVerified: true,
+    });
+    await Project.create({
+      projectId: 'NGR-RJ-2026-0777',
+      name: 'Sikar Canal Drone Audit',
+      description: 'Thermal and RTK drone mapping for canal seepage inspection.',
+      category: 'Water tanks and reservoirs',
+      department: 'WRD',
+      district: 'Sikar',
+      block: 'Danta Ramgarh',
+      gramPanchayat: 'Ramgarh',
+      village: 'Ramgarh',
+      exactLocation: 'Canal Gate 1',
+      location: { type: 'Point', coordinates: [75.17, 27.25] },
+      contractorName: 'Shekhawati Works',
+      sanctionedBudget: 1500000,
+      startDate: new Date('2026-05-01'),
+      expectedCompletionDate: new Date('2026-12-30'),
+      status: 'In Progress',
+      createdBy: official._id,
+    });
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'off.drone@nigrani.local',
+      password: 'Pass1234',
+    });
+    const token = loginRes.body.data.accessToken;
+
+    const regRes = await request(app)
+      .post('/api/drones')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        companyName: 'DesertEye UAV Mapping',
+        pilotName: 'Arjun Rathore',
+        dgcaUin: 'UAIN-TEST-991',
+        equipmentModel: 'DJI Mavic 3 Enterprise RTK',
+        districts: ['Sikar', 'Jaipur'],
+        capabilities: ['RTK Orthophoto', 'Thermal Seepage'],
+        dailyRateInr: 11000,
+        contactPhone: '+91 98290 11223',
+        contactEmail: 'pilot@deserteye.example.in',
+      });
+    expect(regRes.status).toBe(201);
+    const providerId = regRes.body.data.provider.providerId;
+
+    const listRes = await request(app).get('/api/drones?district=Sikar');
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.data.providers.some((p) => p.providerId === providerId)).toBe(true);
+
+    const bookRes = await request(app)
+      .post('/api/drones/requests')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        providerId,
+        projectId: 'NGR-RJ-2026-0777',
+        surveyStage: 'After',
+        preferredDate: '2026-12-28',
+        deliverables: ['RTK Orthophoto', 'Thermal Seepage'],
+        siteAreaHectares: 5,
+        notes: 'Check embankment thermal seepage before final bill release.',
+      });
+    expect(bookRes.status).toBe(201);
+    expect(bookRes.body.data.request.estimatedFeeInr).toBe(11000);
   });
 });
