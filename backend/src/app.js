@@ -32,9 +32,13 @@ export function createApp() {
   const allowedOrigins = env.CLIENT_ORIGIN.split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean)
-    .flatMap((origin) =>
-      /^https?:\/\//i.test(origin) ? [origin] : [`https://${origin}`, `http://${origin}`]
-    );
+    .flatMap((origin) => {
+      if (/^https?:\/\//i.test(origin)) return [origin];
+      if (!origin.includes('.') && !origin.includes(':') && !origin.startsWith('localhost')) {
+        return [`https://${origin}.onrender.com`, `https://${origin}`, `http://${origin}`];
+      }
+      return [`https://${origin}`, `http://${origin}`];
+    });
   app.use(
     cors({
       origin(origin, callback) {

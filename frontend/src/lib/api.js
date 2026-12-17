@@ -3,7 +3,21 @@ import axios from 'axios';
 function resolveApiBaseUrl() {
   const raw = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
   if (!raw) return '/api';
-  const withScheme = /^https?:\/\//i.test(raw) || raw.startsWith('/') ? raw : `https://${raw}`;
+  if (raw.startsWith('/')) {
+    return raw.endsWith('/api') ? raw : `${raw}/api`;
+  }
+  const schemeMatch = raw.match(/^https?:\/\//i);
+  const withoutScheme = raw.replace(/^https?:\/\//i, '');
+  const hostOnly = withoutScheme.split('/')[0];
+  const needsRenderDomain =
+    hostOnly &&
+    !hostOnly.includes('.') &&
+    !hostOnly.startsWith('localhost') &&
+    !hostOnly.includes(':');
+  const normalized = needsRenderDomain
+    ? `${hostOnly}.onrender.com${withoutScheme.slice(hostOnly.length)}`
+    : withoutScheme;
+  const withScheme = schemeMatch ? `${schemeMatch[0]}${normalized}` : `https://${normalized}`;
   return withScheme.endsWith('/api') ? withScheme : `${withScheme}/api`;
 }
 

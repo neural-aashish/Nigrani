@@ -14,6 +14,9 @@ function normalizeServiceUrl(raw) {
   const value = String(raw || '').trim().replace(/\/+$/, '');
   if (!value) return value;
   if (/^https?:\/\//i.test(value)) return value;
+  if (!value.includes('.') && !value.includes(':') && !value.startsWith('localhost')) {
+    return `https://${value}.onrender.com`;
+  }
   return value.includes(':') && !value.endsWith('.onrender.com')
     ? `http://${value}`
     : `https://${value}`;

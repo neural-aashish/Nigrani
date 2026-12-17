@@ -32,6 +32,8 @@ def _expand_origins(raw: str) -> list[str]:
             continue
         if cleaned.startswith(("http://", "https://")):
             origins.append(cleaned)
+        elif "." not in cleaned and ":" not in cleaned and not cleaned.startswith("localhost"):
+            origins.extend([f"https://{cleaned}.onrender.com", f"https://{cleaned}", f"http://{cleaned}"])
         else:
             origins.extend([f"https://{cleaned}", f"http://{cleaned}"])
     return origins
