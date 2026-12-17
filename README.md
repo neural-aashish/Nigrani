@@ -46,6 +46,10 @@ cp ai-service/.env.example ai-service/.env
 
 Set strong 64-character random values for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `backend/.env`.
 
+For email sign-in and email verification at registration, set `RESEND_API_KEY` and `RESEND_FROM` in
+`backend/.env`. Use a sender domain verified in Resend for delivery to real addresses. Judge IDs work
+in development by default; hosted demos must set `DEMO_AUTH_ENABLED=true` and seed the demo users.
+
 ## Running Services Locally
 
 ### 1. Backend API (`http://localhost:5000`)
@@ -56,13 +60,17 @@ npm install
 npm run dev
 ```
 
-Seed demonstration accounts (labeled as `DEMONSTRATION DATA` in MongoDB; prints the temporary password to stdout):
+Seed demonstration accounts (labeled as `DEMONSTRATION DATA` in MongoDB):
 
 ```bash
 cd backend
 npm run seed:users
 npm run seed:projects
 ```
+
+The seeded judge IDs are `JUDGE-CITIZEN-01`, `JUDGE-AUDITOR-01`, `JUDGE-OFFICIAL-01`, and
+`JUDGE-ADMIN-01`. The admin demo account can create additional fictional profiles and shareable IDs
+from **Judge Demo Accounts**. Keep judge access enabled only on the presentation environment.
 
 ### 2. Python AI Microservice (`http://localhost:8000`)
 
@@ -94,6 +102,9 @@ All responses follow a consistent JSON envelope:
 | `GET` | `/api/health` | Public | Express, MongoDB ping, and AI service reachability check |
 | `POST` | `/api/auth/register` | Public | Register `citizen` (active) or `official`/`auditor` (pending approval) |
 | `POST` | `/api/auth/login` | Public | Authenticate user, issue access JWT + `httpOnly` refresh cookie |
+| `POST` | `/api/auth/otp/request` | Public | Send a random 6 digit sign-in or registration code through Resend |
+| `POST` | `/api/auth/otp/verify` | Public | Verify a one-time code and start an authenticated session |
+| `POST` | `/api/auth/demo-login` | Public, demo enabled | Start a session using a judge access ID for a seeded demo account |
 | `POST` | `/api/auth/refresh` | Cookie/Token | Rotate refresh token and detect token reuse |
 | `POST` | `/api/auth/logout` | Cookie/Token | Revoke active refresh session and clear cookie |
 | `POST` | `/api/auth/logout-all` | Authenticated | Revoke all active sessions for current user |
@@ -109,6 +120,7 @@ All responses follow a consistent JSON envelope:
 | `GET` | `/api/dashboard/overview` | Authenticated | Live role dashboard summary from MongoDB |
 | `GET` | `/api/admin/dashboard` | Admin | Live user counts, pending approval queue, and recent platform logs |
 | `GET` | `/api/admin/users` | Admin | Filterable, paginated user directory |
+| `GET` / `POST` | `/api/admin/demo-users` | Admin | List demo profiles or create a fake judge account and access ID |
 | `GET` | `/api/admin/users/:id` | Admin | Detailed user record, active sessions, and recent logs |
 | `PATCH` | `/api/admin/users/:id` | Admin | Approve, reject, suspend, or assign districts/panchayats |
 | `GET` | `/api/admin/activity-logs` | Admin | Filterable, paginated immutable `ActivityLog` viewer |

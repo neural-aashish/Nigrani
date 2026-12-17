@@ -9,20 +9,20 @@ const STATUS_STYLES = {
   degraded: 'border-amber-200 bg-amber-50 text-[#B45309]',
   disconnected: 'border-red-200 bg-red-50 text-[#DC2626]',
   draft: 'border-slate-300 bg-slate-100 text-slate-700',
-  submitted: 'border-blue-200 bg-blue-50 text-[#1D4ED8]',
+  submitted: 'border-emerald-200 bg-emerald-50 text-[#047857]',
   approved: 'border-sky-200 bg-sky-50 text-sky-800',
   'not started': 'border-slate-300 bg-white text-slate-700',
-  'in progress': 'border-blue-200 bg-blue-50 text-[#2563EB]',
+  'in progress': 'border-emerald-200 bg-emerald-50 text-[#059669]',
   delayed: 'border-amber-300 bg-amber-50 text-[#B45309]',
   'pending verification': 'border-indigo-200 bg-indigo-50 text-indigo-800',
   completed: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
   'flagged for review': 'border-red-300 bg-red-50 text-[#DC2626]',
-  closed: 'border-slate-800 bg-[#0B1220] text-white',
+  closed: 'border-slate-800 bg-[#044E31] text-white',
 };
 
 const ROLE_STYLES = {
-  admin: 'border-slate-800 bg-[#0B1220] text-white',
-  auditor: 'border-blue-200 bg-blue-50 text-[#1D4ED8]',
+  admin: 'border-slate-800 bg-[#044E31] text-white',
+  auditor: 'border-emerald-200 bg-emerald-50 text-[#047857]',
   official: 'border-slate-300 bg-slate-100 text-slate-800',
   citizen: 'border-slate-200 bg-white text-slate-700',
 };

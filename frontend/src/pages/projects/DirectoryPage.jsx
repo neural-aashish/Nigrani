@@ -76,7 +76,7 @@ export function DirectoryPage() {
   return (
     <div className="space-y-6 animate-settle">
       <div>
-        <h1 className="font-display text-2xl font-bold text-[#0B1220]">
+        <h1 className="font-display text-2xl font-bold text-[#044E31]">
           Gram Panchayats &amp; Contractor Registry
         </h1>
         <p className="mt-1 text-sm text-slate-600">
@@ -103,7 +103,7 @@ export function DirectoryPage() {
           onClick={() => setTab('panchayats')}
           className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer ${
             tab === 'panchayats'
-              ? 'border-[#2563EB] text-[#2563EB]'
+              ? 'border-[#059669] text-[#059669]'
               : 'border-transparent text-slate-600'
           }`}
         >
@@ -114,7 +114,7 @@ export function DirectoryPage() {
           onClick={() => setTab('contractors')}
           className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer ${
             tab === 'contractors'
-              ? 'border-[#2563EB] text-[#2563EB]'
+              ? 'border-[#059669] text-[#059669]'
               : 'border-transparent text-slate-600'
           }`}
         >
@@ -136,7 +136,7 @@ export function DirectoryPage() {
               }}
               className="lg:col-span-4 border border-slate-200 bg-white p-5 rounded-[4px] space-y-3 self-start"
             >
-              <h2 className="font-display text-base font-bold text-[#0B1220]">Add Gram Panchayat</h2>
+              <h2 className="font-display text-base font-bold text-[#044E31]">Add Gram Panchayat</h2>
               <div>
                 <label htmlFor="gp-name" className="block text-xs font-semibold">
                   Panchayat Name
@@ -204,7 +204,7 @@ export function DirectoryPage() {
               <button
                 type="submit"
                 disabled={addPanchayat.isPending}
-                className="w-full rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="w-full rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] cursor-pointer"
               >
                 {addPanchayat.isPending ? 'Saving...' : 'Add Gram Panchayat'}
               </button>
@@ -239,7 +239,7 @@ export function DirectoryPage() {
                   <tbody className="divide-y divide-slate-200">
                     {panchayatsQuery.data.map((gp) => (
                       <tr key={gp._id}>
-                        <td className="px-5 py-3 font-semibold text-[#0B1220]">{gp.name}</td>
+                        <td className="px-5 py-3 font-semibold text-[#044E31]">{gp.name}</td>
                         <td className="px-5 py-3 text-slate-700">{gp.block}</td>
                         <td className="px-5 py-3 text-slate-700">{gp.district}</td>
                         <td className="px-5 py-3 text-slate-700">{gp.state}</td>
@@ -265,7 +265,7 @@ export function DirectoryPage() {
               }}
               className="lg:col-span-4 border border-slate-200 bg-white p-5 rounded-[4px] space-y-3 self-start"
             >
-              <h2 className="font-display text-base font-bold text-[#0B1220]">Add Contractor</h2>
+              <h2 className="font-display text-base font-bold text-[#044E31]">Add Contractor</h2>
               <div>
                 <label htmlFor="ct-name" className="block text-xs font-semibold">
                   Company / Firm Name
@@ -307,7 +307,7 @@ export function DirectoryPage() {
               <button
                 type="submit"
                 disabled={addContractor.isPending}
-                className="w-full rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="w-full rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] cursor-pointer"
               >
                 {addContractor.isPending ? 'Saving...' : 'Add Contractor'}
               </button>
@@ -345,7 +345,7 @@ export function DirectoryPage() {
                   <tbody className="divide-y divide-slate-200">
                     {contractorsQuery.data.map((ct) => (
                       <tr key={ct._id}>
-                        <td className="px-5 py-3 font-semibold text-[#0B1220]">{ct.name}</td>
+                        <td className="px-5 py-3 font-semibold text-[#044E31]">{ct.name}</td>
                         <td className="px-5 py-3 font-mono text-xs text-slate-600">
                           {ct.registrationNumber || '—'}
                         </td>

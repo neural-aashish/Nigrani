@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { Project } from '../models/Project.js';
 import { Session } from '../models/Session.js';
@@ -6,9 +8,196 @@ import { recordActivity } from '../services/activityLog.service.js';
 import { AppError, sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const getAdminDashboard = asyncHandler(async (_req, res) => {
+export const listDemoUsers = asyncHandler(async (_req, res) => {
+  const users = await User.find({ isDemoAccount: true })
+    .select('name email role department designation assignedDistricts assignedPanchayats accountStatus demoAccessId createdAt')
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
+
+  return sendSuccess(res, { data: { users } });
+});
+
+export const createDemoUser = asyncHandler(async (req, res) => {
+  const { name, role, department, district, gramPanchayat, designation } = req.body;
+  if ((role === 'auditor' || role === 'official') && !department.trim()) {
+    throw new AppError(400, 'DEPARTMENT_REQUIRED', 'Department is required for auditor and official demo accounts.');
+  }
+
+  const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const roleTag = role === 'citizen' ? 'CIT' : role === 'auditor' ? 'AUD' : 'OFF';
+  const demoAccessId = `JUDGE-${roleTag}-${suffix}`;
+  const email = `judge.${roleTag.toLowerCase()}.${suffix.toLowerCase()}@nigrani.local`;
+  const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+  const assignedDistricts = district ? [district] : [];
+  const assignedPanchayats = gramPanchayat ? [gramPanchayat] : [];
+
+  const user = await User.create({
+    name,
+    email,
+    passwordHash,
+    role,
+    department,
+    designation: designation?.trim() || 'Judge showcase profile (Demo)',
+    assignedDistricts,
+    assignedPanchayats,
+    accountStatus: 'active',
+    emailVerified: true,
+    isDemoAccount: true,
+    demoAccessId,
+  });
+
+  await recordActivity({
+    userId: req.user._id,
+    actorRole: req.user.role,
+    action: 'DEMO_USER_CREATED',
+    entityType: 'User',
+    entityId: user._id,
+    description: `Created judge demonstration ${role} account (${demoAccessId})`,
+    metadata: { role, demoAccessId, assignedDistricts, assignedPanchayats },
+    req,
+  });
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: `Demo ${role} profile created with Judge ID ${demoAccessId}.`,
+    data: { user: user.toJSON(), demoAccessId },
+  });
+});
+
+export const updateDemoUserStatus = asyncHandler(async (req, res) => {
+  const { id } = req.validated.params;
+  const { accountStatus } = req.body;
+
+  const target = await User.findOne({ _id: id, isDemoAccount: true });
+  if (!target) {
+    throw new AppError(404, 'DEMO_USER_NOT_FOUND', 'Demo account not found.');
+  }
+  if (target._id.equals(req.user._id) || target.demoAccessId?.startsWith('AUTHOR-')) {
+    throw new AppError(400, 'AUTHOR_LOCKOUT_PREVENTED', 'Cannot deactivate an active author master ID.');
+  }
+
+  target.accountStatus = accountStatus;
+  await target.save();
+
+  if (accountStatus !== 'active') {
+    await Session.updateMany(
+      { userId: target._id, revokedAt: null },
+      { $set: { revokedAt: new Date(), revokeReason: 'Demo account deactivated' } }
+    );
+  }
+
+  await recordActivity({
+    userId: req.user._id,
+    actorRole: req.user.role,
+    action: 'DEMO_USER_UPDATED',
+    entityType: 'User',
+    entityId: target._id,
+    description: `Set demo profile ${target.demoAccessId} to ${accountStatus}`,
+    req,
+  });
+
+  return sendSuccess(res, {
+    message: `Demo account ${target.demoAccessId} marked ${accountStatus}.`,
+    data: { user: target.toJSON() },
+  });
+});
+
+export const deleteDemoUser = asyncHandler(async (req, res) => {
+  const { id } = req.validated.params;
+  const target = await User.findOne({ _id: id, isDemoAccount: true });
+  if (!target) {
+    throw new AppError(404, 'DEMO_USER_NOT_FOUND', 'Demo account not found.');
+  }
+  if (
+    target._id.equals(req.user._id) ||
+    ['AUTHOR-NIGRANI-01', 'JUDGE-ADMIN-01'].includes(target.demoAccessId)
+  ) {
+    throw new AppError(400, 'CORE_DEMO_PROTECTED', 'Core seeded author and admin judge IDs cannot be deleted.');
+  }
+
+  await Session.updateMany(
+    { userId: target._id, revokedAt: null },
+    { $set: { revokedAt: new Date(), revokeReason: 'Demo account deleted' } }
+  );
+  await User.deleteOne({ _id: target._id });
+
+  await recordActivity({
+    userId: req.user._id,
+    actorRole: req.user.role,
+    action: 'DEMO_USER_DELETED',
+    entityType: 'User',
+    entityId: target._id,
+    description: `Removed demo profile ${target.demoAccessId || target.email}`,
+    req,
+  });
+
+  return sendSuccess(res, {
+    message: 'Demo profile removed.',
+    data: { deletedId: id },
+  });
+});
+
+export const getAdminDashboard = asyncHandler(async (req, res) => {
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const now = new Date();
+
+  if (req.user.isDemoAccount) {
+    const demoUsers = await User.find({ isDemoAccount: true }).select('_id role accountStatus').lean();
+    const demoUserIds = demoUsers.map((user) => user._id);
+    const [activeSessions, loginsLast24h, recentLogs, projectStats, overdueProjectsCount] = await Promise.all([
+      Session.countDocuments({ userId: { $in: demoUserIds }, revokedAt: null, expiresAt: { $gt: now } }),
+      ActivityLog.countDocuments({ userId: { $in: demoUserIds }, action: 'DEMO_LOGIN', createdAt: { $gte: since24h } }),
+      ActivityLog.find({ userId: { $in: demoUserIds } }).sort({ createdAt: -1 }).limit(10).populate('userId', 'name role').lean(),
+      Project.aggregate([
+        { $match: { isDemoData: true } },
+        { $group: { _id: '$status', count: { $sum: 1 }, sanctioned: { $sum: '$sanctionedBudget' }, released: { $sum: '$fundsReleased' }, expenditure: { $sum: '$reportedExpenditure' } } },
+      ]),
+      Project.countDocuments({ isDemoData: true, status: { $nin: ['Completed', 'Closed'] }, expectedCompletionDate: { $lt: now } }),
+    ]);
+    const roleBreakdown = { admin: 0, official: 0, auditor: 0, citizen: 0 };
+    for (const user of demoUsers) roleBreakdown[user.role] += 1;
+    const projectSummary = {
+      totalProjects: 0,
+      completedProjects: 0,
+      ongoingProjects: 0,
+      delayedProjects: 0,
+      overdueProjects: overdueProjectsCount,
+      flaggedProjects: 0,
+      totalSanctionedBudget: 0,
+      totalFundsReleased: 0,
+      totalReportedExpenditure: 0,
+    };
+    for (const row of projectStats) {
+      projectSummary.totalProjects += row.count;
+      projectSummary.totalSanctionedBudget += row.sanctioned;
+      projectSummary.totalFundsReleased += row.released;
+      projectSummary.totalReportedExpenditure += row.expenditure;
+      if (row._id === 'Completed' || row._id === 'Closed') projectSummary.completedProjects += row.count;
+      else if (row._id === 'Delayed') projectSummary.delayedProjects += row.count;
+      else if (row._id === 'Flagged for Review') projectSummary.flaggedProjects += row.count;
+      else if (['In Progress', 'Approved', 'Not Started'].includes(row._id)) projectSummary.ongoingProjects += row.count;
+    }
+
+    return sendSuccess(res, {
+      message: 'Demo administrator overview loaded',
+      data: {
+        counts: {
+          totalUsers: demoUsers.length,
+          activeUsers: demoUsers.filter((user) => user.accountStatus === 'active').length,
+          pendingApprovals: 0,
+          suspendedUsers: demoUsers.filter((user) => user.accountStatus === 'suspended').length,
+          rejectedUsers: demoUsers.filter((user) => user.accountStatus === 'rejected').length,
+          activeSessions,
+          loginsLast24h,
+        },
+        roleBreakdown,
+        projectSummary,
+        pendingAccounts: [],
+        recentLogs,
+      },
+    });
+  }
 
   const [
     totalUsers,

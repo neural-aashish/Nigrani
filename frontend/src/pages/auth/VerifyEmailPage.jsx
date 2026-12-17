@@ -19,13 +19,13 @@ export function VerifyEmailPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6">
+    <div className="bg-[#F6FAF8] py-12 sm:py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-md border border-slate-200 bg-white p-6 sm:p-8 rounded-[4px]">
-        <h1 className="font-display text-2xl font-bold text-[#0B1220]">Email Verification</h1>
+        <h1 className="font-display text-2xl font-bold text-[#044E31]">Email Verification</h1>
         {!token ? (
           <div className="mt-4 text-sm text-slate-600 space-y-4">
             <p>No verification token was provided in the link.</p>
-            <Link to="/login" className="inline-block font-semibold text-[#2563EB]">
+            <Link to="/login" className="inline-block font-semibold text-[#059669]">
               Go to Sign In
             </Link>
           </div>
@@ -39,7 +39,7 @@ export function VerifyEmailPage() {
               <XCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{getApiErrorMessage(verifyQuery.error, 'Verification token is invalid or expired.')}</span>
             </div>
-            <Link to="/login" className="inline-block text-sm font-semibold text-[#2563EB]">
+            <Link to="/login" className="inline-block text-sm font-semibold text-[#059669]">
               Return to Sign In
             </Link>
           </div>
@@ -51,7 +51,7 @@ export function VerifyEmailPage() {
             </div>
             <Link
               to="/login"
-              className="inline-block rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white"
+              className="inline-block rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white"
             >
               Sign In
             </Link>

@@ -6,9 +6,22 @@ import { User } from '../models/User.js';
 
 const DEMO_ACCOUNTS = [
   {
+    name: 'Aashish Pandey (Platform Author)',
+    email: 'author.demo@nigrani.local',
+    role: 'admin',
+    demoAccessId: 'AUTHOR-NIGRANI-01',
+    department: 'Nigrani AI Hackathon Demo Studio',
+    designation: 'Author & Showcase Coordinator',
+    assignedDistricts: ['Jaipur', 'Jodhpur', 'Udaipur', 'Sikar'],
+    assignedPanchayats: ['Bassi', 'Chaksu', 'Danta Ramgarh'],
+    accountStatus: 'active',
+    emailVerified: true,
+  },
+  {
     name: 'Rajendra Singh Rathore',
     email: 'admin.demo@nigrani.local',
     role: 'admin',
+    demoAccessId: 'JUDGE-ADMIN-01',
     department: 'State Vigilance & Digital Audit Cell',
     designation: 'Chief System Administrator',
     assignedDistricts: ['Jaipur', 'Jodhpur', 'Udaipur'],
@@ -20,6 +33,7 @@ const DEMO_ACCOUNTS = [
     name: 'Kavita Meena',
     email: 'official.demo@nigrani.local',
     role: 'official',
+    demoAccessId: 'JUDGE-OFFICIAL-01',
     department: 'Public Works Department (PWD)',
     designation: 'Block Development Engineer',
     assignedDistricts: ['Jaipur'],
@@ -42,6 +56,7 @@ const DEMO_ACCOUNTS = [
     name: 'Dr. Sunita Sharma',
     email: 'auditor.demo@nigrani.local',
     role: 'auditor',
+    demoAccessId: 'JUDGE-AUDITOR-01',
     department: 'Directorate of Local Fund Audit',
     designation: 'Senior Field Auditor',
     assignedDistricts: ['Jaipur', 'Sikar'],
@@ -53,6 +68,7 @@ const DEMO_ACCOUNTS = [
     name: 'Ramesh Kumar Verma',
     email: 'citizen.demo@nigrani.local',
     role: 'citizen',
+    demoAccessId: 'JUDGE-CITIZEN-01',
     department: '',
     designation: 'Resident — Bassi Gram Panchayat',
     assignedDistricts: ['Jaipur'],
@@ -109,7 +125,6 @@ async function seedUsers() {
   console.log('=== NIGRANI AI — DEMONSTRATION DATA SEED COMPLETE ===');
   console.log(`Created: ${createdCount}, Updated: ${updatedCount}`);
   console.log('Note: All seeded users are labeled as DEMONSTRATION DATA.');
-  console.log(`Temporary demo password for seeded accounts: ${password}`);
   for (const account of DEMO_ACCOUNTS) {
     console.log(` - [${account.role.toUpperCase()} | ${account.accountStatus}] ${account.email}`);
   }

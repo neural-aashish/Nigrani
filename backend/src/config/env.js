@@ -31,6 +31,13 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().optional().default('Nigrani AI <no-reply@nigrani.local>'),
+  RESEND_API_KEY: z.string().optional().default(''),
+  RESEND_FROM: z.string().optional().default('Nigrani AI <onboarding@resend.dev>'),
+  DEMO_AUTH_ENABLED: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 const rawEnv = {
@@ -55,3 +62,5 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isSmtpConfigured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+export const isResendConfigured = Boolean(env.RESEND_API_KEY);
+export const isDemoAuthEnabled = env.DEMO_AUTH_ENABLED || env.NODE_ENV === 'development';

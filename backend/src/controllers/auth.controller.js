@@ -1,12 +1,17 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
-import { env, isSmtpConfigured } from '../config/env.js';
+import { env, isSmtpConfigured, isDemoAuthEnabled } from '../config/env.js';
 import { ActivityLog } from '../models/ActivityLog.js';
+import { OtpChallenge } from '../models/OtpChallenge.js';
 import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 import { extractRequestContext, recordActivity } from '../services/activityLog.service.js';
-import { sendPasswordResetEmail, sendVerificationEmail } from '../services/email.service.js';
+import {
+  sendLoginOtpEmail,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from '../services/email.service.js';
 import { AppError, sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
@@ -62,7 +67,24 @@ async function createUserSession(user, req) {
   return { accessToken, refreshToken, session };
 }
 
+export const getAuthConfig = asyncHandler(async (_req, res) => {
+  const resendReady = Boolean(env.RESEND_API_KEY?.trim());
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Authentication capabilities',
+    data: {
+      otpEnabled: resendReady,
+      resendConfigured: resendReady,
+      demoAuthEnabled: isDemoAuthEnabled,
+      smtpConfigured: isSmtpConfigured,
+    },
+  });
+});
+
 export const register = asyncHandler(async (req, res) => {
+  if (Boolean(env.RESEND_API_KEY?.trim()) && env.NODE_ENV !== 'test') {
+    throw new AppError(410, 'OTP_REGISTRATION_REQUIRED', 'Use the email code flow to create a verified account.');
+  }
   const {
     name,
     email,
@@ -159,6 +181,247 @@ export const register = asyncHandler(async (req, res) => {
       },
       requiresApproval: false,
       emailDelivery,
+    },
+  });
+});
+
+function hashEmailOtp(email, otp) {
+  return crypto
+    .createHmac('sha256', env.JWT_REFRESH_SECRET)
+    .update(`${email.toLowerCase()}:${otp}`)
+    .digest('hex');
+}
+
+export const requestOtp = asyncHandler(async (req, res) => {
+  const { email, purpose } = req.body;
+  const existingChallenge = await OtpChallenge.findOne({ email, purpose });
+  if (existingChallenge && Date.now() - existingChallenge.lastSentAt.getTime() < 30_000) {
+    const waitSeconds = Math.max(1, Math.ceil((30_000 - (Date.now() - existingChallenge.lastSentAt.getTime())) / 1000));
+    throw new AppError(429, 'OTP_COOLDOWN', `Wait ${waitSeconds} seconds before requesting another code.`);
+  }
+
+  const user = await User.findOne({ email });
+  if (purpose === 'register' && user) {
+    throw new AppError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
+  }
+  if (purpose === 'login') {
+    if (!user) {
+      throw new AppError(404, 'ACCOUNT_NOT_FOUND', 'No account found with that email. Create an account first or use a Judge/Author ID.');
+    }
+    if (user.accountStatus === 'pending') {
+      throw new AppError(403, 'ACCOUNT_PENDING_APPROVAL', 'Your account is pending administrator approval.');
+    }
+    if (user.accountStatus === 'suspended') {
+      throw new AppError(403, 'ACCOUNT_SUSPENDED', 'Your account has been suspended by an administrator.');
+    }
+    if (user.accountStatus === 'rejected') {
+      throw new AppError(403, 'ACCOUNT_REJECTED', 'Your account registration was declined by an administrator.');
+    }
+  }
+
+  const otp = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+  const challenge = await OtpChallenge.findOneAndUpdate(
+    { email, purpose },
+    {
+      $set: {
+        otpHash: hashEmailOtp(email, otp),
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        attempts: 0,
+        lastSentAt: new Date(),
+      },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+
+  try {
+    await sendLoginOtpEmail({ to: email, name: user?.name, otp, purpose });
+  } catch (error) {
+    await OtpChallenge.deleteOne({ _id: challenge._id });
+    if (error.code === 'EMAIL_PROVIDER_NOT_CONFIGURED') {
+      throw new AppError(503, error.code, error.message);
+    }
+    throw new AppError(
+      503,
+      'EMAIL_DELIVERY_FAILED',
+      error.message || 'We could not send the code. Check the Resend configuration and try again.'
+    );
+  }
+
+  return sendSuccess(res, {
+    message: 'A 6-digit verification code has been sent via Resend. It expires in 10 minutes.',
+    data: {
+      sent: true,
+      expiresInSeconds: 600,
+      cooldownSeconds: 30,
+      provider: 'resend',
+    },
+  });
+});
+
+export const verifyOtp = asyncHandler(async (req, res) => {
+  const { email, otp, purpose, registration } = req.body;
+  const challenge = await OtpChallenge.findOne({
+    email,
+    purpose,
+    expiresAt: { $gt: new Date() },
+    attempts: { $lt: 5 },
+  });
+
+  if (!challenge) {
+    throw new AppError(400, 'OTP_INVALID_OR_EXPIRED', 'That code is invalid or expired. Request a new one.');
+  }
+
+  const submittedHash = hashEmailOtp(email, otp);
+  const matches = crypto.timingSafeEqual(
+    Buffer.from(challenge.otpHash, 'hex'),
+    Buffer.from(submittedHash, 'hex')
+  );
+  if (!matches) {
+    await OtpChallenge.updateOne(
+      { _id: challenge._id, attempts: { $lt: 5 } },
+      { $inc: { attempts: 1 } }
+    );
+    throw new AppError(400, 'OTP_INVALID', 'The code did not match. Check it and try again.');
+  }
+
+  let user;
+  if (purpose === 'register') {
+    if (!registration) {
+      throw new AppError(400, 'REGISTRATION_REQUIRED', 'Complete the registration details before verifying the code.');
+    }
+    if ((registration.role === 'official' || registration.role === 'auditor') && !registration.department.trim()) {
+      throw new AppError(400, 'DEPARTMENT_REQUIRED', 'Department is required for official and auditor registration.');
+    }
+    if (await User.exists({ email })) {
+      throw new AppError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
+    }
+  } else {
+    user = await User.findOne({ email });
+    if (!user || user.accountStatus !== 'active') {
+      throw new AppError(401, 'INVALID_OTP_LOGIN', 'The code is invalid or the account is not active.');
+    }
+  }
+
+  const consumed = await OtpChallenge.findOneAndDelete({
+    _id: challenge._id,
+    otpHash: challenge.otpHash,
+    expiresAt: { $gt: new Date() },
+    attempts: { $lt: 5 },
+  });
+  if (!consumed) {
+    throw new AppError(400, 'OTP_ALREADY_USED', 'That code has already been used. Request a new one.');
+  }
+
+  if (purpose === 'register') {
+    const passwordHash = await bcrypt.hash(registration.password, 12);
+    const requiresApproval = registration.role === 'official' || registration.role === 'auditor';
+    try {
+      user = await User.create({
+        name: registration.name,
+        email,
+        passwordHash,
+        role: registration.role,
+        department: registration.department,
+        designation: registration.designation,
+        phone: registration.phone,
+        assignedDistricts: registration.assignedDistricts,
+        assignedPanchayats: registration.assignedPanchayats,
+        accountStatus: requiresApproval ? 'pending' : 'active',
+        emailVerified: true,
+      });
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new AppError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
+      }
+      throw error;
+    }
+
+    await recordActivity({
+      userId: user._id,
+      actorRole: user.role,
+      action: 'AUTH_REGISTER',
+      entityType: 'User',
+      entityId: user._id,
+      description: requiresApproval
+        ? `Registered as ${user.role}; pending administrator approval`
+        : 'Registered citizen account after email OTP verification',
+      metadata: { role: user.role, accountStatus: user.accountStatus, department: user.department },
+      req,
+    });
+
+    if (requiresApproval) {
+      return sendSuccess(res, {
+        statusCode: 201,
+        message: 'Email verified. Your account is waiting for administrator approval.',
+        data: { user: user.toJSON(), requiresApproval: true },
+      });
+    }
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+  const { accessToken, refreshToken, session } = await createUserSession(user, req);
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
+
+  await recordActivity({
+    userId: user._id,
+    actorRole: user.role,
+    action: purpose === 'register' ? 'AUTH_REGISTER_LOGIN' : 'AUTH_LOGIN_OTP',
+    entityType: 'Session',
+    entityId: session._id,
+    description: purpose === 'register' ? 'Registered and signed in after email OTP verification' : 'Signed in with email OTP',
+    req,
+  });
+
+  return sendSuccess(res, {
+    statusCode: purpose === 'register' ? 201 : 200,
+    message: purpose === 'register' ? 'Email verified and account created.' : 'Signed in with email code.',
+    data: {
+      accessToken,
+      user: user.toJSON(),
+      session: { id: session._id, expiresAt: session.expiresAt },
+      requiresApproval: false,
+    },
+  });
+});
+
+export const demoLogin = asyncHandler(async (req, res) => {
+  if (!isDemoAuthEnabled) {
+    throw new AppError(404, 'DEMO_ACCESS_DISABLED', 'Author and Judge demo access is not enabled on this deployment.');
+  }
+
+  const accessId = String(req.body?.accessId || '').trim().toUpperCase();
+  if (!/^(AUTHOR|JUDGE)-[A-Z0-9-]{4,48}$/.test(accessId)) {
+    throw new AppError(400, 'INVALID_DEMO_ID', 'Enter a valid Author ID or Judge ID.');
+  }
+
+  const user = await User.findOne({ demoAccessId: accessId, isDemoAccount: true, accountStatus: 'active' });
+  if (!user) {
+    throw new AppError(401, 'INVALID_DEMO_ID', 'That Author or Judge ID is not active. Seed demo accounts or create a profile first.');
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+  const { accessToken, refreshToken, session } = await createUserSession(user, req);
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
+
+  await recordActivity({
+    userId: user._id,
+    actorRole: user.role,
+    action: 'DEMO_LOGIN',
+    entityType: 'Session',
+    entityId: session._id,
+    description: `Started judge demonstration session as ${user.role}`,
+    metadata: { demoAccessId: accessId },
+    req,
+  });
+
+  return sendSuccess(res, {
+    message: 'Judge demonstration session started.',
+    data: {
+      accessToken,
+      user: user.toJSON(),
+      session: { id: session._id, expiresAt: session.expiresAt },
     },
   });
 });

@@ -10,6 +10,7 @@ import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import directoryRoutes from './routes/directory.routes.js';
+import evidenceRoutes from './routes/evidence.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import projectRoutes from './routes/project.routes.js';
 import { AppError } from './utils/apiResponse.js';
@@ -53,6 +54,7 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/projects', projectRoutes);
+  app.use('/api/evidence', evidenceRoutes);
   app.use('/api', directoryRoutes);
 
   app.use(notFoundHandler);

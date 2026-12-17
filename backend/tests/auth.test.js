@@ -285,4 +285,52 @@ describe('Phase 1 Foundation — Auth, RBAC, Sessions & Admin API', () => {
     expect(logsRes.status).toBe(200);
     expect(logsRes.body.data.logs.length).toBeGreaterThan(0);
   });
+
+  it('reports auth capabilities, blocks OTP delivery cleanly without Resend key, and creates judge demo accounts', async () => {
+    const cfgRes = await request(app).get('/api/auth/config');
+    expect(cfgRes.status).toBe(200);
+    expect(cfgRes.body.data.otpEnabled).toBe(false);
+
+    const otpReq = await request(app).post('/api/auth/otp/request').send({
+      email: 'new.citizen@nigrani.local',
+      purpose: 'register',
+    });
+    expect(otpReq.status).toBe(503);
+    expect(otpReq.body.error.code).toBe('EMAIL_PROVIDER_NOT_CONFIGURED');
+
+    const adminPasswordHash = await bcrypt.hash('AdminPass123', 10);
+    await User.create({
+      name: 'Chief Admin',
+      email: 'admin2@nigrani.local',
+      passwordHash: adminPasswordHash,
+      role: 'admin',
+      department: 'Vigilance',
+      accountStatus: 'active',
+      emailVerified: true,
+    });
+
+    const adminLogin = await request(app).post('/api/auth/login').send({
+      email: 'admin2@nigrani.local',
+      password: 'AdminPass123',
+    });
+    const adminToken = adminLogin.body.data.accessToken;
+
+    const createDemo = await request(app)
+      .post('/api/admin/demo-users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Judge Reviewer',
+        role: 'auditor',
+        department: 'Local Fund Audit',
+        district: 'Jaipur',
+      });
+    expect(createDemo.status).toBe(201);
+    expect(createDemo.body.data.demoAccessId).toMatch(/^JUDGE-AUD-[0-9A-F]{6}$/);
+
+    const listDemo = await request(app)
+      .get('/api/admin/demo-users')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listDemo.status).toBe(200);
+    expect(listDemo.body.data.users).toHaveLength(1);
+  });
 });

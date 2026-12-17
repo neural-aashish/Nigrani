@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { env, isDemoAuthEnabled, isResendConfigured, isSmtpConfigured } from '../config/env.js';
 import { getDbHealth } from '../config/db.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -38,6 +38,11 @@ export const getHealth = asyncHandler(async (_req, res) => {
       timestamp: new Date().toISOString(),
       database,
       aiService,
+      authCapabilities: {
+        resendConfigured: isResendConfigured,
+        smtpConfigured: isSmtpConfigured,
+        demoAuthEnabled: isDemoAuthEnabled,
+      },
     },
   });
 });

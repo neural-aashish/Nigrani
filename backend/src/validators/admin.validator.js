@@ -1,6 +1,19 @@
 import { z } from 'zod';
 import { ACCOUNT_STATUSES, USER_ROLES } from '../models/User.js';
 
+export const createDemoUserSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  role: z.enum(['citizen', 'auditor', 'official']),
+  department: z.string().trim().max(150).optional().default(''),
+  designation: z.string().trim().max(150).optional().default(''),
+  district: z.string().trim().max(100).optional().default(''),
+  gramPanchayat: z.string().trim().max(120).optional().default(''),
+});
+
+export const updateDemoUserSchema = z.object({
+  accountStatus: z.enum(['active', 'suspended']),
+});
+
 export const userIdParamSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid user ID format'),
 });

@@ -34,9 +34,9 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6">
+    <div className="bg-[#F6FAF8] py-12 sm:py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-md border border-slate-200 bg-white p-6 sm:p-8 rounded-[4px]">
-        <h1 className="font-display text-2xl font-bold text-[#0B1220]">Password Recovery</h1>
+        <h1 className="font-display text-2xl font-bold text-[#044E31]">Password Recovery</h1>
         <p className="mt-2 text-sm text-slate-600">
           Request a password reset token for an active Nigrani AI account.
         </p>
@@ -76,7 +76,7 @@ export function ForgotPasswordPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
           <div>
-            <label htmlFor="forgot-email" className="block text-sm font-medium text-[#0B1220]">
+            <label htmlFor="forgot-email" className="block text-sm font-medium text-[#044E31]">
               Email Address
             </label>
             <input
@@ -85,14 +85,14 @@ export function ForgotPasswordPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0B1220] focus:border-[#2563EB] focus:outline-none"
+              className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 text-sm text-[#044E31] focus:border-[#059669] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             <span>{submitting ? 'Submitting...' : 'Request Reset Link'}</span>
@@ -100,10 +100,10 @@ export function ForgotPasswordPage() {
         </form>
 
         <div className="mt-6 border-t border-slate-200 pt-5 text-sm flex items-center justify-between">
-          <Link to="/login" className="font-medium text-slate-600 hover:text-[#0B1220]">
+          <Link to="/login" className="font-medium text-slate-600 hover:text-[#044E31]">
             Back to Sign In
           </Link>
-          <Link to="/reset-password" className="font-medium text-[#2563EB] hover:text-[#1D4ED8]">
+          <Link to="/reset-password" className="font-medium text-[#059669] hover:text-[#047857]">
             Have a token?
           </Link>
         </div>

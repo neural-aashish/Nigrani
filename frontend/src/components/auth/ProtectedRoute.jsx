@@ -8,7 +8,7 @@ export function ProtectedRoute({ allowedRoles }) {
 
   if (isBootstrapping) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F6FAF8] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <LoadingState label="Verifying active session..." />
         </div>
@@ -33,7 +33,7 @@ export function PublicOnlyRoute() {
 
   if (isBootstrapping) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F6FAF8] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <LoadingState label="Checking session..." />
         </div>

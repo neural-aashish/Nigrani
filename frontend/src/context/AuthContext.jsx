@@ -94,6 +94,31 @@ export function AuthProvider({ children }) {
     return payload;
   }, []);
 
+  const requestOtp = useCallback(async ({ email, purpose = 'login' }) => {
+    const res = await api.post('/auth/otp/request', { email, purpose });
+    return res.data;
+  }, []);
+
+  const verifyOtp = useCallback(async ({ email, otp, purpose = 'login', registration }) => {
+    const res = await api.post('/auth/otp/verify', { email, otp, purpose, registration });
+    const payload = res.data?.data;
+    if (!payload?.requiresApproval && payload?.accessToken) {
+      setAccessToken(payload.accessToken);
+      setUser(payload.user || null);
+      setSessionHint(true);
+    }
+    return res.data;
+  }, []);
+
+  const demoLogin = useCallback(async (accessId) => {
+    const res = await api.post('/auth/demo-login', { accessId });
+    const payload = res.data?.data;
+    setAccessToken(payload?.accessToken || null);
+    setUser(payload?.user || null);
+    setSessionHint(true);
+    return payload;
+  }, []);
+
   const register = useCallback(async (registrationData) => {
     const res = await api.post('/auth/register', registrationData);
     const payload = res.data?.data;
@@ -134,13 +159,16 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       isBootstrapping,
       login,
+      requestOtp,
+      verifyOtp,
+      demoLogin,
       register,
       logout,
       logoutAll,
       refreshProfile,
       setUser,
     }),
-    [user, isBootstrapping, login, register, logout, logoutAll, refreshProfile]
+    [user, isBootstrapping, login, requestOtp, verifyOtp, demoLogin, register, logout, logoutAll, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

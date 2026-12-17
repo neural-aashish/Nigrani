@@ -162,7 +162,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backPath}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B1220]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#044E31]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Projects</span>
@@ -174,7 +174,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
             {canEditDetails ? (
               <Link
                 to={`/workspace/projects/${project.projectId}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#044E31] hover:bg-slate-50"
               >
                 <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit Project</span>
@@ -184,8 +184,8 @@ export function ProjectDetailPage({ mode = 'public' }) {
         </div>
 
         <div>
-          <p className="font-mono text-xs font-medium text-[#2563EB]">{project.projectId}</p>
-          <h1 className="mt-1 font-display text-2xl font-bold text-[#0B1220] sm:text-3xl">
+          <p className="font-mono text-xs font-medium text-[#059669]">{project.projectId}</p>
+          <h1 className="mt-1 font-display text-2xl font-bold text-[#044E31] sm:text-3xl">
             {project.name}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -230,20 +230,20 @@ export function ProjectDetailPage({ mode = 'public' }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Sanctioned</p>
-          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#044E31]">
             {formatINR(project.sanctionedBudget)}
           </p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Released</p>
-          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#2563EB]">
+          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#059669]">
             {formatINR(project.fundsReleased)}
           </p>
           <p className="font-mono text-xs text-slate-500">{metrics.fundReleasePct}% of sanctioned</p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Expenditure</p>
-          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#044E31]">
             {formatINR(project.reportedExpenditure)}
           </p>
           <p className="font-mono text-xs text-slate-500">
@@ -252,7 +252,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Remaining</p>
-          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#044E31]">
             {formatINR(metrics.remainingBudget)}
           </p>
         </div>
@@ -279,8 +279,8 @@ export function ProjectDetailPage({ mode = 'public' }) {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? 'border-[#2563EB] text-[#2563EB]'
-                : 'border-transparent text-slate-600 hover:text-[#0B1220]'
+                ? 'border-[#059669] text-[#059669]'
+                : 'border-transparent text-slate-600 hover:text-[#044E31]'
             }`}
           >
             {tab.label}
@@ -292,24 +292,24 @@ export function ProjectDetailPage({ mode = 'public' }) {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-6">
             <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-3">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Project Scope &amp; Description
               </h2>
               <p className="text-sm leading-relaxed text-slate-700">{project.description}</p>
             </section>
 
             <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Contractor &amp; Execution Metadata
               </h2>
               <dl className="grid gap-3 sm:grid-cols-2 text-sm">
                 <div>
                   <dt className="text-xs text-slate-500">Contractor</dt>
-                  <dd className="font-semibold text-[#0B1220]">{project.contractorName}</dd>
+                  <dd className="font-semibold text-[#044E31]">{project.contractorName}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-slate-500">Registration Code</dt>
-                  <dd className="font-mono text-xs text-[#0B1220]">
+                  <dd className="font-mono text-xs text-[#044E31]">
                     {project.contractorDetails?.registrationNumber ||
                       project.contractor?.registrationNumber ||
                       '—'}
@@ -317,13 +317,13 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 </div>
                 <div>
                   <dt className="text-xs text-slate-500">Registered By</dt>
-                  <dd className="text-[#0B1220]">
+                  <dd className="text-[#044E31]">
                     {project.createdBy?.name || 'Department Official'}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-slate-500">Assigned Auditor</dt>
-                  <dd className="text-[#0B1220]">
+                  <dd className="text-[#044E31]">
                     {project.assignedAuditor?.name || 'Not yet assigned'}
                   </dd>
                 </div>
@@ -338,7 +338,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   className="border-t border-slate-100 pt-4 flex flex-col gap-2 sm:flex-row sm:items-end"
                 >
                   <div className="flex-1">
-                    <label htmlFor="assign-aud" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="assign-aud" className="block text-xs font-semibold text-[#044E31]">
                       Assign Active Auditor
                     </label>
                     <select
@@ -358,7 +358,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   <button
                     type="submit"
                     disabled={!selectedAuditorId || auditorMutation.isPending}
-                    className="rounded-[4px] bg-[#0B1220] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B2A44] disabled:opacity-50 cursor-pointer"
+                    className="rounded-[4px] bg-[#044E31] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A5B40] disabled:opacity-50 cursor-pointer"
                   >
                     Assign Auditor
                   </button>
@@ -369,33 +369,33 @@ export function ProjectDetailPage({ mode = 'public' }) {
 
           <div className="lg:col-span-5 space-y-6">
             <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-3">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Location &amp; Coordinates
               </h2>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
                   <dt className="text-slate-500">State / District</dt>
-                  <dd className="font-medium text-[#0B1220]">
+                  <dd className="font-medium text-[#044E31]">
                     {project.state} / {project.district}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
                   <dt className="text-slate-500">Block / Gram Panchayat</dt>
-                  <dd className="font-medium text-[#0B1220]">
+                  <dd className="font-medium text-[#044E31]">
                     {project.block} / {project.gramPanchayat}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
                   <dt className="text-slate-500">Village</dt>
-                  <dd className="font-medium text-[#0B1220]">{project.village}</dd>
+                  <dd className="font-medium text-[#044E31]">{project.village}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
                   <dt className="text-slate-500">Site Landmark</dt>
-                  <dd className="text-right text-[#0B1220]">{project.exactLocation}</dd>
+                  <dd className="text-right text-[#044E31]">{project.exactLocation}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-slate-500">Registered Coordinates</dt>
-                  <dd className="font-mono text-xs text-[#2563EB]">
+                  <dd className="font-mono text-xs text-[#059669]">
                     {project.latitude?.toFixed(4)}, {project.longitude?.toFixed(4)}
                   </dd>
                 </div>
@@ -403,7 +403,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
             </section>
 
             <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-3">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">Schedule Summary</h2>
+              <h2 className="font-display text-base font-bold text-[#044E31]">Schedule Summary</h2>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-slate-500">Start Date</dt>
@@ -434,7 +434,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
           <div className="grid gap-4 md:grid-cols-3">
             <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
               <p className="font-mono text-xs text-slate-500">Budget Utilization</p>
-              <p className="mt-1 font-display text-2xl font-bold text-[#0B1220]">
+              <p className="mt-1 font-display text-2xl font-bold text-[#044E31]">
                 {metrics.budgetUtilizationPct}%
               </p>
               <p className="mt-1 text-xs text-slate-600">
@@ -443,7 +443,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
             </div>
             <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
               <p className="font-mono text-xs text-slate-500">Fund Release Utilization</p>
-              <p className="mt-1 font-display text-2xl font-bold text-[#2563EB]">
+              <p className="mt-1 font-display text-2xl font-bold text-[#059669]">
                 {metrics.fundReleaseUtilizationPct}%
               </p>
               <p className="mt-1 text-xs text-slate-600">
@@ -452,7 +452,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
             </div>
             <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
               <p className="font-mono text-xs text-slate-500">Remaining Sanctioned Balance</p>
-              <p className="mt-1 font-display text-2xl font-bold text-[#0B1220]">
+              <p className="mt-1 font-display text-2xl font-bold text-[#044E31]">
                 {formatINR(metrics.remainingBudget)}
               </p>
               <p className="mt-1 text-xs text-slate-600">Sanctioned Budget − Reported Expenditure</p>
@@ -474,12 +474,12 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 }}
                 className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4"
               >
-                <h2 className="font-display text-base font-bold text-[#0B1220]">
+                <h2 className="font-display text-base font-bold text-[#044E31]">
                   Record Fund Release Tranche
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="tr-amt" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="tr-amt" className="block text-xs font-semibold text-[#044E31]">
                       Amount (INR)
                     </label>
                     <input
@@ -493,7 +493,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                     />
                   </div>
                   <div>
-                    <label htmlFor="tr-date" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="tr-date" className="block text-xs font-semibold text-[#044E31]">
                       Release Date
                     </label>
                     <input
@@ -509,7 +509,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="tr-ref" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="tr-ref" className="block text-xs font-semibold text-[#044E31]">
                     Sanction / Treasury Reference
                   </label>
                   <input
@@ -524,7 +524,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   />
                 </div>
                 <div>
-                  <label htmlFor="tr-rem" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="tr-rem" className="block text-xs font-semibold text-[#044E31]">
                     Remarks
                   </label>
                   <input
@@ -539,7 +539,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 <button
                   type="submit"
                   disabled={trancheMutation.isPending}
-                  className="rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
+                  className="rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 cursor-pointer"
                 >
                   {trancheMutation.isPending ? 'Recording...' : 'Record Fund Tranche'}
                 </button>
@@ -560,12 +560,12 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 }}
                 className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4"
               >
-                <h2 className="font-display text-base font-bold text-[#0B1220]">
+                <h2 className="font-display text-base font-bold text-[#044E31]">
                   Update Budget / Reported Expenditure
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="bg-sanc" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="bg-sanc" className="block text-xs font-semibold text-[#044E31]">
                       Revised Sanctioned (INR)
                     </label>
                     <input
@@ -581,7 +581,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                     />
                   </div>
                   <div>
-                    <label htmlFor="bg-exp" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="bg-exp" className="block text-xs font-semibold text-[#044E31]">
                       Reported Expenditure (INR)
                     </label>
                     <input
@@ -598,7 +598,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="bg-reason" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="bg-reason" className="block text-xs font-semibold text-[#044E31]">
                     Audit Reason for Revision
                   </label>
                   <input
@@ -614,7 +614,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 <button
                   type="submit"
                   disabled={budgetMutation.isPending}
-                  className="rounded-[4px] bg-[#0B1220] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B2A44] disabled:opacity-60 cursor-pointer"
+                  className="rounded-[4px] bg-[#044E31] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A5B40] disabled:opacity-60 cursor-pointer"
                 >
                   {budgetMutation.isPending ? 'Updating...' : 'Save Financial Update'}
                 </button>
@@ -624,7 +624,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
 
           <section className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
             <div className="border-b border-slate-200 px-5 py-4">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Fund Release Tranche Ledger
               </h2>
             </div>
@@ -653,7 +653,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                         <td className="px-5 py-3 font-mono text-xs text-slate-600">
                           {formatDate(tr.releaseDate)}
                         </td>
-                        <td className="px-5 py-3 font-mono font-semibold text-[#0B1220]">
+                        <td className="px-5 py-3 font-mono font-semibold text-[#044E31]">
                           {formatINR(tr.amount)}
                         </td>
                         <td className="px-5 py-3 font-mono text-xs text-slate-600">
@@ -674,7 +674,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
         <div className="grid gap-6 lg:grid-cols-12">
           {isWorkspace && user && user.role !== 'citizen' ? (
             <section className="lg:col-span-5 border border-slate-200 bg-white p-6 rounded-[4px] space-y-4 self-start">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Update Status Lifecycle
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -704,7 +704,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   className="space-y-4"
                 >
                   <div>
-                    <label htmlFor="st-next" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="st-next" className="block text-xs font-semibold text-[#044E31]">
                       Next Status
                     </label>
                     <select
@@ -726,7 +726,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   </div>
 
                   <div>
-                    <label htmlFor="st-prog" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="st-prog" className="block text-xs font-semibold text-[#044E31]">
                       Physical Progress (%)
                     </label>
                     <input
@@ -744,7 +744,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   </div>
 
                   <div>
-                    <label htmlFor="st-reason" className="block text-xs font-semibold text-[#0B1220]">
+                    <label htmlFor="st-reason" className="block text-xs font-semibold text-[#044E31]">
                       Mandatory Transition Reason
                     </label>
                     <textarea
@@ -761,7 +761,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   <button
                     type="submit"
                     disabled={!statusForm.toStatus || statusMutation.isPending}
-                    className="w-full rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
+                    className="w-full rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-50 cursor-pointer"
                   >
                     {statusMutation.isPending ? 'Updating...' : 'Apply Status Transition'}
                   </button>
@@ -776,7 +776,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
             } border border-slate-200 bg-white rounded-[4px] overflow-hidden`}
           >
             <div className="border-b border-slate-200 px-5 py-4">
-              <h2 className="font-display text-base font-bold text-[#0B1220]">
+              <h2 className="font-display text-base font-bold text-[#044E31]">
                 Chronological Lifecycle &amp; Audit Timeline
               </h2>
             </div>
@@ -794,7 +794,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                 {timelineEvents.map((ev) => (
                   <div key={ev.id} className="p-5 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#0B1220]">{ev.title}</span>
+                      <span className="text-sm font-semibold text-[#044E31]">{ev.title}</span>
                       <span className="font-mono text-xs text-slate-500">
                         {formatDate(ev.timestamp)}
                       </span>

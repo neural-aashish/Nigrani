@@ -143,12 +143,12 @@ export function ProjectForm({
       ) : null}
 
       <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-        <h2 className="font-display text-base font-bold text-[#0B1220]">
+        <h2 className="font-display text-base font-bold text-[#044E31]">
           1. Project Identity &amp; Classification
         </h2>
 
         <div>
-          <label htmlFor="pf-name" className="block text-xs font-semibold text-[#0B1220]">
+          <label htmlFor="pf-name" className="block text-xs font-semibold text-[#044E31]">
             Project Name
           </label>
           <input
@@ -167,7 +167,7 @@ export function ProjectForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="pf-cat" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-cat" className="block text-xs font-semibold text-[#044E31]">
               Category
             </label>
             <select
@@ -185,7 +185,7 @@ export function ProjectForm({
           </div>
 
           <div>
-            <label htmlFor="pf-dept" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-dept" className="block text-xs font-semibold text-[#044E31]">
               Government Department
             </label>
             <input
@@ -204,7 +204,7 @@ export function ProjectForm({
         </div>
 
         <div>
-          <label htmlFor="pf-desc" className="block text-xs font-semibold text-[#0B1220]">
+          <label htmlFor="pf-desc" className="block text-xs font-semibold text-[#044E31]">
             Scope &amp; Technical Description
           </label>
           <textarea
@@ -223,13 +223,13 @@ export function ProjectForm({
       </section>
 
       <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-        <h2 className="font-display text-base font-bold text-[#0B1220]">
+        <h2 className="font-display text-base font-bold text-[#044E31]">
           2. Administrative &amp; Geographical Location
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="pf-state" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-state" className="block text-xs font-semibold text-[#044E31]">
               State
             </label>
             <input
@@ -242,7 +242,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-district" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-district" className="block text-xs font-semibold text-[#044E31]">
               District
             </label>
             <input
@@ -259,7 +259,7 @@ export function ProjectForm({
             ) : null}
           </div>
           <div>
-            <label htmlFor="pf-block" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-block" className="block text-xs font-semibold text-[#044E31]">
               Block
             </label>
             <input
@@ -276,7 +276,7 @@ export function ProjectForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="pf-gp" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-gp" className="block text-xs font-semibold text-[#044E31]">
               Gram Panchayat
             </label>
             <input
@@ -290,7 +290,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-village" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-village" className="block text-xs font-semibold text-[#044E31]">
               Village
             </label>
             <input
@@ -307,7 +307,7 @@ export function ProjectForm({
 
         <div className="grid gap-4 sm:grid-cols-4">
           <div className="sm:col-span-2">
-            <label htmlFor="pf-loc" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-loc" className="block text-xs font-semibold text-[#044E31]">
               Exact Site Location / Landmark
             </label>
             <input
@@ -321,7 +321,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-lat" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-lat" className="block text-xs font-semibold text-[#044E31]">
               Latitude
             </label>
             <input
@@ -335,7 +335,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-lng" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-lng" className="block text-xs font-semibold text-[#044E31]">
               Longitude
             </label>
             <input
@@ -352,13 +352,13 @@ export function ProjectForm({
       </section>
 
       <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-        <h2 className="font-display text-base font-bold text-[#0B1220]">
+        <h2 className="font-display text-base font-bold text-[#044E31]">
           3. Contractor &amp; Supporting Documents
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="pf-cname" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-cname" className="block text-xs font-semibold text-[#044E31]">
               Contractor Name
             </label>
             <input
@@ -372,7 +372,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-creg" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-creg" className="block text-xs font-semibold text-[#044E31]">
               Registration Number
             </label>
             <input
@@ -388,7 +388,7 @@ export function ProjectForm({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="pf-cperson" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-cperson" className="block text-xs font-semibold text-[#044E31]">
               Contact Person
             </label>
             <input
@@ -400,7 +400,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-cphone" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-cphone" className="block text-xs font-semibold text-[#044E31]">
               Contact Phone
             </label>
             <input
@@ -412,7 +412,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-caddr" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-caddr" className="block text-xs font-semibold text-[#044E31]">
               Office Address
             </label>
             <input
@@ -427,13 +427,13 @@ export function ProjectForm({
 
         <div className="border-t border-slate-100 pt-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#0B1220]">
+            <span className="text-xs font-semibold text-[#044E31]">
               Work Orders &amp; Supporting Document References
             </span>
             <button
               type="button"
               onClick={addDocRow}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-slate-300 px-2.5 py-1 text-xs font-medium text-[#0B1220] hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-slate-300 px-2.5 py-1 text-xs font-medium text-[#044E31] hover:bg-slate-50 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Reference</span>
@@ -487,14 +487,14 @@ export function ProjectForm({
       </section>
 
       <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-        <h2 className="font-display text-base font-bold text-[#0B1220]">
+        <h2 className="font-display text-base font-bold text-[#044E31]">
           4. {isEditing ? 'Schedule & Physical Progress' : 'Initial Budget, Schedule & Status'}
         </h2>
 
         {!isEditing ? (
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
-              <label htmlFor="pf-sanc" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="pf-sanc" className="block text-xs font-semibold text-[#044E31]">
                 Sanctioned Budget (INR)
               </label>
               <input
@@ -508,7 +508,7 @@ export function ProjectForm({
               />
             </div>
             <div>
-              <label htmlFor="pf-rel" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="pf-rel" className="block text-xs font-semibold text-[#044E31]">
                 Initial Funds Released
               </label>
               <input
@@ -521,7 +521,7 @@ export function ProjectForm({
               />
             </div>
             <div>
-              <label htmlFor="pf-exp" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="pf-exp" className="block text-xs font-semibold text-[#044E31]">
                 Initial Expenditure
               </label>
               <input
@@ -534,7 +534,7 @@ export function ProjectForm({
               />
             </div>
             <div>
-              <label htmlFor="pf-fy" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="pf-fy" className="block text-xs font-semibold text-[#044E31]">
                 Financial Year
               </label>
               <input
@@ -555,7 +555,7 @@ export function ProjectForm({
 
         <div className="grid gap-4 sm:grid-cols-4">
           <div>
-            <label htmlFor="pf-start" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-start" className="block text-xs font-semibold text-[#044E31]">
               Start Date
             </label>
             <input
@@ -568,7 +568,7 @@ export function ProjectForm({
             />
           </div>
           <div>
-            <label htmlFor="pf-end" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-end" className="block text-xs font-semibold text-[#044E31]">
               Expected Completion
             </label>
             <input
@@ -584,7 +584,7 @@ export function ProjectForm({
             ) : null}
           </div>
           <div>
-            <label htmlFor="pf-prog" className="block text-xs font-semibold text-[#0B1220]">
+            <label htmlFor="pf-prog" className="block text-xs font-semibold text-[#044E31]">
               Physical Progress (%)
             </label>
             <input
@@ -599,7 +599,7 @@ export function ProjectForm({
           </div>
           {!isEditing ? (
             <div>
-              <label htmlFor="pf-initst" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="pf-initst" className="block text-xs font-semibold text-[#044E31]">
                 Initial Status
               </label>
               <select
@@ -620,7 +620,7 @@ export function ProjectForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-[4px] bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-[4px] bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           <span>{submitting ? 'Saving...' : isEditing ? 'Save Project Updates' : 'Register Project'}</span>

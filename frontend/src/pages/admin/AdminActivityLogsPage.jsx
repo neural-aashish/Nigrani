@@ -32,7 +32,7 @@ export function AdminActivityLogsPage() {
     <div className="space-y-6 animate-settle">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1220]">
+          <h1 className="font-display text-2xl font-bold text-[#044E31]">
             Immutable System Activity Logs
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -58,7 +58,7 @@ export function AdminActivityLogsPage() {
               value={filters.search}
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
               placeholder="e.g. AUTH_LOGIN, ADMIN_USER_UPDATED"
-              className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#2563EB] focus:outline-none"
+              className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#059669] focus:outline-none"
             />
           </div>
         </div>
@@ -71,7 +71,7 @@ export function AdminActivityLogsPage() {
             id="log-role"
             value={filters.actorRole}
             onChange={(e) => setFilters((f) => ({ ...f, actorRole: e.target.value, page: 1 }))}
-            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
           >
             <option value="">All Roles</option>
             <option value="admin">Admin</option>
@@ -115,7 +115,7 @@ export function AdminActivityLogsPage() {
                         timeStyle: 'medium',
                       })}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs font-medium text-[#0B1220] whitespace-nowrap">
+                    <td className="px-5 py-3 font-mono text-xs font-medium text-[#044E31] whitespace-nowrap">
                       {log.action}
                     </td>
                     <td className="px-5 py-3 text-xs text-slate-700 whitespace-nowrap">

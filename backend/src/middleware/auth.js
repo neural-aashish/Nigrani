@@ -77,6 +77,10 @@ export function authorize(...allowedRoles) {
       return next(new AppError(401, 'UNAUTHORIZED', 'Authentication required'));
     }
 
+    if (req.user.isDemoAccount && req.user.role === 'admin' && allowedRoles.includes('admin')) {
+      return next(new AppError(403, 'DEMO_ADMIN_RESTRICTED', 'Demo administrators can manage judge demo accounts only.'));
+    }
+
     if (!allowedRoles.includes(req.user.role)) {
       return next(
         new AppError(

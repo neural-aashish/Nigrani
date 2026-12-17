@@ -36,9 +36,9 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6">
+    <div className="bg-[#F6FAF8] py-12 sm:py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-md border border-slate-200 bg-white p-6 sm:p-8 rounded-[4px]">
-        <h1 className="font-display text-2xl font-bold text-[#0B1220]">Set New Password</h1>
+        <h1 className="font-display text-2xl font-bold text-[#044E31]">Set New Password</h1>
         <p className="mt-2 text-sm text-slate-600">
           Enter your recovery token and choose a new password. All existing sessions will be signed out.
         </p>
@@ -64,7 +64,7 @@ export function ResetPasswordPage() {
             </div>
             <Link
               to="/login"
-              className="inline-block rounded-[4px] bg-[#0B1220] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-block rounded-[4px] bg-[#044E31] px-4 py-2 text-xs font-semibold text-white"
             >
               Sign In Now
             </Link>
@@ -72,7 +72,7 @@ export function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
             <div>
-              <label htmlFor="reset-token" className="block text-sm font-medium text-[#0B1220]">
+              <label htmlFor="reset-token" className="block text-sm font-medium text-[#044E31]">
                 Reset Token
               </label>
               <input
@@ -81,12 +81,12 @@ export function ResetPasswordPage() {
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 font-mono text-xs text-[#0B1220] focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 font-mono text-xs text-[#044E31] focus:border-[#059669] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="reset-password" className="block text-sm font-medium text-[#0B1220]">
+              <label htmlFor="reset-password" className="block text-sm font-medium text-[#044E31]">
                 New Password
               </label>
               <input
@@ -96,7 +96,7 @@ export function ResetPasswordPage() {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0B1220] focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 block w-full rounded-[4px] border border-slate-300 px-3.5 py-2.5 text-sm text-[#044E31] focus:border-[#059669] focus:outline-none"
               />
               <p className="mt-1 text-xs text-slate-500">
                 Minimum 8 characters with uppercase, lowercase, and at least one number.
@@ -106,7 +106,7 @@ export function ResetPasswordPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               <span>{submitting ? 'Updating...' : 'Reset Password'}</span>

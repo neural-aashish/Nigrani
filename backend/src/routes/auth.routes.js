@@ -2,10 +2,14 @@ import { Router } from 'express';
 import {
   changePassword,
   forgotPassword,
+  getAuthConfig,
   getMe,
   getMyActivity,
   getSessions,
   login,
+  requestOtp,
+  verifyOtp,
+  demoLogin,
   logout,
   logoutAll,
   refresh,
@@ -20,8 +24,11 @@ import { authLimiter } from '../middleware/rateLimiter.js';
 import { validate } from '../middleware/validate.js';
 import {
   changePasswordSchema,
+  demoLoginSchema,
   forgotPasswordSchema,
   loginSchema,
+  otpRequestSchema,
+  otpVerifySchema,
   paginationQuerySchema,
   refreshSchema,
   registerSchema,
@@ -33,8 +40,12 @@ import {
 
 const router = Router();
 
+router.get('/config', getAuthConfig);
 router.post('/register', authLimiter, validate(registerSchema), register);
 router.post('/login', authLimiter, validate(loginSchema), login);
+router.post('/otp/request', authLimiter, validate(otpRequestSchema), requestOtp);
+router.post('/otp/verify', authLimiter, validate(otpVerifySchema), verifyOtp);
+router.post('/demo-login', authLimiter, validate(demoLoginSchema), demoLogin);
 router.post('/refresh', authLimiter, validate(refreshSchema), refresh);
 router.post('/logout', logout);
 router.post('/logout-all', authenticate, logoutAll);

@@ -5,10 +5,18 @@ export function LoadingState({ label = 'Loading records...' }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center border border-slate-200 bg-white px-6 py-12 text-center rounded-[4px]"
+      className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" aria-hidden="true" />
-      <p className="mt-3 text-sm font-medium text-slate-700">{label}</p>
+      <div className="flex items-center gap-3">
+        <Loader2 className="h-4 w-4 animate-spin text-[#059669]" aria-hidden="true" />
+        <p className="text-sm font-medium text-slate-700">{label}</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3" aria-hidden="true">
+        <div className="h-16 rounded-[3px] skeleton-sweep sm:col-span-2" />
+        <div className="h-16 rounded-[3px] skeleton-sweep" />
+        <div className="h-10 rounded-[3px] skeleton-sweep" />
+        <div className="h-10 rounded-[3px] skeleton-sweep sm:col-span-2" />
+      </div>
     </div>
   );
 }

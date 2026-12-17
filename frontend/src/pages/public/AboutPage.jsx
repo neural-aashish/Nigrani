@@ -32,10 +32,15 @@ const PHASES = [
 
 export function AboutPage() {
   return (
-    <div className="bg-[#F8FAFC] py-12 sm:py-16">
+    <div
+      className="py-12 sm:py-16"
+      style={{
+        background: 'linear-gradient(180deg, #EAF6EF 0%, #F6FAF8 240px, #FFFFFF 100%)',
+      }}
+    >
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="border-b border-slate-200 pb-8">
-          <h1 className="font-display text-3xl font-bold text-[#0B1220] sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold text-[#044E31] sm:text-4xl">
             Built around verifiable evidence, not unchecked status updates.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-slate-600 max-w-3xl">
@@ -46,15 +51,15 @@ export function AboutPage() {
         </div>
 
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-[#0B1220]">
+          <h2 className="font-display text-xl font-bold text-[#044E31]">
             Independent Three-Tier Architecture
           </h2>
           <div className="border border-slate-200 bg-white divide-y divide-slate-200 rounded-[4px]">
             {ARCHITECTURE_LAYERS.map((item) => (
               <div key={item.layer} className="p-6 grid gap-3 md:grid-cols-12">
                 <div className="md:col-span-4">
-                  <h3 className="font-display text-base font-semibold text-[#0B1220]">{item.layer}</h3>
-                  <p className="mt-1 font-mono text-xs text-[#2563EB]">{item.stack}</p>
+                  <h3 className="font-display text-base font-semibold text-[#044E31]">{item.layer}</h3>
+                  <p className="mt-1 font-mono text-xs text-[#059669]">{item.stack}</p>
                 </div>
                 <p className="md:col-span-8 text-sm leading-relaxed text-slate-600">
                   {item.responsibility}
@@ -65,12 +70,12 @@ export function AboutPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-[#0B1220]">
+          <h2 className="font-display text-xl font-bold text-[#044E31]">
             Evidence &amp; AI Restraint Principles
           </h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
-              <h3 className="text-sm font-semibold text-[#0B1220]">
+              <h3 className="text-sm font-semibold text-[#044E31]">
                 Explainable Flags, Not Automated Accusations
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -80,7 +85,7 @@ export function AboutPage() {
               </p>
             </div>
             <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
-              <h3 className="text-sm font-semibold text-[#0B1220]">
+              <h3 className="text-sm font-semibold text-[#044E31]">
                 Append-Only Evidence &amp; Audit History
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -92,7 +97,7 @@ export function AboutPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-[#0B1220]">
+          <h2 className="font-display text-xl font-bold text-[#044E31]">
             Incremental Delivery Schedule
           </h2>
           <div className="overflow-x-auto border border-slate-200 bg-white rounded-[4px]">
@@ -107,7 +112,7 @@ export function AboutPage() {
               <tbody className="divide-y divide-slate-200">
                 {PHASES.map((phase) => (
                   <tr key={phase.id}>
-                    <td className="px-5 py-3.5 font-mono text-xs font-medium text-[#0B1220]">
+                    <td className="px-5 py-3.5 font-mono text-xs font-medium text-[#044E31]">
                       {phase.id}
                     </td>
                     <td className="px-5 py-3.5 text-slate-700">{phase.scope}</td>
@@ -132,13 +137,13 @@ export function AboutPage() {
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/login"
-            className="rounded-[4px] bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+            className="rounded-[4px] bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] transition-colors"
           >
             Sign In to Portal
           </Link>
           <Link
             to="/register"
-            className="rounded-[4px] border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1220] hover:bg-slate-50 transition-colors"
+            className="rounded-[4px] border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#044E31] hover:bg-slate-50 transition-colors"
           >
             Register Account
           </Link>

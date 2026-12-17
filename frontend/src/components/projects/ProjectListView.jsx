@@ -69,7 +69,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
     <div className="space-y-6 animate-settle">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1220] sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-[#044E31] sm:text-3xl">
             {isWorkspace ? 'Infrastructure Project Registry' : 'Public Infrastructure Explorer'}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -81,7 +81,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
         {canCreate ? (
           <Link
             to="/workspace/projects/new"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-[4px] bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] transition-colors self-start sm:self-auto"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Register Project</span>
@@ -92,25 +92,25 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Matching Projects</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
             {summary.totalProjects}
           </p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Sanctioned Funds</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
             {formatINR(summary.totalSanctioned)}
           </p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Funds Released</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#2563EB]">
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#059669]">
             {formatINR(summary.totalReleased)}
           </p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Reported Expenditure</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
             {formatINR(summary.totalExpenditure)}
           </p>
         </div>
@@ -133,7 +133,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                 value={filters.search}
                 onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
                 placeholder="e.g. Bassi, NGR-RJ-2026-0001..."
-                className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#2563EB] focus:outline-none"
+                className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#059669] focus:outline-none"
               />
             </div>
           </div>
@@ -286,14 +286,14 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                   <tr key={proj._id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-4 align-top">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-medium text-[#2563EB]">
+                        <span className="font-mono text-xs font-medium text-[#059669]">
                           {proj.projectId}
                         </span>
                         {proj.isDemoData ? <DemoBadge /> : null}
                       </div>
                       <Link
                         to={`${detailPrefix}/${proj.projectId}`}
-                        className="mt-1 block font-semibold text-[#0B1220] hover:text-[#2563EB] transition-colors"
+                        className="mt-1 block font-semibold text-[#044E31] hover:text-[#059669] transition-colors"
                       >
                         {proj.name}
                       </Link>
@@ -303,7 +303,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                     </td>
 
                     <td className="px-5 py-4 align-top text-xs text-slate-700">
-                      <p className="font-medium text-[#0B1220]">
+                      <p className="font-medium text-[#044E31]">
                         {proj.village}, {proj.gramPanchayat}
                       </p>
                       <p className="text-slate-500">
@@ -313,7 +313,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                     </td>
 
                     <td className="px-5 py-4 align-top text-xs">
-                      <p className="font-mono font-medium tabular-nums text-[#0B1220]">
+                      <p className="font-mono font-medium tabular-nums text-[#044E31]">
                         Sanctioned: {formatINR(proj.sanctionedBudget)}
                       </p>
                       <p className="mt-0.5 font-mono tabular-nums text-slate-600">
@@ -324,7 +324,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
 
                     <td className="px-5 py-4 align-top text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-[#0B1220]">
+                        <span className="font-mono font-medium text-[#044E31]">
                           {proj.physicalProgress}%
                         </span>
                         {proj.metrics?.isOverdue ? (
@@ -336,7 +336,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                       </div>
                       <div className="mt-1.5 h-1.5 w-32 bg-slate-200 rounded-[2px] overflow-hidden">
                         <div
-                          className="h-full bg-[#2563EB]"
+                          className="h-full bg-[#059669]"
                           style={{ width: `${Math.min(100, Math.max(0, proj.physicalProgress))}%` }}
                         />
                       </div>
@@ -350,7 +350,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                       <div className="mt-2">
                         <Link
                           to={`${detailPrefix}/${proj.projectId}`}
-                          className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                          className="text-xs font-semibold text-[#059669] hover:text-[#047857]"
                         >
                           Inspect Record →
                         </Link>

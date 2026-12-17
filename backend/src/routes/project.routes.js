@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getProjectEvidence } from '../controllers/evidence.controller.js';
 import {
   addBudgetTranche,
   assignProjectAuditor,
@@ -51,6 +52,7 @@ router.patch(
 
 router.get('/:id/timeline', optionalAuthenticate, getProjectTimeline);
 router.get('/:id/statistics', optionalAuthenticate, getProjectStatistics);
+router.get('/:id/evidence', optionalAuthenticate, getProjectEvidence);
 
 router.get('/:id/budget', optionalAuthenticate, getProjectBudget);
 router.post(

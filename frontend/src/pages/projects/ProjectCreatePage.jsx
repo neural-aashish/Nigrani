@@ -34,12 +34,12 @@ export function ProjectCreatePage() {
       <div>
         <Link
           to="/workspace/projects"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B1220]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#044E31]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Project Registry</span>
         </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-[#0B1220]">
+        <h1 className="mt-2 font-display text-2xl font-bold text-[#044E31]">
           Register Public Infrastructure Project
         </h1>
         <p className="mt-1 text-sm text-slate-600">

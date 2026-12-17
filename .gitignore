@@ -24,3 +24,6 @@ Thumbs.db
 # Uploaded evidence & generated reports (local runtime storage)
 backend/uploads/
 backend/reports/
+
+# Editor settings
+.vscode/

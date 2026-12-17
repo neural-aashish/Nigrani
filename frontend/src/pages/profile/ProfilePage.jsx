@@ -109,7 +109,7 @@ export function ProfilePage() {
     <div className="space-y-6 animate-settle">
       <div className="border border-slate-200 bg-white p-6 rounded-[4px] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1220]">
+          <h1 className="font-display text-2xl font-bold text-[#044E31]">
             Account Profile &amp; Security
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -124,7 +124,7 @@ export function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="border border-slate-200 bg-white p-6 rounded-[4px]">
-          <h2 className="font-display text-base font-bold text-[#0B1220]">Identity Details</h2>
+          <h2 className="font-display text-base font-bold text-[#044E31]">Identity Details</h2>
           {profileFeedback ? (
             <div
               role="status"
@@ -147,7 +147,7 @@ export function ProfilePage() {
             className="mt-4 space-y-4"
           >
             <div>
-              <label htmlFor="prof-name" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="prof-name" className="block text-xs font-semibold text-[#044E31]">
                 Full Name
               </label>
               <input
@@ -161,7 +161,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="prof-phone" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="prof-phone" className="block text-xs font-semibold text-[#044E31]">
                 Phone Number
               </label>
               <input
@@ -175,7 +175,7 @@ export function ProfilePage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="prof-dept" className="block text-xs font-semibold text-[#0B1220]">
+                <label htmlFor="prof-dept" className="block text-xs font-semibold text-[#044E31]">
                   Department
                 </label>
                 <input
@@ -187,7 +187,7 @@ export function ProfilePage() {
                 />
               </div>
               <div>
-                <label htmlFor="prof-desig" className="block text-xs font-semibold text-[#0B1220]">
+                <label htmlFor="prof-desig" className="block text-xs font-semibold text-[#044E31]">
                   Designation
                 </label>
                 <input
@@ -203,7 +203,7 @@ export function ProfilePage() {
             <button
               type="submit"
               disabled={profileMutation.isPending}
-              className="rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
+              className="rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 cursor-pointer"
             >
               {profileMutation.isPending ? 'Saving...' : 'Update Profile'}
             </button>
@@ -211,7 +211,7 @@ export function ProfilePage() {
         </section>
 
         <section className="border border-slate-200 bg-white p-6 rounded-[4px]">
-          <h2 className="font-display text-base font-bold text-[#0B1220]">Change Password</h2>
+          <h2 className="font-display text-base font-bold text-[#044E31]">Change Password</h2>
           {passwordFeedback ? (
             <div
               role="status"
@@ -234,7 +234,7 @@ export function ProfilePage() {
             className="mt-4 space-y-4"
           >
             <div>
-              <label htmlFor="curr-pw" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="curr-pw" className="block text-xs font-semibold text-[#044E31]">
                 Current Password
               </label>
               <input
@@ -250,7 +250,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="new-pw" className="block text-xs font-semibold text-[#0B1220]">
+              <label htmlFor="new-pw" className="block text-xs font-semibold text-[#044E31]">
                 New Password
               </label>
               <input
@@ -269,7 +269,7 @@ export function ProfilePage() {
             <button
               type="submit"
               disabled={passwordMutation.isPending}
-              className="rounded-[4px] bg-[#0B1220] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B2A44] disabled:opacity-60 cursor-pointer"
+              className="rounded-[4px] bg-[#044E31] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A5B40] disabled:opacity-60 cursor-pointer"
             >
               {passwordMutation.isPending ? 'Updating...' : 'Change Password'}
             </button>
@@ -280,8 +280,8 @@ export function ProfilePage() {
       <section className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
         <div className="border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-[#0B1220]">Active Login Sessions</h2>
+            <ShieldCheck className="h-4 w-4 text-[#059669]" aria-hidden="true" />
+            <h2 className="font-display text-base font-bold text-[#044E31]">Active Login Sessions</h2>
           </div>
           <button
             type="button"
@@ -318,7 +318,7 @@ export function ProfilePage() {
                   <Monitor className="h-4 w-4 text-slate-500 shrink-0 mt-1" aria-hidden="true" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-medium text-[#0B1220] truncate max-w-md">
+                      <p className="text-sm font-medium text-[#044E31] truncate max-w-md">
                         {sess.userAgent}
                       </p>
                       {sess.isCurrent ? (
@@ -350,7 +350,7 @@ export function ProfilePage() {
 
       <section className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
         <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="font-display text-base font-bold text-[#0B1220]">
+          <h2 className="font-display text-base font-bold text-[#044E31]">
             Personal Security &amp; Activity History
           </h2>
         </div>
@@ -383,7 +383,7 @@ export function ProfilePage() {
                     <td className="px-6 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
                       {new Date(item.createdAt).toLocaleString('en-IN')}
                     </td>
-                    <td className="px-6 py-3 font-mono text-xs font-medium text-[#0B1220] whitespace-nowrap">
+                    <td className="px-6 py-3 font-mono text-xs font-medium text-[#044E31] whitespace-nowrap">
                       {item.action}
                     </td>
                     <td className="px-6 py-3 text-slate-700">{item.description}</td>

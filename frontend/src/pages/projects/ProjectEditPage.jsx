@@ -58,12 +58,12 @@ export function ProjectEditPage() {
       <div>
         <Link
           to={`/workspace/projects/${project?.projectId || id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B1220]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#044E31]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to {project?.projectId}</span>
         </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-[#0B1220]">
+        <h1 className="mt-2 font-display text-2xl font-bold text-[#044E31]">
           Edit Project: {project?.projectId}
         </h1>
       </div>

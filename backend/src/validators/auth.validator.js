@@ -31,6 +31,37 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const otpRequestSchema = z.object({
+  email: z.string().trim().email('Valid email address is required').toLowerCase(),
+  purpose: z.enum(['login', 'register']).default('login'),
+});
+
+export const otpVerifySchema = z.object({
+  email: z.string().trim().email('Valid email address is required').toLowerCase(),
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6 digit code'),
+  purpose: z.enum(['login', 'register']).default('login'),
+  registration: z
+    .object({
+      name: z.string().trim().min(2).max(120),
+      password: passwordSchema,
+      role: z.enum(['citizen', 'official', 'auditor']).default('citizen'),
+      department: z.string().trim().max(150).optional().default(''),
+      designation: z.string().trim().max(150).optional().default(''),
+      phone: z.string().trim().max(20).optional().default(''),
+      assignedDistricts: z.array(z.string().trim().min(1).max(100)).max(20).optional().default([]),
+      assignedPanchayats: z.array(z.string().trim().min(1).max(120)).max(50).optional().default([]),
+    })
+    .optional(),
+});
+
+export const demoLoginSchema = z.object({
+  accessId: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^(AUTHOR|JUDGE)-[A-Z0-9-]{4,48}$/, 'Enter a valid Author ID or Judge ID (e.g. AUTHOR-NIGRANI-01 or JUDGE-CITIZEN-01)'),
+});
+
 export const refreshSchema = z.object({
   refreshToken: z.string().min(1).optional(),
 });

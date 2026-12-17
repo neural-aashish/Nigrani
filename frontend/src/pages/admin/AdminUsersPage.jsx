@@ -104,7 +104,7 @@ export function AdminUsersPage() {
     <div className="space-y-6 animate-settle">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0B1220]">
+          <h1 className="font-display text-2xl font-bold text-[#044E31]">
             Users &amp; Official Account Approvals
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -144,7 +144,7 @@ export function AdminUsersPage() {
               value={filters.search}
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
               placeholder="Search accounts..."
-              className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#2563EB] focus:outline-none"
+              className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#059669] focus:outline-none"
             />
           </div>
         </div>
@@ -157,7 +157,7 @@ export function AdminUsersPage() {
             id="filter-role"
             value={filters.role}
             onChange={(e) => setFilters((f) => ({ ...f, role: e.target.value, page: 1 }))}
-            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
           >
             <option value="">All Roles</option>
             <option value="official">Government Official</option>
@@ -177,7 +177,7 @@ export function AdminUsersPage() {
             onChange={(e) =>
               setFilters((f) => ({ ...f, accountStatus: e.target.value, page: 1 }))
             }
-            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+            className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending Approval</option>
@@ -217,7 +217,7 @@ export function AdminUsersPage() {
                 {users.map((item) => (
                   <tr key={item._id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-[#0B1220]">{item.name}</p>
+                      <p className="font-semibold text-[#044E31]">{item.name}</p>
                       <p className="font-mono text-xs text-slate-500">{item.email}</p>
                     </td>
                     <td className="px-5 py-3.5">
@@ -238,7 +238,7 @@ export function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => openEditor(item)}
-                        className="rounded-[4px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-slate-100 cursor-pointer"
+                        className="rounded-[4px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#044E31] hover:bg-slate-100 cursor-pointer"
                       >
                         Manage
                       </button>
@@ -285,7 +285,7 @@ export function AdminUsersPage() {
           <div className="w-full max-w-lg border border-slate-200 bg-white rounded-[4px] overflow-hidden">
             <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
               <div>
-                <h2 id="manage-user-heading" className="font-display text-lg font-bold text-[#0B1220]">
+                <h2 id="manage-user-heading" className="font-display text-lg font-bold text-[#044E31]">
                   Review &amp; Configure Account
                 </h2>
                 <p className="font-mono text-xs text-slate-500">{selectedUser.email}</p>
@@ -303,7 +303,7 @@ export function AdminUsersPage() {
             <form onSubmit={handleSaveUser} className="p-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="edit-status" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="edit-status" className="block text-xs font-semibold text-[#044E31]">
                     Account Status
                   </label>
                   <select
@@ -320,7 +320,7 @@ export function AdminUsersPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="edit-role" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="edit-role" className="block text-xs font-semibold text-[#044E31]">
                     Assigned Role
                   </label>
                   <select
@@ -339,7 +339,7 @@ export function AdminUsersPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="edit-dept" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="edit-dept" className="block text-xs font-semibold text-[#044E31]">
                     Department
                   </label>
                   <input
@@ -351,7 +351,7 @@ export function AdminUsersPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="edit-desig" className="block text-xs font-semibold text-[#0B1220]">
+                  <label htmlFor="edit-desig" className="block text-xs font-semibold text-[#044E31]">
                     Designation
                   </label>
                   <input
@@ -365,7 +365,7 @@ export function AdminUsersPage() {
               </div>
 
               <div>
-                <label htmlFor="edit-districts" className="block text-xs font-semibold text-[#0B1220]">
+                <label htmlFor="edit-districts" className="block text-xs font-semibold text-[#044E31]">
                   Assigned Districts (comma-separated)
                 </label>
                 <input
@@ -378,7 +378,7 @@ export function AdminUsersPage() {
               </div>
 
               <div>
-                <label htmlFor="edit-panchayats" className="block text-xs font-semibold text-[#0B1220]">
+                <label htmlFor="edit-panchayats" className="block text-xs font-semibold text-[#044E31]">
                   Assigned Gram Panchayats (comma-separated)
                 </label>
                 <input
@@ -391,7 +391,7 @@ export function AdminUsersPage() {
               </div>
 
               <div>
-                <label htmlFor="edit-note" className="block text-xs font-semibold text-[#0B1220]">
+                <label htmlFor="edit-note" className="block text-xs font-semibold text-[#044E31]">
                   Decision / Audit Note
                 </label>
                 <textarea
@@ -415,7 +415,7 @@ export function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
-                  className="rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
+                  className="rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 cursor-pointer"
                 >
                   {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </button>

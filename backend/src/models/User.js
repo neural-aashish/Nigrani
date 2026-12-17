@@ -104,6 +104,14 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    demoAccessId: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      sparse: true,
+      unique: true,
+      default: undefined,
+    },
     lastLoginAt: {
       type: Date,
       default: null,
