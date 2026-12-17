@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
       <div className="mx-auto max-w-md border border-slate-200 bg-white p-6 sm:p-8 rounded-[4px]">
         <h1 className="font-display text-2xl font-bold text-[#044E31]">Password Recovery</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Request a password reset token for an active Nigrani AI account.
+          Request a password reset token for an active Nigrani account.
         </p>
 
         {error ? (

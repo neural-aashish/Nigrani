@@ -4,13 +4,13 @@ import {
   ChevronRight,
   FolderKanban,
   FolderPlus,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
   Satellite,
   ShieldCheck,
   UserCog,
-  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -19,20 +19,20 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
 import { BrandMark } from '../common/BrandMark';
 import { GlobalQueryLoadingBar } from '../common/MotionPrimitives';
-import { RoleBadge } from '../common/StatusBadge';
+import { DemoBadge, RoleBadge } from '../common/StatusBadge';
 
 const ROUTE_TITLES = {
   '/admin/dashboard': 'Administrator Dashboard',
   '/admin/users': 'User & Approval Management',
-  '/admin/demo-users': 'Judge Demo Accounts',
+  '/admin/demo-users': 'Author Studio & Judge IDs',
   '/admin/activity-logs': 'System Activity Logs',
   '/official/dashboard': 'Government Official Workspace',
   '/auditor/dashboard': 'Auditor Workspace',
   '/citizen/dashboard': 'Citizen Transparency Workspace',
   '/workspace/projects': 'Infrastructure Project Registry',
   '/workspace/projects/new': 'Register Infrastructure Project',
-  '/workspace/directory': 'Panchayats & Contractors',
   '/workspace/evidence': 'Satellite & Geo-Tagged Evidence',
+  '/workspace/directory': 'Panchayats & Contractors',
   '/profile': 'Profile & Active Sessions',
 };
 
@@ -54,6 +54,7 @@ export function AppShell() {
   }, [sidebarOpen]);
 
   const homePath = ROLE_HOME_PATHS[user?.role] || '/profile';
+  const isDemoAdmin = user?.role === 'admin' && Boolean(user?.isDemoAccount);
   const currentTitle =
     ROUTE_TITLES[location.pathname] ||
     (location.pathname.startsWith('/workspace/projects/')
@@ -66,12 +67,21 @@ export function AppShell() {
       to: homePath,
       icon: LayoutDashboard,
     },
+    ...(user?.role === 'citizen' || user?.role === 'auditor'
+      ? [
+          {
+            label: 'Satellite & Geo-Evidence',
+            to: '/workspace/evidence',
+            icon: Satellite,
+          },
+        ]
+      : []),
     {
       label: 'Projects',
       to: '/workspace/projects',
       icon: FolderKanban,
     },
-    ...(user?.role === 'official' || user?.role === 'admin'
+    ...(user?.role === 'official' || (user?.role === 'admin' && !isDemoAdmin)
       ? [
           {
             label: 'Register Project',
@@ -80,28 +90,28 @@ export function AppShell() {
           },
         ]
       : []),
-    {
-      label: 'Panchayats & Contractors',
-      to: '/workspace/directory',
-      icon: Building2,
-    },
-    ...(user?.role === 'auditor' || user?.role === 'citizen'
+    ...(user?.role === 'official' || user?.role === 'admin'
       ? [
           {
-            label: 'Satellite Evidence',
+            label: 'Satellite & Geo-Evidence',
             to: '/workspace/evidence',
             icon: Satellite,
           },
         ]
       : []),
+    {
+      label: 'Panchayats & Contractors',
+      to: '/workspace/directory',
+      icon: Building2,
+    },
     ...(user?.role === 'admin'
       ? [
           {
-            label: 'Judge Demo Accounts',
+            label: 'Author & Judge IDs',
             to: '/admin/demo-users',
-            icon: UserPlus,
+            icon: KeyRound,
           },
-          ...(!user?.isDemoAccount
+          ...(!isDemoAdmin
             ? [
                 {
                   label: 'Users & Approvals',
@@ -130,8 +140,8 @@ export function AppShell() {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#044E31] via-[#05452B] to-[#033622] text-white">
-      <div className="flex h-16 items-center justify-between border-b border-emerald-800/60 px-5">
+    <div className="flex h-full flex-col bg-[#033624] text-white">
+      <div className="flex h-16 items-center justify-between border-b border-emerald-900 px-5">
         <Link to="/" onClick={() => setSidebarOpen(false)}>
           <BrandMark light />
         </Link>
@@ -139,21 +149,24 @@ export function AppShell() {
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
-          className="lg:hidden rounded-[4px] p-1.5 text-emerald-100 hover:bg-[#065F46] cursor-pointer"
+          className="lg:hidden rounded-[4px] p-1.5 text-emerald-100 hover:bg-[#064E3B] cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="border-b border-emerald-800/60 px-5 py-4">
+      <div className="border-b border-emerald-900 px-5 py-4 space-y-2">
         <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-        <p className="mt-0.5 font-mono text-xs text-emerald-200/80 truncate">{user?.email}</p>
-        <div className="mt-2.5">
+        <p className="font-mono text-xs text-emerald-200/80 truncate">
+          {user?.demoAccessId || user?.email}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
           <RoleBadge role={user?.role} />
+          {user?.isDemoAccount ? <DemoBadge label="Demo Session" /> : null}
         </div>
       </div>
 
-      <nav aria-label="Workspace navigation" className="flex-1 space-y-1 px-3 py-4">
+      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -162,10 +175,10 @@ export function AppShell() {
               to={item.to}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-sm font-medium transition-colors ${
+                `flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#10B981] text-[#042F1D] font-semibold'
-                    : 'text-emerald-100/85 hover:bg-[#065F46] hover:text-white'
+                    ? 'bg-white text-[#033624] font-semibold'
+                    : 'text-emerald-100/85 hover:bg-[#064E3B] hover:text-white'
                 }`
               }
             >
@@ -176,21 +189,23 @@ export function AppShell() {
         })}
       </nav>
 
-      <div className="border-t border-emerald-800/60 p-4 space-y-3">
-        <div className="rounded-[4px] border border-emerald-800/70 bg-[#065F46]/60 px-3 py-2.5">
+      <div className="border-t border-emerald-900 p-4 space-y-3">
+        <div className="rounded-[4px] border border-emerald-800 bg-[#064E3B] px-3 py-2.5">
           <div className="flex items-center gap-2 text-xs font-medium text-white">
             <ShieldCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-            <span>Phase 2 Project Registry</span>
+            <span>Verification Portal Active</span>
           </div>
           <p className="mt-1 text-xs text-emerald-100/80 leading-relaxed">
-            Project registration, budgets, tranches, and role-enforced lifecycle active.
+            {isDemoAdmin
+              ? 'Author mode active: create & share Judge IDs from Author & Judge IDs.'
+              : 'Satellite passes, EXIF checks, budgets & role-gated audit lifecycle.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-emerald-700 bg-[#065F46]/80 px-3 py-2 text-sm font-medium text-white hover:bg-[#0A6847] transition-colors cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-emerald-700 bg-[#064E3B] px-3 py-2 text-sm font-medium text-white hover:bg-[#065F46] transition-colors cursor-pointer"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span>Sign Out</span>
@@ -200,23 +215,23 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F6FAF8] text-[#0F2419] flex">
+    <div className="min-h-screen bg-[#F7FAF8] text-[#092218] flex">
       <GlobalQueryLoadingBar />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-[#059669] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-[#047857] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
 
-      <aside className="hidden lg:block w-68 shrink-0 border-r border-emerald-900/60 bg-[#044E31]">
+      <aside className="hidden lg:block w-68 shrink-0 border-r border-emerald-950 bg-[#033624]">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
       {sidebarOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-emerald-950/60"
+            className="fixed inset-0 bg-[#033624]/60"
             aria-hidden="true"
             onClick={() => setSidebarOpen(false)}
           />
@@ -227,35 +242,35 @@ export function AppShell() {
       ) : null}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#DCE7E0] bg-white px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open workspace sidebar"
               aria-expanded={sidebarOpen}
-              className="lg:hidden rounded-[4px] border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="lg:hidden rounded-[4px] border border-[#DCE7E0] p-2 text-[#092218] hover:bg-[#F7FAF8] cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
-              <Link to="/" className="text-slate-500 hover:text-[#044E31] hidden sm:inline">
-                Nigrani AI
+              <Link to="/" className="text-[#435A4F] hover:text-[#033624] hidden sm:inline">
+                Nigrani
               </Link>
-              <ChevronRight className="h-4 w-4 text-slate-400 hidden sm:inline shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-[#0F2419] truncate">{currentTitle}</span>
+              <ChevronRight className="h-4 w-4 text-[#435A4F] hidden sm:inline shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-[#092218] truncate">{currentTitle}</span>
             </nav>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/about"
-              className="hidden sm:inline-block text-xs font-medium text-slate-600 hover:text-[#059669]"
+              className="hidden sm:inline-block text-xs font-medium text-[#435A4F] hover:text-[#047857]"
             >
-              System Architecture
+              Architecture
             </Link>
-            <span className="rounded-[3px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-xs text-[#044E31]">
+            <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-xs text-[#064E3B]">
               {user?.department || user?.role}
             </span>
           </div>
@@ -265,10 +280,10 @@ export function AppShell() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
-            <span>Nigrani AI — Evidence-Led Public Infrastructure Accountability</span>
-            <span className="font-mono">Phase 2 Project Management Workspace</span>
+        <footer className="border-t border-[#DCE7E0] bg-white px-4 py-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-[#435A4F]">
+            <span>Nigrani — Evidence-Led Public Infrastructure Accountability</span>
+            <span className="font-mono">Emerald Audit Workspace</span>
           </div>
         </footer>
       </div>

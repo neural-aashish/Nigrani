@@ -26,20 +26,22 @@ import {
 export const REFRESH_COOKIE_NAME = 'nigrani_refresh';
 
 function getRefreshCookieOptions() {
+  const sameSite = env.COOKIE_SAME_SITE || (env.NODE_ENV === 'production' ? 'none' : 'lax');
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    sameSite,
+    secure: env.NODE_ENV === 'production' || sameSite === 'none',
     path: '/api/auth',
     maxAge: parseDurationMs(env.JWT_REFRESH_EXPIRES_IN),
   };
 }
 
 function clearRefreshCookie(res) {
+  const sameSite = env.COOKIE_SAME_SITE || (env.NODE_ENV === 'production' ? 'none' : 'lax');
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    sameSite,
+    secure: env.NODE_ENV === 'production' || sameSite === 'none',
     path: '/api/auth',
   });
 }

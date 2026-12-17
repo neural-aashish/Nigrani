@@ -8,7 +8,7 @@ export function ProtectedRoute({ allowedRoles }) {
 
   if (isBootstrapping) {
     return (
-      <div className="min-h-screen bg-[#F6FAF8] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F7FAF8] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <LoadingState label="Verifying active session..." />
         </div>
@@ -42,7 +42,10 @@ export function PublicOnlyRoute() {
   }
 
   if (isAuthenticated && user) {
-    return <Navigate to={ROLE_HOME_PATHS[user.role] || '/profile'} replace />;
+    const defaultTarget = user.demoAccessId?.startsWith('AUTHOR-')
+      ? '/admin/demo-users'
+      : ROLE_HOME_PATHS[user.role] || '/profile';
+    return <Navigate to={defaultTarget} replace />;
   }
 
   return <Outlet />;

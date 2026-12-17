@@ -5,11 +5,11 @@ export function LoadingState({ label = 'Loading records...' }) {
     <div
       role="status"
       aria-live="polite"
-      className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4"
+      className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] space-y-4"
     >
       <div className="flex items-center gap-3">
-        <Loader2 className="h-4 w-4 animate-spin text-[#059669]" aria-hidden="true" />
-        <p className="text-sm font-medium text-slate-700">{label}</p>
+        <Loader2 className="h-4 w-4 animate-spin text-[#047857]" aria-hidden="true" />
+        <p className="text-sm font-medium text-[#092218]">{label}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3" aria-hidden="true">
         <div className="h-16 rounded-[3px] skeleton-sweep sm:col-span-2" />
@@ -25,13 +25,13 @@ export function ErrorState({ title = 'Unable to load data', message, onRetry }) 
   return (
     <div
       role="alert"
-      className="border border-red-200 bg-red-50/70 p-5 rounded-[4px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      className="border border-red-200 bg-red-50/80 p-5 rounded-[4px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
-        <AlertCircle className="h-5 w-5 text-[#DC2626] shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertCircle className="h-5 w-5 text-[#B91C1C] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <h3 className="text-sm font-semibold text-[#991B1B]">{title}</h3>
-          {message ? <p className="mt-1 text-sm text-red-800">{message}</p> : null}
+          {message ? <p className="mt-1 text-sm text-red-900">{message}</p> : null}
         </div>
       </div>
       {onRetry ? (
@@ -49,10 +49,10 @@ export function ErrorState({ title = 'Unable to load data', message, onRetry }) 
 
 export function EmptyState({ title = 'No records found', description }) {
   return (
-    <div className="border border-slate-200 bg-white px-6 py-10 text-center rounded-[4px]">
-      <Inbox className="mx-auto h-6 w-6 text-slate-400" aria-hidden="true" />
-      <h3 className="mt-3 text-sm font-semibold text-slate-900">{title}</h3>
-      {description ? <p className="mt-1 text-sm text-slate-600">{description}</p> : null}
+    <div className="border border-[#DCE7E0] bg-white px-6 py-10 text-center rounded-[4px]">
+      <Inbox className="mx-auto h-6 w-6 text-[#435A4F]" aria-hidden="true" />
+      <h3 className="mt-3 text-sm font-semibold text-[#092218]">{title}</h3>
+      {description ? <p className="mt-1 text-sm text-[#435A4F]">{description}</p> : null}
     </div>
   );
 }

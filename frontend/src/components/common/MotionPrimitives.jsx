@@ -27,7 +27,7 @@ export function GlobalQueryLoadingBar() {
       role="progressbar"
       aria-label="Loading data"
       aria-valuetext="Fetching live records"
-      className="fixed top-0 left-0 right-0 z-50 h-0.5 overflow-hidden bg-emerald-950/20 pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 h-0.5 overflow-hidden bg-[#033624]/20 pointer-events-none"
     >
       <div className="route-rail-indicator h-full w-1/2 bg-[#10B981]" />
     </div>
@@ -73,9 +73,9 @@ export function ScrollProgressHairline() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-16 left-0 right-0 z-30 h-[2px] bg-emerald-950/10 pointer-events-none"
+      className="fixed top-16 left-0 right-0 z-30 h-[2px] bg-[#064E3B]/10 pointer-events-none"
     >
-      <div className="scroll-hairline-bar h-full w-full bg-[#059669]" />
+      <div className="scroll-hairline-bar h-full w-full bg-[#10B981]" />
     </div>
   );
 }
@@ -155,68 +155,49 @@ export function ScrollReveal({ children, className = '' }) {
   );
 }
 
-export function BootLoadingBanner({ ready = false }) {
+export function ParallaxFrame({ children, className = '' }) {
+  const frameRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [visible, setVisible] = useState(() => {
-    if (reducedMotion || typeof window === 'undefined') return false;
-    try {
-      return window.sessionStorage.getItem('nigrani_boot_seen') !== '1';
-    } catch {
-      return false;
+
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node || reducedMotion || typeof window === 'undefined') {
+      if (node) node.style.setProperty('--parallax', '0');
+      return undefined;
     }
-  });
-  const [exiting, setExiting] = useState(false);
 
-  useEffect(() => {
-    if (!visible) return undefined;
-    const minTimer = setTimeout(() => {
-      if (ready) {
-        setExiting(true);
-      }
-    }, 520);
-    return () => clearTimeout(minTimer);
-  }, [visible, ready]);
+    let rafId = null;
 
-  useEffect(() => {
-    if (!visible || !ready) return undefined;
-    const exitTimer = setTimeout(() => {
-      setExiting(true);
-    }, 560);
-    const hideTimer = setTimeout(() => {
-      setVisible(false);
-      try {
-        window.sessionStorage.setItem('nigrani_boot_seen', '1');
-      } catch {
-        // ignore
-      }
-    }, 860);
-    return () => {
-      clearTimeout(exitTimer);
-      clearTimeout(hideTimer);
+    const updateParallax = () => {
+      rafId = null;
+      const rect = node.getBoundingClientRect();
+      const viewportMid = window.innerHeight / 2;
+      const frameMid = rect.top + rect.height / 2;
+      const raw = (viewportMid - frameMid) / (window.innerHeight * 0.75);
+      const bounded = Math.max(-1, Math.min(1, raw));
+      node.style.setProperty('--parallax', bounded.toFixed(4));
     };
-  }, [visible, ready]);
 
-  if (!visible) return null;
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [reducedMotion]);
 
   return (
-    <div
-      aria-hidden={exiting}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#044E31] via-[#065F46] to-[#0A6847] text-white transition-opacity duration-300 ${
-        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
-    >
-      <div className="w-full max-w-sm px-6 space-y-4">
-        <div className="flex items-center justify-between font-mono text-xs text-emerald-100/80">
-          <span>NIGRANI AI</span>
-          <span>INITIALIZING VERIFICATION PORTAL</span>
-        </div>
-        <div className="h-1.5 w-full bg-emerald-950/60 overflow-hidden rounded-[2px]">
-          <div className="boot-bar-fill h-full w-full bg-gradient-to-r from-[#34D399] to-white" />
-        </div>
-        <p className="font-mono text-[11px] text-emerald-100/80">
-          Connecting registry, MongoDB ledger, and verification services...
-        </p>
-      </div>
+    <div ref={frameRef} className={`overflow-hidden ${className}`}>
+      {children}
     </div>
   );
 }

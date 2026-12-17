@@ -89,30 +89,32 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
         ) : null}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
-          <p className="font-mono text-xs uppercase text-slate-500">Matching Projects</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-3 border border-emerald-950 bg-[#033624] text-white p-4 rounded-[4px]">
+          <p className="font-mono text-xs text-emerald-200">Matching Works</p>
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums">
             {summary.totalProjects}
           </p>
         </div>
-        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
-          <p className="font-mono text-xs uppercase text-slate-500">Sanctioned Funds</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
-            {formatINR(summary.totalSanctioned)}
-          </p>
-        </div>
-        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
-          <p className="font-mono text-xs uppercase text-slate-500">Funds Released</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#059669]">
-            {formatINR(summary.totalReleased)}
-          </p>
-        </div>
-        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
-          <p className="font-mono text-xs uppercase text-slate-500">Reported Expenditure</p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#044E31]">
-            {formatINR(summary.totalExpenditure)}
-          </p>
+        <div className="lg:col-span-9 border border-[#DCE7E0] bg-white p-4 rounded-[4px] grid gap-4 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#DCE7E0]">
+          <div className="pt-2 sm:pt-0">
+            <p className="font-mono text-xs text-[#435A4F]">Sanctioned Funds</p>
+            <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#092218]">
+              {formatINR(summary.totalSanctioned)}
+            </p>
+          </div>
+          <div className="pt-2 sm:pt-0 sm:pl-4">
+            <p className="font-mono text-xs text-[#435A4F]">Funds Released</p>
+            <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#047857]">
+              {formatINR(summary.totalReleased)}
+            </p>
+          </div>
+          <div className="pt-2 sm:pt-0 sm:pl-4">
+            <p className="font-mono text-xs text-[#435A4F]">Reported Expenditure</p>
+            <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#092218]">
+              {formatINR(summary.totalExpenditure)}
+            </p>
+          </div>
         </div>
       </div>
 

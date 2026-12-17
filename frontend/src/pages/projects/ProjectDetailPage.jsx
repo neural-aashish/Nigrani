@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
@@ -62,6 +63,14 @@ export function ProjectDetailPage({ mode = 'public' }) {
       return res.data?.data;
     },
     enabled: isWorkspace && user?.role === 'admin',
+  });
+
+  const evidenceQuery = useQuery({
+    queryKey: ['project-evidence', id],
+    queryFn: async () => {
+      const res = await api.get(`/projects/${encodeURIComponent(id)}/evidence`);
+      return res.data?.data?.records || [];
+    },
   });
 
   const invalidateAll = () => {
@@ -125,12 +134,19 @@ export function ProjectDetailPage({ mode = 'public' }) {
     onError: (err) => setFeedback({ type: 'error', message: getApiErrorMessage(err) }),
   });
 
+  const shellWrap = (content) =>
+    isWorkspace ? (
+      content
+    ) : (
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">{content}</div>
+    );
+
   if (detailQuery.isLoading) {
-    return <LoadingState label="Loading infrastructure project record..." />;
+    return shellWrap(<LoadingState label="Loading infrastructure project record..." />);
   }
 
   if (detailQuery.isError) {
-    return (
+    return shellWrap(
       <ErrorState
         title="Unable to load project"
         message={getApiErrorMessage(detailQuery.error)}
@@ -156,7 +172,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
   const canEditBudget = canEditDetails;
   const showVarianceNotice = metrics.expenditureProgressGapPct >= 25;
 
-  return (
+  return shellWrap(
     <div className="space-y-6 animate-settle">
       <div className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -267,9 +283,10 @@ export function ProjectDetailPage({ mode = 'public' }) {
         </div>
       </div>
 
-      <div className="border-b border-slate-200 flex gap-2 overflow-x-auto">
+      <div className="border-b border-[#DCE7E0] flex gap-2 overflow-x-auto">
         {[
           { id: 'overview', label: 'Overview & Geography' },
+          { id: 'evidence', label: `Satellite & Geo-Tagged Data (${evidenceQuery.data?.length ?? 0})` },
           { id: 'budget', label: 'Budget & Fund Tranches' },
           { id: 'lifecycle', label: 'Status Lifecycle & Timeline' },
         ].map((tab) => (
@@ -279,14 +296,40 @@ export function ProjectDetailPage({ mode = 'public' }) {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? 'border-[#059669] text-[#059669]'
-                : 'border-transparent text-slate-600 hover:text-[#044E31]'
+                ? 'border-[#047857] text-[#033624]'
+                : 'border-transparent text-[#435A4F] hover:text-[#092218]'
             }`}
           >
             {tab.label}
           </button>
         ))}
       </div>
+
+      {activeTab === 'evidence' ? (
+        evidenceQuery.isLoading ? (
+          <LoadingState label="Loading satellite and geo-tagged captures..." />
+        ) : evidenceQuery.isError ? (
+          <ErrorState
+            message={getApiErrorMessage(evidenceQuery.error)}
+            onRetry={() => evidenceQuery.refetch()}
+          />
+        ) : (evidenceQuery.data || []).length === 0 ? (
+          <EmptyState
+            title="No satellite passes linked to this project yet"
+            description="Sample satellite orthophotos and geo-tagged field captures are available in the Satellite & Geo-Evidence workspace."
+          />
+        ) : (
+          <div className="space-y-6">
+            {evidenceQuery.data.map((record) => (
+              <SatelliteInspectorPanel
+                key={record._id}
+                record={record}
+                canReview={isWorkspace && (user?.role === 'auditor' || user?.role === 'admin')}
+              />
+            ))}
+          </div>
+        )
+      ) : null}
 
       {activeTab === 'overview' ? (
         <div className="grid gap-6 lg:grid-cols-12">

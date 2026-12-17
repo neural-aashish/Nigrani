@@ -34,16 +34,16 @@ const queryClient = new QueryClient({
 
 function NotFoundPage() {
   return (
-    <div className="bg-[#F6FAF8] py-20 px-4 text-center">
-      <div className="mx-auto max-w-md border border-slate-200 bg-white p-8 rounded-[4px]">
-        <p className="font-mono text-xs text-slate-500">HTTP 404</p>
-        <h1 className="mt-2 font-display text-2xl font-bold text-[#044E31]">Page Not Found</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          The requested route does not exist in this Nigrani AI deployment.
+    <div className="bg-[#F7FAF8] py-20 px-4 text-center">
+      <div className="mx-auto max-w-md border border-[#DCE7E0] bg-white p-8 rounded-[4px]">
+        <p className="font-mono text-xs text-[#435A4F]">HTTP 404</p>
+        <h1 className="mt-2 font-display text-2xl font-bold text-[#092218]">Page Not Found</h1>
+        <p className="mt-2 text-sm text-[#435A4F]">
+          The requested route does not exist in this Nigrani deployment.
         </p>
         <Link
           to="/"
-          className="mt-5 inline-block rounded-[4px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white"
+          className="mt-5 inline-block rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
         >
           Return to Overview
         </Link>
@@ -113,14 +113,9 @@ export default function App() {
               <Route element={<AppShell />}>
                 <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
                 <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
+                <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
                 <Route path="/workspace/directory" element={<DirectoryPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
-              </Route>
-            </Route>
-
-            <Route element={<ProtectedRoute allowedRoles={['auditor', 'citizen']} />}>
-              <Route element={<AppShell />}>
-                <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
               </Route>
             </Route>
           </Routes>

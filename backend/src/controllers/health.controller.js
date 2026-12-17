@@ -29,7 +29,7 @@ export const getHealth = asyncHandler(async (_req, res) => {
 
   return sendSuccess(res, {
     statusCode,
-    message: database.status === 'connected' ? 'Nigrani AI API is operational' : 'Database unavailable',
+    message: database.status === 'connected' ? 'Nigrani API is operational' : 'Database unavailable',
     data: {
       service: 'nigrani-ai-backend',
       phase: 'Phase 2 — Project Management',

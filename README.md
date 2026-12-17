@@ -1,8 +1,8 @@
-# Nigrani AI
+# Nigrani
 
 **Every Project. Every Rupee. Every Ground Reality.**
 
-Nigrani AI is an evidence-led Public Infrastructure Monitoring, Geo-Tagged Evidence Verification, and Government Fund Audit Platform built on the MERN stack (MongoDB, Express.js, React.js, Node.js) with an isolated Python FastAPI AI microservice.
+Nigrani is an evidence-led Public Infrastructure Monitoring, Geo-Tagged Evidence Verification, and Government Fund Audit Platform built on the MERN stack (MongoDB, Express.js, React.js, Node.js) with an isolated Python FastAPI verification microservice.
 
 ## Current Stage: Phase 1 — Foundation
 
@@ -138,6 +138,18 @@ All responses follow a consistent JSON envelope:
 | `PUT` | `/api/projects/:id/budget` | Official / Admin | Update sanctioned/expenditure figures with revision reason |
 | `GET` / `POST` | `/api/panchayats` | Public / Admin | List or register Gram Panchayats |
 | `GET` / `POST` | `/api/contractors` | Auth / Official+Admin | List or register contractors |
+
+## Deploy to Render (Blueprint)
+
+This repository includes a root [`render.yaml`](./render.yaml) Blueprint configuring all three services cleanly:
+
+1. **`nigrani-web`** — Render Static Site (`frontend/`, builds `dist/` with SPA fallback rewrite `/* -> /index.html`).
+2. **`nigrani-api`** — Render Node.js Web Service (`backend/`, runs `npm start`, health check `/api/health`, auto-seeds demo projects and `AUTHOR-NIGRANI-01` / `JUDGE-*` accounts on an empty database when `AUTO_SEED_DEMO=true`).
+3. **`nigrani-ai`** — Render Python Web Service (`ai-service/`, runs FastAPI with `opencv-python-headless`, health check `/health`).
+
+When importing the repository as a **Render Blueprint**, provide only:
+- `MONGODB_URI`: your MongoDB Atlas connection string
+- `RESEND_API_KEY`: your Resend API key for live 6-digit OTP email delivery
 
 ## Verification & Automated Tests
 

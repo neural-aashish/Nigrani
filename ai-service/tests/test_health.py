@@ -15,3 +15,4 @@ def test_health_endpoint_reports_cv_and_ml_libraries():
     for lib in ("opencv", "pillow", "imagehash", "scikit_learn"):
         assert payload["libraries"][lib]["available"] is True
         assert payload["libraries"][lib]["version"]
+    

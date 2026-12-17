@@ -12,11 +12,20 @@ load_dotenv(BASE_DIR / ".env")
 
 APP_ENV = os.getenv("APP_ENV", "development")
 AI_SERVICE_API_KEY = os.getenv("AI_SERVICE_API_KEY", "")
-ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:5000").split(",")
-    if origin.strip()
-]
+def _expand_origins(raw: str) -> list[str]:
+    origins: list[str] = []
+    for item in raw.split(","):
+        cleaned = item.strip().rstrip("/")
+        if not cleaned:
+            continue
+        if cleaned.startswith(("http://", "https://")):
+            origins.append(cleaned)
+        else:
+            origins.extend([f"https://{cleaned}", f"http://{cleaned}"])
+    return origins
+
+
+ALLOWED_ORIGINS = _expand_origins(os.getenv("ALLOWED_ORIGINS", "http://localhost:5000"))
 
 app = FastAPI(
     title="Nigrani AI Verification Service",
@@ -42,11 +51,17 @@ def verify_service_key(x_ai_service_key: str | None = Header(default=None)) -> N
         )
 
 
-def _package_status(pkg_name: str, import_name: str) -> dict:
+def _package_status(pkg_names: str | tuple[str, ...], import_name: str) -> dict:
+    candidates = (pkg_names,) if isinstance(pkg_names, str) else pkg_names
     try:
         __import__(import_name)
-        version = metadata.version(pkg_name)
-        return {"available": True, "version": version}
+        for pkg_name in candidates:
+            try:
+                version = metadata.version(pkg_name)
+                return {"available": True, "version": version}
+            except metadata.PackageNotFoundError:
+                continue
+        return {"available": True, "version": "installed"}
     except Exception as exc:
         return {"available": False, "error": str(exc)}
 
@@ -55,7 +70,7 @@ def _package_status(pkg_name: str, import_name: str) -> dict:
 def health_check():
     """Return live service health and availability of required AI/CV libraries."""
     libraries = {
-        "opencv": _package_status("opencv-python", "cv2"),
+        "opencv": _package_status(("opencv-python-headless", "opencv-python"), "cv2"),
         "pillow": _package_status("pillow", "PIL"),
         "imagehash": _package_status("ImageHash", "imagehash"),
         "scikit_learn": _package_status("scikit-learn", "sklearn"),

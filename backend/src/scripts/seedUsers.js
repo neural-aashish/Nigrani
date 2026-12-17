@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { ActivityLog } from '../models/ActivityLog.js';
@@ -10,7 +12,7 @@ const DEMO_ACCOUNTS = [
     email: 'author.demo@nigrani.local',
     role: 'admin',
     demoAccessId: 'AUTHOR-NIGRANI-01',
-    department: 'Nigrani AI Hackathon Demo Studio',
+    department: 'Nigrani Hackathon Demo Studio',
     designation: 'Author & Showcase Coordinator',
     assignedDistricts: ['Jaipur', 'Jodhpur', 'Udaipur', 'Sikar'],
     assignedPanchayats: ['Bassi', 'Chaksu', 'Danta Ramgarh'],
@@ -78,11 +80,13 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-async function seedUsers() {
+export async function seedUsers({ manageConnection = true } = {}) {
   const password =
     process.env.DEMO_USER_PASSWORD || `Nigrani_${crypto.randomBytes(6).toString('hex')}9A`;
 
-  await connectDB();
+  if (manageConnection) {
+    await connectDB();
+  }
 
   const passwordHash = await bcrypt.hash(password, 12);
   let createdCount = 0;
@@ -122,18 +126,23 @@ async function seedUsers() {
     }
   }
 
-  console.log('=== NIGRANI AI — DEMONSTRATION DATA SEED COMPLETE ===');
+  console.log('=== NIGRANI — DEMONSTRATION DATA SEED COMPLETE ===');
   console.log(`Created: ${createdCount}, Updated: ${updatedCount}`);
   console.log('Note: All seeded users are labeled as DEMONSTRATION DATA.');
   for (const account of DEMO_ACCOUNTS) {
     console.log(` - [${account.role.toUpperCase()} | ${account.accountStatus}] ${account.email}`);
   }
 
-  await disconnectDB();
+  if (manageConnection) {
+    await disconnectDB();
+  }
 }
 
-seedUsers().catch(async (err) => {
-  console.error('Failed to seed demonstration users:', err);
-  await disconnectDB();
-  process.exit(1);
-});
+const currentFile = fileURLToPath(import.meta.url);
+if (path.resolve(process.argv[1] || '') === currentFile) {
+  seedUsers().catch(async (err) => {
+    console.error('Failed to seed demonstration users:', err);
+    await disconnectDB();
+    process.exit(1);
+  });
+}

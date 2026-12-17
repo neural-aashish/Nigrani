@@ -1,30 +1,36 @@
 const STATUS_STYLES = {
-  active: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  active: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   pending: 'border-amber-200 bg-amber-50 text-[#B45309]',
-  suspended: 'border-red-200 bg-red-50 text-[#DC2626]',
-  rejected: 'border-slate-300 bg-slate-100 text-slate-700',
-  connected: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
-  reachable: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  suspended: 'border-red-200 bg-red-50 text-[#B91C1C]',
+  rejected: 'border-[#DCE7E0] bg-[#F2F6F4] text-[#435A4F]',
+  connected: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  reachable: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   unreachable: 'border-amber-200 bg-amber-50 text-[#B45309]',
   degraded: 'border-amber-200 bg-amber-50 text-[#B45309]',
-  disconnected: 'border-red-200 bg-red-50 text-[#DC2626]',
-  draft: 'border-slate-300 bg-slate-100 text-slate-700',
-  submitted: 'border-emerald-200 bg-emerald-50 text-[#047857]',
-  approved: 'border-sky-200 bg-sky-50 text-sky-800',
-  'not started': 'border-slate-300 bg-white text-slate-700',
-  'in progress': 'border-emerald-200 bg-emerald-50 text-[#059669]',
+  disconnected: 'border-red-200 bg-red-50 text-[#B91C1C]',
+  draft: 'border-[#DCE7E0] bg-[#F2F6F4] text-[#435A4F]',
+  submitted: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#064E3B]',
+  approved: 'border-[#6EE7B7] bg-[#ECFDF5] text-[#065F46]',
+  'not started': 'border-[#DCE7E0] bg-white text-[#435A4F]',
+  'in progress': 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
   delayed: 'border-amber-300 bg-amber-50 text-[#B45309]',
-  'pending verification': 'border-indigo-200 bg-indigo-50 text-indigo-800',
-  completed: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
-  'flagged for review': 'border-red-300 bg-red-50 text-[#DC2626]',
-  closed: 'border-slate-800 bg-[#044E31] text-white',
+  'pending verification': 'border-amber-200 bg-amber-50 text-[#92400E]',
+  completed: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  'flagged for review': 'border-red-300 bg-red-50 text-[#B91C1C]',
+  closed: 'border-[#033624] bg-[#064E3B] text-white',
+  verified: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  'verified match': 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  flagged: 'border-red-300 bg-red-50 text-[#B91C1C]',
+  'progress mismatch': 'border-red-300 bg-red-50 text-[#B91C1C]',
+  'coordinate drift': 'border-amber-300 bg-amber-50 text-[#B45309]',
+  unreviewed: 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]',
 };
 
 const ROLE_STYLES = {
-  admin: 'border-slate-800 bg-[#044E31] text-white',
-  auditor: 'border-emerald-200 bg-emerald-50 text-[#047857]',
-  official: 'border-slate-300 bg-slate-100 text-slate-800',
-  citizen: 'border-slate-200 bg-white text-slate-700',
+  admin: 'border-[#033624] bg-[#064E3B] text-white',
+  auditor: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#064E3B]',
+  official: 'border-[#C4D8CE] bg-[#F2F8F5] text-[#092218]',
+  citizen: 'border-[#DCE7E0] bg-white text-[#435A4F]',
 };
 
 const STATUS_LABELS = {
@@ -48,7 +54,7 @@ const ROLE_LABELS = {
 
 export function StatusBadge({ status }) {
   const key = String(status || '').toLowerCase();
-  const classes = STATUS_STYLES[key] || 'border-slate-200 bg-slate-50 text-slate-700';
+  const classes = STATUS_STYLES[key] || 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]';
   return (
     <span
       className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
@@ -60,7 +66,7 @@ export function StatusBadge({ status }) {
 
 export function RoleBadge({ role }) {
   const key = String(role || '').toLowerCase();
-  const classes = ROLE_STYLES[key] || 'border-slate-200 bg-slate-50 text-slate-700';
+  const classes = ROLE_STYLES[key] || 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]';
   return (
     <span
       className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
@@ -70,10 +76,10 @@ export function RoleBadge({ role }) {
   );
 }
 
-export function DemoBadge() {
+export function DemoBadge({ label = 'Demonstration Data' }) {
   return (
     <span className="inline-flex items-center rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-medium text-[#92400E]">
-      DEMONSTRATION DATA
+      {label}
     </span>
   );
 }

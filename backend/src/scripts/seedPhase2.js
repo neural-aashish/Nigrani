@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { Budget } from '../models/Budget.js';
@@ -374,8 +376,10 @@ const DEMO_PROJECTS = [
   },
 ];
 
-async function seedPhase2() {
-  await connectDB();
+export async function seedPhase2({ manageConnection = true } = {}) {
+  if (manageConnection) {
+    await connectDB();
+  }
 
   const [officialUser, auditorUser, adminUser] = await Promise.all([
     User.findOne({ email: 'official.demo@nigrani.local' }),
@@ -762,15 +766,20 @@ async function seedPhase2() {
     );
   }
 
-  console.log('=== NIGRANI AI — PHASE 2 DEMONSTRATION PROJECTS SEED COMPLETE ===');
+  console.log('=== NIGRANI — PHASE 2 DEMONSTRATION PROJECTS SEED COMPLETE ===');
   console.log(`Created: ${created}, Updated: ${updated} (Total demo projects: ${DEMO_PROJECTS.length})`);
   console.log('All seeded projects are labeled as DEMONSTRATION DATA (isDemoData: true).');
 
-  await disconnectDB();
+  if (manageConnection) {
+    await disconnectDB();
+  }
 }
 
-seedPhase2().catch(async (err) => {
-  console.error('Failed to seed Phase 2 demonstration projects:', err);
-  await disconnectDB();
-  process.exit(1);
-});
+const currentFile = fileURLToPath(import.meta.url);
+if (path.resolve(process.argv[1] || '') === currentFile) {
+  seedPhase2().catch(async (err) => {
+    console.error('Failed to seed Phase 2 demonstration projects:', err);
+    await disconnectDB();
+    process.exit(1);
+  });
+}

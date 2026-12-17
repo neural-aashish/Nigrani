@@ -73,7 +73,7 @@ function buildEmeraldEmailShell({ eyebrow, heading, bodyText, codeBlock, footerN
     <div style="background:#F7FAF8;padding:32px 16px;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#092218;">
       <div style="max-width:540px;margin:0 auto;background:#FFFFFF;border:1px solid #D1E2D8;border-radius:4px;overflow:hidden;">
         <div style="background:#064E3B;padding:20px 28px;color:#FFFFFF;">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#A7F3D0;">NIGRANI AI · ${eyebrow}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#A7F3D0;">NIGRANI · ${eyebrow}</div>
           <div style="font-size:18px;font-weight:700;margin-top:4px;">Public Infrastructure Audit Portal</div>
         </div>
         <div style="padding:28px;">
@@ -90,12 +90,12 @@ function buildEmeraldEmailShell({ eyebrow, heading, bodyText, codeBlock, footerN
 export async function sendLoginOtpEmail({ to, name, otp, purpose = 'login' }) {
   const isRegister = purpose === 'register';
   const subject = isRegister
-    ? `${otp} is your Nigrani AI verification code`
-    : `${otp} is your Nigrani AI sign-in code`;
+    ? `${otp} is your Nigrani verification code`
+    : `${otp} is your Nigrani sign-in code`;
   const heading = isRegister ? 'Verify your email address' : 'Your one-time sign-in code';
   const bodyText = isRegister
-    ? `Hello ${name || 'there'}, enter this 6-digit verification code to complete your Nigrani AI account setup. It expires in 10 minutes.`
-    : `Hello ${name || 'there'}, enter this 6-digit verification code to sign in to Nigrani AI. It expires in 10 minutes.`;
+    ? `Hello ${name || 'there'}, enter this 6-digit verification code to complete your Nigrani account setup. It expires in 10 minutes.`
+    : `Hello ${name || 'there'}, enter this 6-digit verification code to sign in to Nigrani. It expires in 10 minutes.`;
 
   const html = buildEmeraldEmailShell({
     eyebrow: isRegister ? 'ACCOUNT VERIFICATION' : 'SECURE SIGN-IN OTP',
@@ -127,8 +127,8 @@ export async function sendPasswordResetEmail({ to, name, resetToken }) {
     });
     return sendViaResend({
       to,
-      subject: 'Nigrani AI — Password Reset Request',
-      text: `Hello ${name},\n\nUse the link below to reset your Nigrani AI password (valid for 30 minutes):\n${resetUrl}\n`,
+      subject: 'Nigrani — Password Reset Request',
+      text: `Hello ${name},\n\nUse the link below to reset your Nigrani password (valid for 30 minutes):\n${resetUrl}\n`,
       html,
     });
   }
@@ -145,8 +145,8 @@ export async function sendPasswordResetEmail({ to, name, resetToken }) {
   await transporter.sendMail({
     from: env.SMTP_FROM,
     to,
-    subject: 'Nigrani AI — Password Reset Request',
-    text: `Hello ${name},\n\nUse the following link to reset your Nigrani AI password (valid for 30 minutes):\n${resetUrl}\n\nIf you did not request this reset, please ignore this email.`,
+    subject: 'Nigrani — Password Reset Request',
+    text: `Hello ${name},\n\nUse the following link to reset your Nigrani password (valid for 30 minutes):\n${resetUrl}\n\nIf you did not request this reset, please ignore this email.`,
   });
 
   return { sent: true, configured: true, provider: 'smtp' };
@@ -166,7 +166,7 @@ export async function sendVerificationEmail({ to, name, verificationToken }) {
     });
     return sendViaResend({
       to,
-      subject: 'Nigrani AI — Verify Your Email Address',
+      subject: 'Nigrani — Verify Your Email Address',
       text: `Hello ${name},\n\nVerify your email address by visiting:\n${verifyUrl}\n`,
       html,
     });
@@ -184,7 +184,7 @@ export async function sendVerificationEmail({ to, name, verificationToken }) {
   await transporter.sendMail({
     from: env.SMTP_FROM,
     to,
-    subject: 'Nigrani AI — Verify Your Email Address',
+    subject: 'Nigrani — Verify Your Email Address',
     text: `Hello ${name},\n\nVerify your email address by visiting:\n${verifyUrl}\n`,
   });
 

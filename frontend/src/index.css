@@ -5,14 +5,19 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #044E31;
-  --color-navy-900: #065F46;
-  --color-navy-800: #0A6847;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-400: #34D399;
-  --color-canvas: #F6FAF8;
-  --color-ink: #0F2419;
+  --color-emerald-deep: #033624;
+  --color-emerald-900: #064E3B;
+  --color-emerald-800: #065F46;
+  --color-emerald-700: #047857;
+  --color-emerald-600: #059669;
+  --color-emerald-500: #10B981;
+  --color-emerald-400: #34D399;
+  --color-emerald-tint: #ECFDF5;
+  --color-canvas: #F7FAF8;
+  --color-surface: #FFFFFF;
+  --color-hairline: #DCE7E0;
+  --color-ink: #092218;
+  --color-ink-muted: #435A4F;
 }
 
 :root {
@@ -25,8 +30,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #0F2419;
-    background-color: #F6FAF8;
+    color: #092218;
+    background-color: #F7FAF8;
     scroll-behavior: smooth;
   }
 
@@ -35,7 +40,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.028em;
   }
 
   h1,
@@ -44,7 +49,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #059669;
+    outline: 2px solid #047857;
     outline-offset: 2px;
   }
 }
@@ -53,7 +58,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Masked hero line-by-line entrance */
+/* Masked hero line-by-line reveal */
 @keyframes revealLineUp {
   from {
     transform: translateY(108%);
@@ -70,7 +75,7 @@
 
 .reveal-line {
   display: block;
-  animation: revealLineUp 700ms var(--ease-enter) both;
+  animation: revealLineUp 680ms var(--ease-enter) both;
 }
 
 .reveal-line-delay-1 {
@@ -93,19 +98,33 @@
 }
 
 .animate-settle {
-  animation: settleIn 480ms var(--ease-enter) both;
+  animation: settleIn 460ms var(--ease-enter) both;
 }
 
 .animate-settle-delay {
-  animation: settleIn 520ms var(--ease-enter) 180ms both;
+  animation: settleIn 520ms var(--ease-enter) 150ms both;
 }
 
-/* Keyed bento stage shutter swap */
+/* Hero visual optical settle (never starts at opacity 0 for crisp LCP) */
+@keyframes heroMediaSettle {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-media-settle {
+  animation: heroMediaSettle 1050ms var(--ease-enter) both;
+}
+
+/* Keyed stage shutter reveal */
 @keyframes shutterReveal {
   from {
-    opacity: 0.35;
+    opacity: 0.45;
     clip-path: inset(0 0 8% 0);
-    transform: scale(1.015);
+    transform: scale(1.018);
   }
   to {
     opacity: 1;
@@ -118,7 +137,7 @@
   animation: shutterReveal 380ms var(--ease-enter) both;
 }
 
-/* Architectural scroll reveal (driven by IntersectionObserver) */
+/* Selective architectural scroll reveal */
 [data-reveal-block] {
   transition:
     opacity 720ms var(--ease-enter),
@@ -127,7 +146,7 @@
 
 [data-reveal-block][data-revealed="false"] {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(24px);
 }
 
 [data-reveal-block][data-revealed="true"] {
@@ -142,7 +161,13 @@
   will-change: transform;
 }
 
-/* Architectural skeleton sweep & route loading rail (transform-only) */
+/* Scroll-linked parallax inside clipped photo frames */
+.parallax-media-img {
+  transform: translate3d(0, calc(var(--parallax, 0) * -28px), 0) scale(1.06);
+  will-change: transform;
+}
+
+/* Smooth architectural skeleton sweep & query rail */
 @keyframes skeletonSweep {
   0% {
     transform: translateX(-100%);
@@ -155,7 +180,7 @@
 .skeleton-sweep {
   position: relative;
   overflow: hidden;
-  background-color: #e2e8f0;
+  background-color: #e4ede8;
 }
 
 .skeleton-sweep::after {
@@ -163,7 +188,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
   animation: skeletonSweep 1.15s var(--ease-travel) infinite;
 }
 
@@ -184,19 +209,13 @@
   animation: routeRailSlide 950ms var(--ease-travel) infinite;
 }
 
-/* Initial architectural boot loading curtain (brief, transform-only) */
-@keyframes bootBarFill {
-  from {
-    transform: scaleX(0.15);
+@media (hover: hover) and (pointer: fine) {
+  .media-hover-zoom {
+    transition: transform 360ms var(--ease-enter);
   }
-  to {
-    transform: scaleX(1);
+  .group:hover .media-hover-zoom {
+    transform: scale(1.025);
   }
-}
-
-.boot-bar-fill {
-  transform-origin: left;
-  animation: bootBarFill 520ms var(--ease-enter) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -207,10 +226,10 @@
   .reveal-line,
   .animate-settle,
   .animate-settle-delay,
+  .hero-media-settle,
   .animate-shutter,
   .skeleton-sweep::after,
-  .route-rail-indicator,
-  .boot-bar-fill {
+  .route-rail-indicator {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -227,6 +246,10 @@
 
   .scroll-hairline-bar {
     transform: scaleX(0) !important;
+  }
+
+  .parallax-media-img {
+    transform: none !important;
   }
 
   *,

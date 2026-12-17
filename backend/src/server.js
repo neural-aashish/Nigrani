@@ -1,14 +1,42 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { Project } from './models/Project.js';
+import { User } from './models/User.js';
+import { seedPhase2 } from './scripts/seedPhase2.js';
+import { seedUsers } from './scripts/seedUsers.js';
+
+async function ensureDemoSeeded() {
+  if (!env.AUTO_SEED_DEMO || env.NODE_ENV === 'test') return;
+
+  const [demoUsersCount, demoProjectsCount] = await Promise.all([
+    User.countDocuments({ isDemoAccount: true }),
+    Project.countDocuments({ isDemoData: true }),
+  ]);
+
+  if (demoUsersCount === 0) {
+    console.log('AUTO_SEED_DEMO: Seeding initial Author & Judge accounts...');
+    await seedUsers({ manageConnection: false });
+  }
+  if (demoProjectsCount === 0) {
+    console.log('AUTO_SEED_DEMO: Seeding initial projects and satellite geo-evidence...');
+    await seedPhase2({ manageConnection: false });
+  }
+}
 
 async function startServer() {
   await connectDB();
   console.log('Connected to MongoDB');
 
+  try {
+    await ensureDemoSeeded();
+  } catch (seedErr) {
+    console.warn('AUTO_SEED_DEMO skipped with warning:', seedErr.message);
+  }
+
   const app = createApp();
   const server = app.listen(env.PORT, () => {
-    console.log(`Nigrani AI backend listening on http://localhost:${env.PORT}`);
+    console.log(`Nigrani backend listening on http://localhost:${env.PORT}`);
   });
 
   const shutdown = async (signal) => {
@@ -24,6 +52,6 @@ async function startServer() {
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start Nigrani AI backend:', err);
+  console.error('Failed to start Nigrani backend:', err);
   process.exit(1);
 });

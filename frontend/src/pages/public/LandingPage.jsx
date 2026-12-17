@@ -1,192 +1,301 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, Lock, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, KeyRound, Lock, MapPin, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BootLoadingBanner, ScrollReveal } from '../../components/common/MotionPrimitives';
+import { ParallaxFrame, ScrollReveal } from '../../components/common/MotionPrimitives';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
-const WORKFLOW_STEPS = [
+const VERIFICATION_STAGES = [
   {
-    id: 'register',
+    id: 'satellite',
     code: '01',
-    label: 'Project Intake',
-    title: 'Permanent ID, Scope & Panchayat Coordinates',
+    label: 'Satellite Baseline',
+    title: 'Before & After Orthophoto Comparison',
     summary:
-      'Department officials register public works with sanctioned budgets, contractor registration codes, expected deadlines, and exact latitude/longitude.',
-    executionRule: 'Unique NGR ID + GeoJSON Point + Budget Ledger initialized atomically.',
-    guardrail: 'Officials cannot delete registered projects or modify historical timelines.',
-    diagram: 'intake',
+      'High-resolution aerial passes establish pre-construction land baseline and verify structural completion inside sanctioned Panchayat polygons.',
+    rule: '0.5 m nadir orthophoto overlay paired with registered GeoJSON coordinates.',
+    guardrail: 'Simulated satellite imagery is clearly labeled in demonstration datasets.',
+    kind: 'split',
+    beforeImg: '/evidence/sat-school-before.jpg',
+    beforeW: 1152,
+    beforeH: 864,
+    afterImg: '/evidence/sat-school-block.jpg',
+    afterW: 1152,
+    afterH: 864,
+    tag: 'Mandore School Wing · NGR-RJ-2026-0004',
+  },
+  {
+    id: 'geotag',
+    code: '02',
+    label: 'Geo-Tagged Capture',
+    title: 'EXIF Coordinates, Timestamp & SHA-256 Digest',
+    summary:
+      'Field engineers submit chronological site photographs linked with browser GPS, device EXIF metadata, compass bearing, and cryptographic file hashes.',
+    rule: 'Haversine distance computes GPS drift against the approved project centroid.',
+    guardrail: 'Evidence uploads are append-only; officials cannot delete submitted records.',
+    kind: 'photo',
+    img: '/evidence/field-road-paving.jpg',
+    w: 1152,
+    h: 864,
+    coords: '26.8321° N, 76.0482° E · Drift 3.9 m',
+    tag: 'Bassi Link Road · SHA-256 Verified',
   },
   {
     id: 'budget',
-    code: '02',
-    label: 'Budget Tranches',
-    title: 'Sanctioned, Released & Expenditure Tracking',
-    summary:
-      'Every treasury release is appended as an immutable tranche while budget revisions require a written audit reason.',
-    executionRule: 'Tracks utilization %, remaining balance, and expenditure-to-progress variance.',
-    guardrail: 'Zero-safe calculations surface financial anomalies without premature accusation.',
-    diagram: 'budget',
-  },
-  {
-    id: 'evidence',
     code: '03',
-    label: 'Geo-Evidence',
-    title: 'Before, During & After Site Documentation',
+    label: 'Budget & Tranches',
+    title: 'Sanctioned, Released & Expenditure Ledger',
     summary:
-      'Chronological construction photographs capture browser GPS coordinates, upload timestamps, EXIF metadata, and SHA-256 checksums.',
-    executionRule: 'Original evidence files remain append-only and permanently linked to Project ID.',
-    guardrail: 'Missing metadata or coordinate drift flags the submission for auditor inspection.',
-    diagram: 'evidence',
+      'Every treasury installment appends as an immutable tranche while budget revisions require written justification linked to certified work bills.',
+    rule: 'Tracks release %, utilization %, and expenditure-to-physical-progress variance.',
+    guardrail: 'High spend against low physical completion triggers a variance notice for auditors.',
+    kind: 'ledger',
+    tag: 'Danta Ramgarh Tank · Variance Alert',
   },
   {
     id: 'ai',
     code: '04',
-    label: 'AI Screening',
-    title: 'Perceptual Hashing & Visual Difference Mapping',
+    label: 'AI Anomaly Check',
+    title: 'Perceptual Hashing & Visual Discrepancy Triage',
     summary:
-      'Python FastAPI services check SHA-256 and perceptual hashes across projects, compute SSIM visual diff maps, and screen EXIF consistency.',
-    executionRule: 'OpenCV, Pillow, ImageHash, and Scikit-learn emit explainable warning signals.',
-    guardrail: 'Uncertain classifications stay labeled Uncertain; similarity alone never implies guilt.',
-    diagram: 'ai',
-  },
-  {
-    id: 'risk',
-    code: '05',
-    label: 'Risk Intelligence',
-    title: 'Configurable 0–100 Inspection Prioritization',
-    summary:
-      'Duplicate evidence, GPS distance, financial irregularity, progress mismatch, and deadline delays roll up into one deduplicated risk score.',
-    executionRule: 'Recommends next field inspection priority with complete supporting evidence.',
-    guardrail: 'Risk categories guide auditor triage rather than automating legal conclusions.',
-    diagram: 'risk',
+      'Python FastAPI services screen SHA-256 and perceptual image hashes across projects, compute visual difference scores, and highlight coordinate drift.',
+    rule: 'OpenCV, Pillow, ImageHash, and Scikit-learn emit explainable audit warnings.',
+    guardrail: 'Automated screening prioritizes field inspection rather than replacing human auditors.',
+    kind: 'pair',
+    leftImg: '/evidence/sat-tank-incomplete.jpg',
+    leftW: 1024,
+    leftH: 1024,
+    rightImg: '/evidence/field-tank-staging.jpg',
+    rightW: 1152,
+    rightH: 864,
+    tag: 'NGR-RJ-2026-0003 · 82.8% Spend vs 38% Progress',
   },
   {
     id: 'audit',
-    code: '06',
-    label: 'Audit & Public',
-    title: 'Independent Sign-Off & Citizen Discovery',
+    code: '05',
+    label: 'Auditor Sign-Off',
+    title: 'Independent Verification & Citizen Visibility',
     summary:
-      'Auditors verify completion before status changes to Completed, citizens track complaints publicly, and PDF/Excel audit reports export cleanly.',
-    executionRule: 'Role-gated status transitions prevent self-approval or unilateral flag clearing.',
-    guardrail: 'Public disclosure protects citizen privacy while keeping public rupee flows open.',
-    diagram: 'audit',
+      'Field auditors verify before, during, and after proof before closing a project, while citizens inspect public records and satellite evidence openly.',
+    rule: 'Role-gated status machine prevents officials from marking their own projects Completed.',
+    guardrail: 'Every approval, review note, and status shift is permanently logged.',
+    kind: 'pair',
+    leftImg: '/evidence/sat-reservoir.jpg',
+    leftW: 1024,
+    leftH: 1024,
+    rightImg: '/evidence/field-reservoir-pond.jpg',
+    rightW: 1152,
+    rightH: 864,
+    tag: 'Chaksu Reservoir · Auditor Verified',
   },
 ];
 
-const ACCOUNTABILITY_GAPS = [
-  {
-    code: '01',
-    title: 'False project completion claims',
-    mechanism:
-      'Completion requires verified before, during, and after evidence and auditor sign-off rather than unilateral status flips.',
-  },
+const ACCOUNTABILITY_BLOCKS = [
   {
     code: '02',
-    title: 'Reuse of construction photographs',
-    mechanism:
-      'SHA-256 checksums and perceptual hashing compare site photos across projects and display side-by-side matches.',
+    title: 'Photo reuse prevention',
+    detail:
+      'SHA-256 digests and perceptual image hashing compare submitted site photos across Panchayats so recycled imagery surfaces side by side.',
   },
   {
     code: '03',
-    title: 'Financial irregularities',
-    mechanism:
-      'Sanctioned, released, and spent funds are audited against physical construction milestones and invoice records.',
+    title: 'Financial-physical alignment',
+    detail:
+      'Sanctioned allocations, released tranches, and reported expenditure sit next to verified physical milestones and overdue day counters.',
   },
   {
     code: '04',
-    title: 'Geographical inconsistencies',
-    mechanism:
-      'Browser GPS and EXIF metadata are checked against registered project coordinates and never treated as sole proof.',
+    title: 'Geofence coordinate checks',
+    detail:
+      'Browser GPS and EXIF latitude/longitude are compared against registered project boundaries with clear meter-level drift reporting.',
   },
   {
     code: '05',
-    title: 'Lack of public transparency',
-    mechanism:
-      'Public Project Explorer lets citizens inspect budgets, timelines, and complaints without registration.',
-  },
-  {
-    code: '06',
-    title: 'Manual audit bottlenecks',
-    mechanism:
-      'Explainable 0–100 risk prioritization directs field auditors toward overdue or mismatched projects first.',
-  },
-  {
-    code: '07',
-    title: 'Delayed project execution',
-    mechanism:
-      'Deadline telemetry calculates overdue days dynamically against planned completion schedules.',
+    title: 'Open citizen discovery',
+    detail:
+      'Citizens browse projects by Gram Panchayat, inspect budgets, and review satellite and geo-tagged imagery without hidden internal drafts.',
   },
 ];
 
 const ROLE_SPECIFICATIONS = [
   {
-    role: 'Government Official',
-    gate: 'Admin Approval Required',
+    role: 'Citizen',
+    gate: 'Instant OTP or Judge ID',
     summary:
-      'Registers projects, records budgets and fund tranches, submits geo-tagged construction updates, and responds to citizen complaints.',
-    constraint: 'Cannot mark own project Completed, delete submitted evidence, or clear audit flags.',
+      'Explores registered public works by Panchayat, reviews sanctioned budgets, and inspects satellite passes alongside geo-tagged site photographs.',
+    constraint: 'Internal draft projects remain private; citizen identity stays protected.',
   },
   {
     role: 'Auditor',
-    gate: 'Admin Approval Required',
+    gate: 'Admin Approved / Judge ID',
     summary:
-      'Reviews assigned projects, inspects AI duplicate/EXIF findings, verifies physical progress, logs inspections, and issues audit reports.',
-    constraint: 'Makes independent verification decisions backed by chronological evidence.',
+      'Verifies or flags satellite and geo-tagged evidence, inspects expenditure variance alerts, logs field findings, and authorizes project completion.',
+    constraint: 'Makes independent verification decisions backed by chronological records.',
   },
   {
-    role: 'Citizen',
-    gate: 'Immediate Public & Portal Access',
+    role: 'Government Official',
+    gate: 'Admin Approved / Judge ID',
     summary:
-      'Browses public projects by village, Gram Panchayat, or district without registration, views public budgets, and tracks complaints.',
-    constraint: 'Draft internal records remain hidden; reporter identity stays protected.',
+      'Registers public works with coordinates, records treasury tranches, updates physical execution progress, and documents contractor details.',
+    constraint: 'Cannot mark own project Completed, delete evidence, or clear audit flags.',
   },
   {
-    role: 'Administrator',
-    gate: 'Provisioned Governance Role',
+    role: 'Administrator & Author',
+    gate: 'Provisioned / Author ID',
     summary:
-      'Approves official and auditor accounts, assigns jurisdictions and project auditors, manages Panchayats, and inspects activity logs.',
-    constraint: 'Every status change and assignment writes to an immutable ActivityLog.',
+      'Approves official and auditor accounts, assigns project auditors, inspects immutable ActivityLogs, and mints temporary Judge IDs for demos.',
+    constraint: 'Every role grant, suspension, and assignment appends to the audit trail.',
   },
 ];
 
-function WorkflowSchematic({ diagram }) {
-  return (
-    <div className="h-full flex flex-col justify-between bg-gradient-to-br from-[#044E31] via-[#065F46] to-[#0A6847] text-white p-6">
-      <div className="flex items-center justify-between font-mono text-xs text-emerald-100/80">
-        <span>VERIFICATION BLUEPRINT</span>
-        <span className="text-[#6EE7B7] uppercase">{diagram}</span>
+function StageVisualStage({ stage }) {
+  const [showAfter, setShowAfter] = useState(true);
+
+  if (stage.kind === 'split') {
+    const activeSrc = showAfter ? stage.afterImg : stage.beforeImg;
+    const activeW = showAfter ? stage.afterW : stage.beforeW;
+    const activeH = showAfter ? stage.afterH : stage.beforeH;
+    return (
+      <div className="relative h-full min-h-[320px] bg-[#033624] flex flex-col justify-between overflow-hidden">
+        <div className="relative flex-1 overflow-hidden">
+          <img
+            src={activeSrc}
+            width={activeW}
+            height={activeH}
+            alt={showAfter ? 'After construction satellite view' : 'Before construction satellite view'}
+            className="h-full w-full object-cover media-hover-zoom"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#033624]/90 to-transparent pointer-events-none" />
+          <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs text-white bg-[#033624]/90 border border-emerald-700 px-2.5 py-1 rounded-[3px]">
+              {stage.tag}
+            </span>
+            <div className="inline-flex border border-emerald-700 bg-[#033624]/95 rounded-[3px] p-0.5">
+              <button
+                type="button"
+                onClick={() => setShowAfter(false)}
+                className={`px-2.5 py-1 font-mono text-xs rounded-[2px] cursor-pointer transition-colors ${
+                  !showAfter ? 'bg-white text-[#033624] font-semibold' : 'text-emerald-100'
+                }`}
+              >
+                Before
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAfter(true)}
+                className={`px-2.5 py-1 font-mono text-xs rounded-[2px] cursor-pointer transition-colors ${
+                  showAfter ? 'bg-white text-[#033624] font-semibold' : 'text-emerald-100'
+                }`}
+              >
+                After Pass
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+    );
+  }
 
-      <svg
-        viewBox="0 0 420 140"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="my-5 w-full h-32"
-      >
-        <rect x="8" y="20" width="96" height="96" rx="4" fill="#033A24" stroke="#10B981" strokeOpacity="0.45" />
-        <rect x="162" y="20" width="96" height="96" rx="4" fill="#033A24" stroke="#34D399" strokeWidth="1.5" />
-        <rect x="316" y="20" width="96" height="96" rx="4" fill="#033A24" stroke="#10B981" strokeOpacity="0.45" />
-        <path d="M104 68H162" stroke="#6EE7B7" strokeWidth="1.5" strokeDasharray="4 3" />
-        <path d="M258 68H316" stroke="#6EE7B7" strokeWidth="1.5" strokeDasharray="4 3" />
-        <rect x="24" y="40" width="64" height="8" rx="2" fill="#0A6847" />
-        <rect x="24" y="58" width="46" height="8" rx="2" fill="#10B981" fillOpacity="0.5" />
-        <rect x="24" y="76" width="54" height="8" rx="2" fill="#065F46" />
-        <circle cx="210" cy="58" r="16" stroke="#6EE7B7" strokeWidth="2" />
-        <path d="M203 58L208 63L218 53" stroke="#FFFFFF" strokeWidth="2.2" />
-        <rect x="180" y="88" width="60" height="8" rx="2" fill="#10B981" />
-        <rect x="332" y="40" width="64" height="10" rx="2" fill="#FFFFFF" fillOpacity="0.22" />
-        <rect x="332" y="60" width="64" height="8" rx="2" fill="#0A6847" />
-        <rect x="332" y="78" width="44" height="8" rx="2" fill="#10B981" fillOpacity="0.5" />
-      </svg>
+  if (stage.kind === 'photo') {
+    return (
+      <div className="relative h-full min-h-[320px] bg-[#033624] overflow-hidden">
+        <img
+          src={stage.img}
+          width={stage.w}
+          height={stage.h}
+          alt="Geo-tagged concrete village link road inspection"
+          className="h-full w-full object-cover media-hover-zoom"
+        />
+        <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white bg-[#033624]/90 border border-emerald-700 px-2.5 py-1 rounded-[3px]">
+            <MapPin className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+            {stage.coords}
+          </span>
+          <span className="font-mono text-xs text-[#A7F3D0] bg-[#033624]/90 border border-emerald-700 px-2.5 py-1 rounded-[3px]">
+            {stage.tag}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
-      <div className="flex items-center justify-between border-t border-emerald-700/70 pt-3 font-mono text-xs text-emerald-100/80">
-        <span>Evidence-coupled state machine</span>
-        <span className="text-[#6EE7B7]">Audit logged</span>
+  if (stage.kind === 'ledger') {
+    return (
+      <div className="h-full min-h-[320px] bg-[#033624] text-white p-6 flex flex-col justify-between">
+        <div className="flex items-center justify-between border-b border-emerald-800 pb-3">
+          <span className="font-mono text-xs text-[#A7F3D0]">{stage.tag}</span>
+          <span className="font-mono text-xs border border-amber-400/50 bg-amber-500/15 text-amber-200 px-2 py-0.5 rounded-[3px]">
+            Variance +44.8 pts
+          </span>
+        </div>
+
+        <div className="my-5 space-y-4">
+          <div>
+            <div className="flex justify-between text-xs font-mono text-emerald-100/90 mb-1.5">
+              <span>Funds Utilized (₹26.50 L / ₹32.00 L)</span>
+              <span className="text-white font-semibold">82.8%</span>
+            </div>
+            <div className="h-2.5 w-full bg-[#064E3B] rounded-[2px] overflow-hidden">
+              <div className="h-full bg-amber-400 w-[82.8%]" />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs font-mono text-emerald-100/90 mb-1.5">
+              <span>Verified Physical Progress</span>
+              <span className="text-[#34D399] font-semibold">38.0%</span>
+            </div>
+            <div className="h-2.5 w-full bg-[#064E3B] rounded-[2px] overflow-hidden">
+              <div className="h-full bg-[#10B981] w-[38%]" />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5 border-t border-emerald-800 pt-4 font-mono text-xs">
+          <div className="bg-[#064E3B] p-2.5 rounded-[3px]">
+            <span className="text-emerald-200/80 block">Tranche #1</span>
+            <span className="text-white font-semibold">₹18.00 L</span>
+          </div>
+          <div className="bg-[#064E3B] p-2.5 rounded-[3px]">
+            <span className="text-emerald-200/80 block">Tranche #2</span>
+            <span className="text-white font-semibold">₹10.00 L</span>
+          </div>
+          <div className="bg-[#064E3B] p-2.5 rounded-[3px]">
+            <span className="text-amber-200 block">Status</span>
+            <span className="text-white font-semibold">Flagged</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full min-h-[320px] bg-[#033624] grid grid-cols-2 gap-0.5 relative overflow-hidden">
+      <div className="relative overflow-hidden">
+        <img
+          src={stage.leftImg}
+          width={stage.leftW}
+          height={stage.leftH}
+          alt="Satellite orthophoto verification plate"
+          className="h-full w-full object-cover media-hover-zoom"
+        />
+      </div>
+      <div className="relative overflow-hidden">
+        <img
+          src={stage.rightImg}
+          width={stage.rightW}
+          height={stage.rightH}
+          alt="Ground-level geo-tagged inspection photograph"
+          className="h-full w-full object-cover media-hover-zoom"
+        />
+      </div>
+      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+        <span className="font-mono text-xs text-white bg-[#033624]/92 border border-emerald-700 px-2.5 py-1 rounded-[3px]">
+          {stage.tag}
+        </span>
       </div>
     </div>
   );
@@ -194,7 +303,8 @@ function WorkflowSchematic({ diagram }) {
 
 export function LandingPage() {
   const { isAuthenticated, user } = useAuth();
-  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [activeStageIndex, setActiveStageIndex] = useState(0);
+  const [heroBaseline, setHeroBaseline] = useState(false);
 
   const healthQuery = useQuery({
     queryKey: ['system-health'],
@@ -209,7 +319,7 @@ export function LandingPage() {
   const projectsPreviewQuery = useQuery({
     queryKey: ['landing-projects-preview'],
     queryFn: async () => {
-      const res = await api.get('/projects', { params: { page: 1, limit: 2, sortBy: 'newest' } });
+      const res = await api.get('/projects', { params: { page: 1, limit: 15, sortBy: 'newest' } });
       return res.data?.data;
     },
     retry: 1,
@@ -218,47 +328,42 @@ export function LandingPage() {
 
   const health = healthQuery.data;
   const preview = projectsPreviewQuery.data;
-  const featuredProject = preview?.projects?.[0] || null;
-  const activeStep = WORKFLOW_STEPS[activeStepIndex];
-  const bootReady = !healthQuery.isLoading && !projectsPreviewQuery.isLoading;
+  const featuredProject =
+    preview?.projects?.find((p) => p.projectId === 'NGR-RJ-2026-0001') ||
+    preview?.projects?.[0] ||
+    null;
+  const activeStage = VERIFICATION_STAGES[activeStageIndex];
 
   return (
-    <div className="bg-[#FFFFFF]">
-      <BootLoadingBanner ready={bootReady} />
-
-      <section
-        className="border-b border-emerald-900/10"
-        style={{
-          background:
-            'linear-gradient(180deg, #044E31 0%, #0A6847 62%, #E3F3EA 88%, #FFFFFF 100%)',
-        }}
-      >
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16 sm:pb-12 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-7">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.06]">
+    <div className="bg-white text-[#092218]">
+      {/* HERO: Deep Emerald Authority + Pure White Inspection Sheet */}
+      <section className="border-b border-[#DCE7E0] bg-[#033624] text-white">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.05]">
                 <span className="reveal-line-wrap">
-                  <span className="reveal-line">Public infrastructure verified</span>
+                  <span className="reveal-line">Public works verified</span>
                 </span>
                 <span className="reveal-line-wrap">
                   <span className="reveal-line reveal-line-delay-1">
-                    by evidence, not status toggles.
+                    by satellite &amp; field proof.
                   </span>
                 </span>
               </h1>
 
-              <p className="animate-settle-delay mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-50/90">
+              <p className="animate-settle-delay mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-emerald-100/90">
                 <strong className="font-semibold text-white">
                   Every Project. Every Rupee. Every Ground Reality.
                 </strong>{' '}
-                Nigrani AI connects project registration, Panchayat coordinates, site photographs,
-                expenditure ledgers, and audit verification into one accountable platform.
+                Nigrani links Panchayat coordinates, satellite orthophotos, geo-tagged inspection
+                photographs, and treasury tranches in one auditable public ledger.
               </p>
 
-              <div className="animate-settle-delay mt-7 flex flex-wrap items-center gap-3">
+              <div className="animate-settle-delay mt-7 flex flex-wrap items-center gap-2.5">
                 <Link
                   to="/projects"
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-white px-5 py-3 text-sm font-semibold text-[#044E31] hover:bg-emerald-50 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-[4px] bg-white px-4 py-2.5 text-sm font-semibold text-[#033624] hover:bg-emerald-50 transition-colors active:scale-[0.985]"
                 >
                   <span>Explore Public Projects</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -267,7 +372,7 @@ export function LandingPage() {
                 {isAuthenticated && user ? (
                   <Link
                     to={ROLE_HOME_PATHS[user.role] || '/profile'}
-                    className="inline-flex items-center rounded-[4px] border border-emerald-300/60 bg-[#065F46] px-5 py-3 text-sm font-semibold text-white hover:bg-[#044E31] transition-colors"
+                    className="inline-flex items-center rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
                   >
                     Open {user.role} workspace
                   </Link>
@@ -275,82 +380,135 @@ export function LandingPage() {
                   <>
                     <Link
                       to="/login"
-                      className="inline-flex items-center rounded-[4px] border border-emerald-300/60 bg-[#065F46]/90 px-5 py-3 text-sm font-semibold text-white hover:bg-[#044E31] transition-colors"
+                      className="inline-flex items-center gap-2 rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
                     >
-                      Sign In to Portal
+                      <KeyRound className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+                      <span>Sign In / Judge ID</span>
                     </Link>
                     <Link
                       to="/register"
-                      className="inline-flex items-center rounded-[4px] px-4 py-3 text-sm font-medium text-emerald-50 hover:text-white transition-colors"
+                      className="inline-flex items-center rounded-[4px] px-3 py-2.5 text-sm font-medium text-emerald-100 hover:text-white transition-colors"
                     >
-                      Register Account
+                      Register via OTP
                     </Link>
                   </>
                 )}
               </div>
 
-              <div className="animate-settle-delay mt-9 grid grid-cols-2 sm:grid-cols-4 border border-emerald-900/15 bg-white/95 rounded-[4px] divide-y sm:divide-y-0 sm:divide-x divide-emerald-900/10 shadow-sm">
-                <div className="p-4">
-                  <p className="font-mono text-[11px] uppercase text-slate-500">Public Projects</p>
-                  {projectsPreviewQuery.isLoading ? (
-                    <div className="mt-2 h-7 w-14 rounded-[2px] skeleton-sweep" />
-                  ) : (
-                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#044E31]">
-                      {preview?.summary?.totalProjects ?? 0}
-                    </p>
-                  )}
-                </div>
-
-                <div className="p-4">
-                  <p className="font-mono text-[11px] uppercase text-slate-500">Sanctioned Funds</p>
-                  {projectsPreviewQuery.isLoading ? (
-                    <div className="mt-2 h-7 w-24 rounded-[2px] skeleton-sweep" />
-                  ) : (
-                    <p className="mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#059669]">
+              <div className="animate-settle-delay mt-9 grid grid-cols-1 sm:grid-cols-2 border border-emerald-800 bg-[#04412B] rounded-[4px] divide-y sm:divide-y-0 sm:divide-x divide-emerald-800">
+                <div className="p-4 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-xs text-emerald-200/80">Registered Works</p>
+                    {projectsPreviewQuery.isLoading ? (
+                      <div className="mt-1.5 h-6 w-20 rounded-[2px] skeleton-sweep" />
+                    ) : (
+                      <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+                        {preview?.summary?.totalProjects ?? 0} projects
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-xs text-emerald-200/80">Sanctioned</p>
+                    <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#34D399]">
                       {formatINR(preview?.summary?.totalSanctioned ?? 0)}
                     </p>
-                  )}
-                </div>
-
-                <div className="p-4">
-                  <p className="font-mono text-[11px] uppercase text-slate-500">MongoDB Store</p>
-                  <div className="mt-2">
-                    <StatusBadge
-                      status={
-                        health?.database?.status || (healthQuery.isError ? 'disconnected' : 'pending')
-                      }
-                    />
                   </div>
                 </div>
 
-                <div className="p-4">
-                  <p className="font-mono text-[11px] uppercase text-slate-500">AI Service</p>
-                  <div className="mt-2">
-                    <StatusBadge status={health?.aiService?.status || 'unreachable'} />
+                <div className="p-4 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-xs text-emerald-200/80">Data Store</p>
+                    <div className="mt-1.5">
+                      <StatusBadge
+                        status={
+                          health?.database?.status ||
+                          (healthQuery.isError ? 'disconnected' : 'pending')
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-xs text-emerald-200/80">AI Service</p>
+                    <div className="mt-1.5">
+                      <StatusBadge status={health?.aiService?.status || 'unreachable'} />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="border border-emerald-900/15 bg-white rounded-[4px] overflow-hidden shadow-sm">
-                <div className="border-b border-emerald-900/10 bg-gradient-to-r from-[#044E31] to-[#0A6847] px-5 py-3.5 flex items-center justify-between text-white">
-                  <span className="font-mono text-xs text-emerald-100">LIVE REGISTRY SNAPSHOT</span>
-                  <span className="font-mono text-xs text-[#6EE7B7]">
-                    {health?.phase || 'Phase 2 — Project Management'}
-                  </span>
+            <div className="lg:col-span-6">
+              <div className="border border-emerald-800 bg-white text-[#092218] rounded-[4px] overflow-hidden">
+                <div className="relative aspect-[16/10] bg-[#064E3B] overflow-hidden">
+                  <img
+                    src={heroBaseline ? '/evidence/sat-road-before.jpg' : '/evidence/sat-road-after.jpg'}
+                    width={heroBaseline ? 1152 : 1024}
+                    height={heroBaseline ? 864 : 1024}
+                    fetchPriority="high"
+                    alt={
+                      heroBaseline
+                        ? 'Baseline satellite view of rural road corridor prior to paving'
+                        : 'Current satellite orthophoto of paved cement-concrete rural link road'
+                    }
+                    className="h-full w-full object-cover hero-media-settle"
+                  />
+
+                  <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                  >
+                    <polygon
+                      points="12,86 28,86 88,14 74,14"
+                      fill="#10B981"
+                      fillOpacity="0.14"
+                      stroke="#6EE7B7"
+                      strokeWidth="0.6"
+                      strokeDasharray="2 1.5"
+                    />
+                    <circle cx="54" cy="48" r="2.2" fill="#FFFFFF" stroke="#033624" strokeWidth="0.8" />
+                  </svg>
+
+                  <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs bg-[#033624]/90 text-white border border-emerald-700 px-2.5 py-1 rounded-[3px]">
+                      {featuredProject
+                        ? `${featuredProject.latitude?.toFixed(4)}° N, ${featuredProject.longitude?.toFixed(4)}° E`
+                        : '26.8321° N, 76.0482° E'}
+                    </span>
+
+                    <div className="inline-flex border border-emerald-700 bg-[#033624]/95 rounded-[3px] p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setHeroBaseline(true)}
+                        className={`px-2.5 py-1 font-mono text-xs rounded-[2px] cursor-pointer transition-colors ${
+                          heroBaseline ? 'bg-white text-[#033624] font-semibold' : 'text-emerald-100'
+                        }`}
+                      >
+                        Baseline
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHeroBaseline(false)}
+                        className={`px-2.5 py-1 font-mono text-xs rounded-[2px] cursor-pointer transition-colors ${
+                          !heroBaseline ? 'bg-white text-[#033624] font-semibold' : 'text-emerald-100'
+                        }`}
+                      >
+                        Current Pass
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 {projectsPreviewQuery.isLoading ? (
-                  <div className="p-5 space-y-4">
-                    <div className="h-5 w-32 rounded-[2px] skeleton-sweep" />
-                    <div className="h-8 w-full rounded-[2px] skeleton-sweep" />
-                    <div className="h-24 w-full rounded-[2px] skeleton-sweep" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-5 w-36 rounded-[2px] skeleton-sweep" />
+                    <div className="h-6 w-full rounded-[2px] skeleton-sweep" />
                   </div>
                 ) : featuredProject ? (
-                  <div className="p-5 space-y-4">
+                  <div className="p-5 space-y-3 bg-white">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#059669]">
+                      <span className="font-mono text-xs font-semibold text-[#047857]">
                         {featuredProject.projectId}
                       </span>
                       <div className="flex items-center gap-2">
@@ -360,64 +518,43 @@ export function LandingPage() {
                     </div>
 
                     <div>
-                      <h2 className="font-display text-lg font-bold text-[#0F2419] leading-snug">
+                      <h2 className="font-display text-lg font-bold text-[#092218] leading-snug">
                         {featuredProject.name}
                       </h2>
-                      <p className="mt-1 text-xs text-slate-600">
-                        {featuredProject.village}, {featuredProject.gramPanchayat} •{' '}
+                      <p className="mt-1 text-xs text-[#435A4F]">
+                        {featuredProject.village}, {featuredProject.gramPanchayat} ·{' '}
                         {featuredProject.district}
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 border-t border-b border-slate-200 py-3.5 text-xs">
-                      <div>
-                        <p className="font-mono text-slate-500">Sanctioned Budget</p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0F2419]">
-                          {formatINR(featuredProject.sanctionedBudget)}
-                        </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE7E0] pt-3 text-xs">
+                      <div className="flex items-center gap-5 font-mono">
+                        <span>
+                          Sanctioned:{' '}
+                          <strong className="text-[#092218]">
+                            {formatINR(featuredProject.sanctionedBudget)}
+                          </strong>
+                        </span>
+                        <span>
+                          Progress:{' '}
+                          <strong className="text-[#047857]">
+                            {featuredProject.physicalProgress}%
+                          </strong>
+                        </span>
                       </div>
-                      <div>
-                        <p className="font-mono text-slate-500">Reported Expenditure</p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0F2419]">
-                          {formatINR(featuredProject.reportedExpenditure)} (
-                          {featuredProject.metrics?.budgetUtilizationPct ?? 0}%)
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-mono text-slate-500">Physical Progress</p>
-                        <p className="mt-1 font-mono text-sm font-semibold text-[#16A34A]">
-                          {featuredProject.physicalProgress}%
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-mono text-slate-500">Coordinates</p>
-                        <p className="mt-1 font-mono text-xs text-slate-700">
-                          {featuredProject.latitude?.toFixed(4)},{' '}
-                          {featuredProject.longitude?.toFixed(4)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">
-                        Express uptime {health?.uptimeSeconds ?? 0}s
-                      </span>
                       <Link
                         to={`/projects/${featuredProject.projectId}`}
-                        className="font-semibold text-[#059669] hover:text-[#044E31] transition-colors"
+                        className="font-semibold text-[#047857] hover:text-[#033624] transition-colors"
                       >
                         Inspect full record →
                       </Link>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-5 space-y-3 text-sm text-slate-700">
-                    <p>No public projects recorded in MongoDB yet.</p>
-                    <Link
-                      to="/login"
-                      className="inline-block font-semibold text-[#059669] hover:text-[#044E31]"
-                    >
-                      Sign in as Official to register the first project →
+                  <div className="p-5 flex items-center justify-between text-sm text-[#435A4F]">
+                    <span>Seed demonstration records or sign in to register works.</span>
+                    <Link to="/login" className="font-semibold text-[#047857]">
+                      Sign in →
                     </Link>
                   </div>
                 )}
@@ -427,227 +564,193 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* SECTION 2: StageShow Interactive Verification Showcase */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-[#0F2419] sm:text-3xl">
-                Six stages from project registration to public audit sign-off
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-slate-600">
-                Select a workflow stage to inspect its execution contract and governance guardrails.
-              </p>
-            </div>
-            <Link
-              to="/about"
-              className="text-sm font-semibold text-[#059669] hover:text-[#044E31] shrink-0"
-            >
-              View technical architecture →
-            </Link>
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold text-[#092218] sm:text-3xl">
+              Five verification stages linking imagery, coordinates, and funds
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[#435A4F]">
+              Switch stages to inspect the live visual evidence contract and governance guardrails.
+            </p>
           </div>
-
-          <div
-            role="tablist"
-            aria-label="Accountability workflow steps"
-            className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-slate-200 bg-white rounded-[4px] divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+          <Link
+            to="/about"
+            className="text-sm font-semibold text-[#047857] hover:text-[#033624] shrink-0"
           >
-            {WORKFLOW_STEPS.map((step, idx) => {
-              const selected = idx === activeStepIndex;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveStepIndex(idx)}
-                  className={`px-4 py-3.5 text-left transition-colors cursor-pointer ${
-                    selected
-                      ? 'bg-[#044E31] text-white'
-                      : 'bg-white text-[#0F2419] hover:bg-emerald-50/50'
+            System architecture →
+          </Link>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Accountability workflow stages"
+          className="mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-[#DCE7E0] bg-white rounded-[4px] divide-y sm:divide-y-0 sm:divide-x divide-[#DCE7E0]"
+        >
+          {VERIFICATION_STAGES.map((stage, idx) => {
+            const selected = idx === activeStageIndex;
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveStageIndex(idx)}
+                className={`px-4 py-3.5 text-left transition-colors duration-150 cursor-pointer ${
+                  selected
+                    ? 'bg-[#033624] text-white'
+                    : 'bg-white text-[#092218] hover:bg-[#F2F8F5]'
+                }`}
+              >
+                <span
+                  className={`block font-mono text-xs ${
+                    selected ? 'text-[#6EE7B7]' : 'text-[#047857]'
                   }`}
                 >
-                  <span
-                    className={`block font-mono text-[11px] ${
-                      selected ? 'text-[#6EE7B7]' : 'text-[#059669]'
-                    }`}
-                  >
-                    {step.code}
-                  </span>
-                  <span className="mt-0.5 block text-sm font-semibold">{step.label}</span>
-                </button>
-              );
-            })}
+                  {stage.code}
+                </span>
+                <span className="mt-0.5 block text-sm font-semibold">{stage.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          key={activeStage.id}
+          role="tabpanel"
+          className="animate-shutter mt-4 grid gap-4 lg:grid-cols-12"
+        >
+          <div className="lg:col-span-7 border border-[#DCE7E0] rounded-[4px] overflow-hidden group">
+            <StageVisualStage stage={activeStage} />
           </div>
 
-          <div
-            key={activeStep.id}
-            role="tabpanel"
-            className="animate-shutter mt-4 grid gap-4 lg:grid-cols-12"
-          >
-            <div className="lg:col-span-6 border border-emerald-900/30 rounded-[4px] overflow-hidden">
-              <WorkflowSchematic diagram={activeStep.diagram} />
-            </div>
-
-            <div className="lg:col-span-3 border border-slate-200 bg-white p-6 rounded-[4px] flex flex-col justify-between">
+          <div className="lg:col-span-5 grid gap-4">
+            <div className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] flex flex-col justify-between">
               <div>
-                <span className="font-mono text-xs text-[#059669]">
-                  STAGE {activeStep.code} CONTRACT
+                <span className="font-mono text-xs font-medium text-[#047857]">
+                  Stage {activeStage.code} · {activeStage.label}
                 </span>
-                <h3 className="mt-2 font-display text-lg font-bold text-[#0F2419]">
-                  {activeStep.title}
+                <h3 className="mt-2 font-display text-xl font-bold text-[#092218]">
+                  {activeStage.title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{activeStep.summary}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#435A4F]">
+                  {activeStage.summary}
+                </p>
               </div>
-              <p className="mt-4 border-t border-slate-100 pt-3 font-mono text-xs text-slate-700">
-                {activeStep.executionRule}
+              <p className="mt-4 border-t border-[#DCE7E0] pt-3 font-mono text-xs text-[#092218]">
+                {activeStage.rule}
               </p>
             </div>
 
-            <div className="lg:col-span-3 border border-emerald-900/15 bg-gradient-to-b from-[#EEF8F2] to-[#FFFFFF] p-6 rounded-[4px] flex flex-col justify-between">
+            <div className="border border-[#A7F3D0] bg-[#ECFDF5] p-5 rounded-[4px] flex items-start justify-between gap-3">
               <div>
-                <span className="font-mono text-xs text-[#B45309]">GOVERNANCE GUARDRAIL</span>
-                <p className="mt-3 text-sm font-medium leading-relaxed text-[#0F2419]">
-                  {activeStep.guardrail}
+                <span className="font-mono text-xs font-semibold text-[#064E3B]">
+                  Governance Guardrail
+                </span>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#092218]">
+                  {activeStage.guardrail}
                 </p>
               </div>
-              <div className="mt-5 flex items-center gap-2 text-xs text-slate-700">
-                <Lock className="h-4 w-4 text-[#059669] shrink-0" aria-hidden="true" />
-                <span>Server-enforced RBAC &amp; audit trail</span>
-              </div>
+              <Lock className="h-4 w-4 text-[#047857] shrink-0 mt-1" aria-hidden="true" />
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
-      <section className="border-t border-slate-200 bg-gradient-to-b from-[#F4FAF6] to-[#FFFFFF]">
+      {/* SECTION 3: StageShow Asymmetric Accountability Bento with Clipped Parallax Frame */}
+      <section className="border-t border-[#DCE7E0] bg-[#F7FAF8]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-[#0F2419] sm:text-3xl">
-                Seven accountability gaps this platform closes
+              <h2 className="font-display text-2xl font-bold text-[#092218] sm:text-3xl">
+                Accountability controls built against paper compliance
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-slate-600">
-                Asymmetric operational controls linking site proof, coordinates, and expenditure.
+              <p className="mt-2 text-sm sm:text-base text-[#435A4F]">
+                Asymmetric verification linking physical evidence, location checks, and public ledger access.
               </p>
             </div>
 
             <div className="mt-8 grid gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-6 lg:row-span-2 border border-emerald-900/40 bg-gradient-to-br from-[#044E31] to-[#0A6847] text-white p-7 rounded-[4px] flex flex-col justify-between">
-                <div>
-                  <span className="font-mono text-xs font-medium text-[#6EE7B7]">
-                    {ACCOUNTABILITY_GAPS[0].code} • PRIMARY MANDATE
-                  </span>
-                  <h3 className="mt-3 font-display text-2xl font-bold text-white">
-                    {ACCOUNTABILITY_GAPS[0].title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-emerald-50/90">
-                    {ACCOUNTABILITY_GAPS[0].mechanism}
-                  </p>
-                </div>
+              <div className="lg:col-span-6 lg:row-span-2 border border-emerald-950 bg-[#033624] text-white rounded-[4px] overflow-hidden flex flex-col justify-between">
+                <ParallaxFrame className="aspect-[16/9] bg-[#064E3B]">
+                  <img
+                    src="/evidence/field-school-wing.jpg"
+                    width={1152}
+                    height={864}
+                    alt="Completed rural school science wing exterior verified during field inspection"
+                    className="h-full w-full object-cover parallax-media-img"
+                  />
+                </ParallaxFrame>
 
-                <div className="mt-8 border-t border-emerald-700/70 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
-                  <div className="border border-emerald-700/80 bg-[#033A24]/80 p-3 rounded-[3px]">
-                    <span className="text-emerald-200/80">BEFORE</span>
-                    <p className="mt-1 text-white font-medium">Baseline site</p>
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="font-mono text-xs text-[#6EE7B7]">
+                      01 · Core Completion Rule
+                    </span>
+                    <h3 className="mt-2 font-display text-2xl font-bold text-white">
+                      No project marks Completed without ground proof
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/85">
+                      Status transitions are enforced on the server. Only independent auditors and
+                      administrators can confirm 100% completion after reviewing chronological site
+                      evidence and budget utilization.
+                    </p>
                   </div>
-                  <div className="border border-emerald-700/80 bg-[#033A24]/80 p-3 rounded-[3px]">
-                    <span className="text-emerald-200/80">DURING</span>
-                    <p className="mt-1 text-white font-medium">Work in progress</p>
+
+                  <div className="mt-6 grid grid-cols-3 gap-2.5 border-t border-emerald-800 pt-4 font-mono text-xs">
+                    <div className="bg-[#064E3B] p-3 rounded-[3px]">
+                      <span className="text-emerald-200/80 block">Before</span>
+                      <span className="text-white font-semibold">Baseline</span>
+                    </div>
+                    <div className="bg-[#064E3B] p-3 rounded-[3px]">
+                      <span className="text-emerald-200/80 block">During</span>
+                      <span className="text-white font-semibold">Geo-tagged</span>
+                    </div>
+                    <div className="bg-[#047857] p-3 rounded-[3px]">
+                      <span className="text-[#A7F3D0] block">After</span>
+                      <span className="text-white font-semibold">Auditor Sign-Off</span>
+                    </div>
                   </div>
-                  <div className="border border-emerald-400/60 bg-[#033A24] p-3 rounded-[3px]">
-                    <span className="text-[#6EE7B7]">AUDIT</span>
-                    <p className="mt-1 text-white font-medium">Verified completion</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-3 border border-emerald-900/10 bg-gradient-to-b from-[#EEF8F2] to-[#FFFFFF] p-5 rounded-[4px]">
-                <span className="font-mono text-xs text-[#059669]">
-                  {ACCOUNTABILITY_GAPS[1].code}
-                </span>
-                <h3 className="mt-2 font-display text-base font-bold text-[#0F2419]">
-                  {ACCOUNTABILITY_GAPS[1].title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {ACCOUNTABILITY_GAPS[1].mechanism}
-                </p>
-              </div>
-
-              <div className="lg:col-span-3 border border-slate-200 bg-white p-5 rounded-[4px]">
-                <span className="font-mono text-xs text-[#059669]">
-                  {ACCOUNTABILITY_GAPS[2].code}
-                </span>
-                <h3 className="mt-2 font-display text-base font-bold text-[#0F2419]">
-                  {ACCOUNTABILITY_GAPS[2].title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {ACCOUNTABILITY_GAPS[2].mechanism}
-                </p>
-              </div>
-
-              <div className="lg:col-span-6 border border-slate-200 bg-white p-5 rounded-[4px] flex flex-col justify-between">
-                <div>
-                  <span className="font-mono text-xs text-[#059669]">
-                    {ACCOUNTABILITY_GAPS[3].code}
-                  </span>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#0F2419]">
-                    {ACCOUNTABILITY_GAPS[3].title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    {ACCOUNTABILITY_GAPS[3].mechanism}
-                  </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-4 border border-emerald-900/10 bg-gradient-to-b from-[#EEF8F2] to-[#FFFFFF] p-5 rounded-[4px]">
-                <span className="font-mono text-xs text-[#059669]">
-                  {ACCOUNTABILITY_GAPS[4].code}
-                </span>
-                <h3 className="mt-2 font-display text-base font-bold text-[#0F2419]">
-                  {ACCOUNTABILITY_GAPS[4].title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {ACCOUNTABILITY_GAPS[4].mechanism}
-                </p>
-              </div>
-
-              <div className="lg:col-span-4 border border-slate-200 bg-white p-5 rounded-[4px]">
-                <span className="font-mono text-xs text-[#059669]">
-                  {ACCOUNTABILITY_GAPS[5].code}
-                </span>
-                <h3 className="mt-2 font-display text-base font-bold text-[#0F2419]">
-                  {ACCOUNTABILITY_GAPS[5].title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {ACCOUNTABILITY_GAPS[5].mechanism}
-                </p>
-              </div>
-
-              <div className="lg:col-span-4 border border-emerald-900/10 bg-gradient-to-b from-[#EEF8F2] to-[#FFFFFF] p-5 rounded-[4px]">
-                <span className="font-mono text-xs text-[#059669]">
-                  {ACCOUNTABILITY_GAPS[6].code}
-                </span>
-                <h3 className="mt-2 font-display text-base font-bold text-[#0F2419]">
-                  {ACCOUNTABILITY_GAPS[6].title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {ACCOUNTABILITY_GAPS[6].mechanism}
-                </p>
-              </div>
+              {ACCOUNTABILITY_BLOCKS.map((item, idx) => (
+                <div
+                  key={item.code}
+                  className={`lg:col-span-3 border p-5 rounded-[4px] flex flex-col justify-between ${
+                    idx === 0 || idx === 3
+                      ? 'border-[#A7F3D0] bg-[#ECFDF5]'
+                      : 'border-[#DCE7E0] bg-white'
+                  }`}
+                >
+                  <div>
+                    <span className="font-mono text-xs font-semibold text-[#047857]">
+                      {item.code}
+                    </span>
+                    <h3 className="mt-2 font-display text-base font-bold text-[#092218]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#435A4F] leading-relaxed">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </ScrollReveal>
         </div>
       </section>
 
-      <section className="border-t border-slate-200 bg-white">
+      {/* SECTION 4: Role Separation & Showcase Access */}
+      <section className="border-t border-[#DCE7E0] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-[#0F2419]">
-                Four roles with strict separation of duties
+              <h2 className="font-display text-2xl font-bold text-[#092218]">
+                Four distinct roles with server-enforced boundaries
               </h2>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Every mutation is verified by JWT authentication and role middleware on the server.
+              <p className="mt-2 text-sm text-[#435A4F] leading-relaxed">
+                Every action is verified by JWT authentication, role middleware, and Resend OTP or
+                authorized access IDs.
               </p>
             </div>
 
@@ -655,24 +758,19 @@ export function LandingPage() {
               {ROLE_SPECIFICATIONS.map((spec) => (
                 <div
                   key={spec.role}
-                  className="border border-slate-200 bg-gradient-to-b from-[#F8FCFA] to-[#FFFFFF] p-6 rounded-[4px] flex flex-col justify-between"
+                  className="border border-[#DCE7E0] bg-[#F7FAF8] p-6 rounded-[4px] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-lg font-bold text-[#0F2419]">
-                        {spec.role}
-                      </h3>
-                      <span className="font-mono text-xs text-[#044E31] border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 rounded-[3px]">
+                      <h3 className="font-display text-lg font-bold text-[#092218]">{spec.role}</h3>
+                      <span className="font-mono text-xs text-[#064E3B] border border-[#A7F3D0] bg-white px-2.5 py-0.5 rounded-[3px]">
                         {spec.gate}
                       </span>
                     </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{spec.summary}</p>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#435A4F]">{spec.summary}</p>
                   </div>
-                  <p className="mt-4 border-t border-slate-200/70 pt-3 flex items-start gap-2 text-xs text-slate-700">
-                    <ShieldAlert
-                      className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
+                  <p className="mt-4 border-t border-[#DCE7E0] pt-3 flex items-start gap-2 text-xs text-[#092218]">
+                    <ShieldAlert className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{spec.constraint}</span>
                   </p>
                 </div>
@@ -683,34 +781,36 @@ export function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="border border-emerald-900/40 bg-gradient-to-r from-[#044E31] via-[#0A6847] to-[#059669] text-white p-8 sm:p-10 rounded-[4px] flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div className="flex items-center gap-2 font-mono text-xs text-[#A7F3D0]">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span>PUBLIC TRANSPARENCY PORTAL OPEN</span>
-              </div>
-              <h2 className="mt-2 font-display text-2xl font-bold text-white">
-                Inspect registered Rajasthan projects or access your role portal
-              </h2>
+        <div className="border border-emerald-950 bg-[#033624] text-white p-8 sm:p-10 rounded-[4px] flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-xs text-[#A7F3D0]">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>Author ID &amp; Resend OTP Ready</span>
             </div>
-
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                to="/projects"
-                className="rounded-[4px] bg-white px-5 py-2.5 text-sm font-semibold text-[#044E31] hover:bg-emerald-50 transition-colors"
-              >
-                Public Projects
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-[4px] border border-emerald-300/60 bg-[#044E31]/60 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#044E31] transition-colors"
-              >
-                Register Account
-              </Link>
-            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-white">
+              Test as Citizen, Auditor, Official, or mint new Judge IDs
+            </h2>
+            <p className="mt-1.5 text-sm text-emerald-100/80 max-w-2xl">
+              Use <code className="font-mono text-[#6EE7B7]">AUTHOR-NIGRANI-01</code> on the sign-in
+              screen to generate fake profiles for reviewers, or sign in via Resend email OTP.
+            </p>
           </div>
-        </ScrollReveal>
+
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              to="/login"
+              className="rounded-[4px] bg-white px-5 py-2.5 text-sm font-semibold text-[#033624] hover:bg-emerald-50 transition-colors active:scale-[0.985]"
+            >
+              Open Sign-In &amp; Judge IDs
+            </Link>
+            <Link
+              to="/projects"
+              className="rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors"
+            >
+              Public Explorer
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );
