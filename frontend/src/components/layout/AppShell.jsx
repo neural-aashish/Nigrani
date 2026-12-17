@@ -1,6 +1,9 @@
 import {
   Activity,
+  Building2,
   ChevronRight,
+  FolderKanban,
+  FolderPlus,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -22,6 +25,9 @@ const ROUTE_TITLES = {
   '/official/dashboard': 'Government Official Workspace',
   '/auditor/dashboard': 'Auditor Workspace',
   '/citizen/dashboard': 'Citizen Transparency Workspace',
+  '/workspace/projects': 'Infrastructure Project Registry',
+  '/workspace/projects/new': 'Register Infrastructure Project',
+  '/workspace/directory': 'Panchayats & Contractors',
   '/profile': 'Profile & Active Sessions',
 };
 
@@ -43,13 +49,36 @@ export function AppShell() {
   }, [sidebarOpen]);
 
   const homePath = ROLE_HOME_PATHS[user?.role] || '/profile';
-  const currentTitle = ROUTE_TITLES[location.pathname] || 'Workspace';
+  const currentTitle =
+    ROUTE_TITLES[location.pathname] ||
+    (location.pathname.startsWith('/workspace/projects/')
+      ? 'Project Record & Lifecycle'
+      : 'Workspace');
 
   const navItems = [
     {
       label: 'Role Dashboard',
       to: homePath,
       icon: LayoutDashboard,
+    },
+    {
+      label: 'Projects',
+      to: '/workspace/projects',
+      icon: FolderKanban,
+    },
+    ...(user?.role === 'official' || user?.role === 'admin'
+      ? [
+          {
+            label: 'Register Project',
+            to: '/workspace/projects/new',
+            icon: FolderPlus,
+          },
+        ]
+      : []),
+    {
+      label: 'Panchayats & Contractors',
+      to: '/workspace/directory',
+      icon: Building2,
     },
     ...(user?.role === 'admin'
       ? [
@@ -128,10 +157,10 @@ export function AppShell() {
         <div className="rounded-[4px] border border-slate-800 bg-[#111B2E] px-3 py-2.5">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-200">
             <ShieldCheck className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />
-            <span>Phase 1 Foundation Active</span>
+            <span>Phase 2 Project Registry</span>
           </div>
           <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-            Auth, RBAC, approvals, and audit logging are operational.
+            Project registration, budgets, tranches, and role-enforced lifecycle active.
           </p>
         </div>
 
@@ -215,7 +244,7 @@ export function AppShell() {
         <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
             <span>Nigrani AI — Evidence-Led Public Infrastructure Accountability</span>
-            <span className="font-mono">Phase 1 Foundation Workspace</span>
+            <span className="font-mono">Phase 2 Project Management Workspace</span>
           </div>
         </footer>
       </div>

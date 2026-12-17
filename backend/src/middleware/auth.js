@@ -42,6 +42,35 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   return next();
 });
 
+export const optionalAuthenticate = asyncHandler(async (req, _res, next) => {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    req.user = null;
+    return next();
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = verifyAccessToken(token);
+    const user = await User.findById(decoded.sub);
+    if (user && user.accountStatus === 'active') {
+      req.user = user;
+      req.auth = decoded;
+    } else {
+      req.user = null;
+    }
+  } catch {
+    req.user = null;
+  }
+
+  return next();
+});
+
 export function authorize(...allowedRoles) {
   return function roleGuard(req, _res, next) {
     if (!req.user) {

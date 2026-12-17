@@ -1,0 +1,392 @@
+import { useQuery } from '@tanstack/react-query';
+import { AlertTriangle, Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, getApiErrorMessage } from '../../lib/api';
+import { formatDate, formatINR } from '../../lib/format';
+import { EmptyState, ErrorState, LoadingState } from '../common/StateBlocks';
+import { DemoBadge, StatusBadge } from '../common/StatusBadge';
+
+export function ProjectListView({ mode = 'public', userRole = null }) {
+  const isWorkspace = mode === 'workspace';
+  const canCreate = isWorkspace && (userRole === 'official' || userRole === 'admin');
+  const detailPrefix = isWorkspace ? '/workspace/projects' : '/projects';
+
+  const [filters, setFilters] = useState({
+    search: '',
+    category: '',
+    status: '',
+    district: '',
+    gramPanchayat: '',
+    overdueOnly: false,
+    mine: false,
+    assignedToMe: false,
+    sortBy: 'newest',
+    page: 1,
+  });
+
+  const metaQuery = useQuery({
+    queryKey: ['project-meta'],
+    queryFn: async () => {
+      const res = await api.get('/projects/meta');
+      return res.data?.data;
+    },
+  });
+
+  const projectsQuery = useQuery({
+    queryKey: ['projects-list', mode, filters],
+    queryFn: async () => {
+      const params = {
+        page: filters.page,
+        limit: 10,
+        sortBy: filters.sortBy,
+      };
+      if (filters.search.trim()) params.search = filters.search.trim();
+      if (filters.category) params.category = filters.category;
+      if (filters.status) params.status = filters.status;
+      if (filters.district) params.district = filters.district;
+      if (filters.gramPanchayat) params.gramPanchayat = filters.gramPanchayat;
+      if (filters.overdueOnly) params.overdueOnly = 'true';
+      if (filters.mine) params.mine = 'true';
+      if (filters.assignedToMe) params.assignedToMe = 'true';
+
+      const res = await api.get('/projects', { params });
+      return res.data;
+    },
+  });
+
+  const metaData = metaQuery.data;
+  const projects = projectsQuery.data?.data?.projects || [];
+  const summary = projectsQuery.data?.data?.summary || {
+    totalProjects: 0,
+    totalSanctioned: 0,
+    totalReleased: 0,
+    totalExpenditure: 0,
+  };
+  const pagination = projectsQuery.data?.meta || { page: 1, totalPages: 1, total: 0 };
+
+  return (
+    <div className="space-y-6 animate-settle">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[#0B1220] sm:text-3xl">
+            {isWorkspace ? 'Infrastructure Project Registry' : 'Public Infrastructure Explorer'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Browse registered public works, sanctioned budgets, expenditure progress, and verified
+            status timelines.
+          </p>
+        </div>
+
+        {canCreate ? (
+          <Link
+            to="/workspace/projects/new"
+            className="inline-flex items-center gap-2 rounded-[4px] bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors self-start sm:self-auto"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Register Project</span>
+          </Link>
+        ) : null}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
+          <p className="font-mono text-xs uppercase text-slate-500">Matching Projects</p>
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+            {summary.totalProjects}
+          </p>
+        </div>
+        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
+          <p className="font-mono text-xs uppercase text-slate-500">Sanctioned Funds</p>
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+            {formatINR(summary.totalSanctioned)}
+          </p>
+        </div>
+        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
+          <p className="font-mono text-xs uppercase text-slate-500">Funds Released</p>
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#2563EB]">
+            {formatINR(summary.totalReleased)}
+          </p>
+        </div>
+        <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
+          <p className="font-mono text-xs uppercase text-slate-500">Reported Expenditure</p>
+          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+            {formatINR(summary.totalExpenditure)}
+          </p>
+        </div>
+      </div>
+
+      <div className="border border-slate-200 bg-white p-4 rounded-[4px] space-y-3">
+        <div className="grid gap-3 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <label htmlFor="proj-search" className="block text-xs font-medium text-slate-600">
+              Search ID, Name, Village, Panchayat, or Contractor
+            </label>
+            <div className="relative mt-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="proj-search"
+                type="search"
+                value={filters.search}
+                onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
+                placeholder="e.g. Bassi, NGR-RJ-2026-0001..."
+                className="block w-full rounded-[4px] border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="md:col-span-3">
+            <label htmlFor="proj-category" className="block text-xs font-medium text-slate-600">
+              Category
+            </label>
+            <select
+              id="proj-category"
+              value={filters.category}
+              onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value, page: 1 }))}
+              className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">All Categories</option>
+              {(metaData?.categories || []).map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <label htmlFor="proj-status" className="block text-xs font-medium text-slate-600">
+              Status
+            </label>
+            <select
+              id="proj-status"
+              value={filters.status}
+              onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value, page: 1 }))}
+              className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">All Statuses</option>
+              {(metaData?.statuses || []).map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="proj-district" className="block text-xs font-medium text-slate-600">
+              District
+            </label>
+            <select
+              id="proj-district"
+              value={filters.district}
+              onChange={(e) => setFilters((f) => ({ ...f, district: e.target.value, page: 1 }))}
+              className="mt-1 block w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">All Districts</option>
+              {(metaData?.districts || []).map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.overdueOnly}
+                onChange={(e) =>
+                  setFilters((f) => ({ ...f, overdueOnly: e.target.checked, page: 1 }))
+                }
+                className="rounded border-slate-300"
+              />
+              <span>Overdue Deadline Only</span>
+            </label>
+
+            {isWorkspace && userRole === 'official' ? (
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={filters.mine}
+                  onChange={(e) => setFilters((f) => ({ ...f, mine: e.target.checked, page: 1 }))}
+                  className="rounded border-slate-300"
+                />
+                <span>My Registered Projects</span>
+              </label>
+            ) : null}
+
+            {isWorkspace && userRole === 'auditor' ? (
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={filters.assignedToMe}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, assignedToMe: e.target.checked, page: 1 }))
+                  }
+                  className="rounded border-slate-300"
+                />
+                <span>Assigned to Me</span>
+              </label>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="proj-sort" className="text-xs text-slate-600">
+              Sort:
+            </label>
+            <select
+              id="proj-sort"
+              value={filters.sortBy}
+              onChange={(e) => setFilters((f) => ({ ...f, sortBy: e.target.value, page: 1 }))}
+              className="rounded-[4px] border border-slate-300 bg-white px-2.5 py-1 text-xs"
+            >
+              <option value="newest">Recently Created</option>
+              <option value="budgetDesc">Highest Budget</option>
+              <option value="deadlineAsc">Earliest Deadline</option>
+              <option value="progressDesc">Highest Physical Progress</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {projectsQuery.isLoading ? (
+        <LoadingState label="Loading public infrastructure projects..." />
+      ) : projectsQuery.isError ? (
+        <ErrorState
+          message={getApiErrorMessage(projectsQuery.error)}
+          onRetry={() => projectsQuery.refetch()}
+        />
+      ) : projects.length === 0 ? (
+        <EmptyState
+          title="No projects matched your filters"
+          description="Try broadening your district, category, or status filters."
+        />
+      ) : (
+        <div className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                <tr>
+                  <th className="px-5 py-3">Project</th>
+                  <th className="px-5 py-3">Location &amp; Category</th>
+                  <th className="px-5 py-3">Financials</th>
+                  <th className="px-5 py-3">Progress &amp; Deadline</th>
+                  <th className="px-5 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {projects.map((proj) => (
+                  <tr key={proj._id} className="hover:bg-slate-50/70">
+                    <td className="px-5 py-4 align-top">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-medium text-[#2563EB]">
+                          {proj.projectId}
+                        </span>
+                        {proj.isDemoData ? <DemoBadge /> : null}
+                      </div>
+                      <Link
+                        to={`${detailPrefix}/${proj.projectId}`}
+                        className="mt-1 block font-semibold text-[#0B1220] hover:text-[#2563EB] transition-colors"
+                      >
+                        {proj.name}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {proj.department} • {proj.contractorName}
+                      </p>
+                    </td>
+
+                    <td className="px-5 py-4 align-top text-xs text-slate-700">
+                      <p className="font-medium text-[#0B1220]">
+                        {proj.village}, {proj.gramPanchayat}
+                      </p>
+                      <p className="text-slate-500">
+                        Block {proj.block}, {proj.district}
+                      </p>
+                      <p className="mt-1 text-slate-600">{proj.category}</p>
+                    </td>
+
+                    <td className="px-5 py-4 align-top text-xs">
+                      <p className="font-mono font-medium tabular-nums text-[#0B1220]">
+                        Sanctioned: {formatINR(proj.sanctionedBudget)}
+                      </p>
+                      <p className="mt-0.5 font-mono tabular-nums text-slate-600">
+                        Spent: {formatINR(proj.reportedExpenditure)} (
+                        {proj.metrics?.budgetUtilizationPct ?? 0}%)
+                      </p>
+                    </td>
+
+                    <td className="px-5 py-4 align-top text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-medium text-[#0B1220]">
+                          {proj.physicalProgress}%
+                        </span>
+                        {proj.metrics?.isOverdue ? (
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#DC2626]">
+                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            {proj.metrics.delayDays}d overdue
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-32 bg-slate-200 rounded-[2px] overflow-hidden">
+                        <div
+                          className="h-full bg-[#2563EB]"
+                          style={{ width: `${Math.min(100, Math.max(0, proj.physicalProgress))}%` }}
+                        />
+                      </div>
+                      <p className="mt-1 font-mono text-[11px] text-slate-500">
+                        Due: {formatDate(proj.expectedCompletionDate)}
+                      </p>
+                    </td>
+
+                    <td className="px-5 py-4 align-top whitespace-nowrap">
+                      <StatusBadge status={proj.status} />
+                      <div className="mt-2">
+                        <Link
+                          to={`${detailPrefix}/${proj.projectId}`}
+                          className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                        >
+                          Inspect Record →
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="border-t border-slate-200 px-5 py-3 flex items-center justify-between text-xs text-slate-600">
+            <span>
+              Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={pagination.page <= 1}
+                onClick={() => setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))}
+                className="rounded-[4px] border border-slate-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={pagination.page >= pagination.totalPages}
+                onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
+                className="rounded-[4px] border border-slate-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

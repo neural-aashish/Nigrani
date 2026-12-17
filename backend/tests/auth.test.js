@@ -34,7 +34,7 @@ describe('Phase 1 Foundation — Auth, RBAC, Sessions & Admin API', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.database.status).toBe('connected');
-    expect(res.body.data.phase).toContain('Phase 1');
+    expect(res.body.data.phase).toMatch(/Phase \d+/);
   });
 
   it('enforces validation, citizen auto-activation, official pending approval, and admin rejection', async () => {

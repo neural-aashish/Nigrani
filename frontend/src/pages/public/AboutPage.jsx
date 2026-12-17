@@ -23,7 +23,7 @@ const ARCHITECTURE_LAYERS = [
 
 const PHASES = [
   { id: 'Phase 1', scope: 'Foundation, Auth, RBAC, Sessions & Admin Approval', status: 'Active' },
-  { id: 'Phase 2', scope: 'Project Registration, Budgets & Status Lifecycle', status: 'Scheduled' },
+  { id: 'Phase 2', scope: 'Project Registration, Budgets & Status Lifecycle', status: 'Active' },
   { id: 'Phase 3', scope: 'Leaflet GIS Map & Geo-Tagged Evidence Upload', status: 'Scheduled' },
   { id: 'Phase 4', scope: 'AI Duplicate Detection, Before/After Diff & EXIF Screening', status: 'Scheduled' },
   { id: 'Phase 5-6', scope: 'Financial Anomaly Rules & 0–100 Risk Intelligence Engine', status: 'Scheduled' },

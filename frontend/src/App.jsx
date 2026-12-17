@@ -13,6 +13,11 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { RoleDashboardPage } from './pages/dashboard/RoleDashboardPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
+import { DirectoryPage } from './pages/projects/DirectoryPage';
+import { ProjectCreatePage } from './pages/projects/ProjectCreatePage';
+import { ProjectDetailPage } from './pages/projects/ProjectDetailPage';
+import { ProjectEditPage } from './pages/projects/ProjectEditPage';
+import { ProjectsListPage } from './pages/projects/ProjectsListPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { LandingPage } from './pages/public/LandingPage';
 
@@ -54,6 +59,8 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/projects" element={<ProjectsListPage mode="public" />} />
+              <Route path="/projects/:id" element={<ProjectDetailPage mode="public" />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -92,8 +99,18 @@ export default function App() {
               </Route>
             </Route>
 
+            <Route element={<ProtectedRoute allowedRoles={['official', 'admin']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/workspace/projects/new" element={<ProjectCreatePage />} />
+                <Route path="/workspace/projects/:id/edit" element={<ProjectEditPage />} />
+              </Route>
+            </Route>
+
             <Route element={<ProtectedRoute allowedRoles={['admin', 'official', 'auditor', 'citizen']} />}>
               <Route element={<AppShell />}>
+                <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
+                <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
+                <Route path="/workspace/directory" element={<DirectoryPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
             </Route>

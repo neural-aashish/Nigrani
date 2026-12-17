@@ -140,6 +140,12 @@ export function LandingPage() {
                   </>
                 )}
                 <Link
+                  to="/projects"
+                  className="inline-flex items-center rounded-[4px] border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-[#0B1220] hover:bg-slate-50 transition-colors"
+                >
+                  Explore Public Projects
+                </Link>
+                <Link
                   to="/about"
                   className="inline-flex items-center rounded-[4px] px-4 py-3 text-sm font-medium text-slate-700 hover:text-[#2563EB] transition-colors"
                 >

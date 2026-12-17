@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
+import { formatINR } from '../../lib/format';
 
 function formatTimestamp(iso) {
   if (!iso) return '—';
@@ -76,18 +77,34 @@ export function RoleDashboardPage() {
           <p className="mt-1.5 text-sm text-slate-600">
             {user?.department
               ? `${user.department}${user.designation ? ` — ${user.designation}` : ''}`
-              : 'Nigrani AI Phase 1 Foundation Workspace'}
+              : overview?.phase?.current || 'Nigrani AI Workspace'}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
+          {user?.role === 'official' || isAdmin ? (
+            <Link
+              to="/workspace/projects/new"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+            >
+              <span>Register Project</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link
+              to="/workspace/projects"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+            >
+              <span>Browse Projects</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
           {isAdmin ? (
             <Link
               to="/admin/users"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0B1220] hover:bg-slate-50 transition-colors"
             >
               <span>Manage Approvals</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : null}
           <Link
@@ -98,6 +115,54 @@ export function RoleDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {overview?.projectSummary ? (
+        <section aria-label="Live infrastructure project and budget summary">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
+              <p className="font-mono text-xs uppercase text-slate-500">Tracked Projects</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#0B1220]">
+                {overview.projectSummary.totalProjects}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                {overview.projectSummary.completedProjects} completed •{' '}
+                {overview.projectSummary.ongoingProjects} active
+              </p>
+            </div>
+
+            <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
+              <p className="font-mono text-xs uppercase text-slate-500">Sanctioned Funds</p>
+              <p className="mt-2 font-display text-2xl font-bold tabular-nums text-[#0B1220]">
+                {formatINR(overview.projectSummary.totalSanctionedBudget)}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Released: {formatINR(overview.projectSummary.totalFundsReleased)}
+              </p>
+            </div>
+
+            <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
+              <p className="font-mono text-xs uppercase text-slate-500">Reported Expenditure</p>
+              <p className="mt-2 font-display text-2xl font-bold tabular-nums text-[#2563EB]">
+                {formatINR(overview.projectSummary.totalReportedExpenditure)}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Pending verification: {overview.projectSummary.pendingVerificationProjects}
+              </p>
+            </div>
+
+            <div className="border border-slate-200 bg-white p-5 rounded-[4px]">
+              <p className="font-mono text-xs uppercase text-slate-500">Attention Queue</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#B45309]">
+                {overview.projectSummary.overdueProjects + overview.projectSummary.flaggedProjects}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                {overview.projectSummary.overdueProjects} overdue •{' '}
+                {overview.projectSummary.flaggedProjects} flagged
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {isAdmin && adminData ? (
         <>
@@ -276,6 +341,70 @@ export function RoleDashboardPage() {
           </section>
         </div>
       )}
+
+      <section className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
+        <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+          <h2 className="font-display text-base font-bold text-[#0B1220]">
+            Recent Infrastructure Projects
+          </h2>
+          <Link to="/workspace/projects" className="text-xs font-semibold text-[#2563EB]">
+            Open Project Registry
+          </Link>
+        </div>
+        {(overview?.recentProjects || []).length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="No projects registered yet"
+              description="Registered public infrastructure projects and demonstration records will appear here."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                <tr>
+                  <th className="px-5 py-3 font-mono">Project ID</th>
+                  <th className="px-5 py-3">Name</th>
+                  <th className="px-5 py-3">District / Panchayat</th>
+                  <th className="px-5 py-3 font-mono">Sanctioned</th>
+                  <th className="px-5 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {overview.recentProjects.map((proj) => (
+                  <tr key={proj._id} className="hover:bg-slate-50/70">
+                    <td className="px-5 py-3 font-mono text-xs text-[#2563EB] whitespace-nowrap">
+                      <Link to={`/workspace/projects/${proj.projectId}`} className="hover:underline">
+                        {proj.projectId}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/workspace/projects/${proj.projectId}`}
+                          className="font-medium text-[#0B1220] hover:text-[#2563EB]"
+                        >
+                          {proj.name}
+                        </Link>
+                        {proj.isDemoData ? <DemoBadge /> : null}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-600 whitespace-nowrap">
+                      {proj.district} • {proj.gramPanchayat}
+                    </td>
+                    <td className="px-5 py-3 font-mono text-xs tabular-nums text-[#0B1220] whitespace-nowrap">
+                      {formatINR(proj.sanctionedBudget)}
+                    </td>
+                    <td className="px-5 py-3 whitespace-nowrap">
+                      <StatusBadge status={proj.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between">

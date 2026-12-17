@@ -3,6 +3,7 @@ import { api, registerUnauthorizedHandler, setAccessToken } from '../lib/api';
 
 const AuthContext = createContext(null);
 const SESSION_HINT_KEY = 'nigrani_session_hint';
+let bootstrapRefreshPromise = null;
 
 function setSessionHint(active) {
   try {
@@ -55,7 +56,12 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const res = await api.post('/auth/refresh');
+        if (!bootstrapRefreshPromise) {
+          bootstrapRefreshPromise = api.post('/auth/refresh').finally(() => {
+            bootstrapRefreshPromise = null;
+          });
+        }
+        const res = await bootstrapRefreshPromise;
         if (!active) return;
         const payload = res.data?.data;
         setAccessToken(payload?.accessToken || null);

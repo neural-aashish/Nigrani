@@ -9,6 +9,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed:users": "node src/scripts/seedUsers.js",
+    "seed:projects": "node src/scripts/seedPhase2.js",
     "test": "vitest run"
   },
   "dependencies": {

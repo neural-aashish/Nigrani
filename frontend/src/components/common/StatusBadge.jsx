@@ -8,6 +8,16 @@ const STATUS_STYLES = {
   unreachable: 'border-amber-200 bg-amber-50 text-[#B45309]',
   degraded: 'border-amber-200 bg-amber-50 text-[#B45309]',
   disconnected: 'border-red-200 bg-red-50 text-[#DC2626]',
+  draft: 'border-slate-300 bg-slate-100 text-slate-700',
+  submitted: 'border-blue-200 bg-blue-50 text-[#1D4ED8]',
+  approved: 'border-sky-200 bg-sky-50 text-sky-800',
+  'not started': 'border-slate-300 bg-white text-slate-700',
+  'in progress': 'border-blue-200 bg-blue-50 text-[#2563EB]',
+  delayed: 'border-amber-300 bg-amber-50 text-[#B45309]',
+  'pending verification': 'border-indigo-200 bg-indigo-50 text-indigo-800',
+  completed: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  'flagged for review': 'border-red-300 bg-red-50 text-[#DC2626]',
+  closed: 'border-slate-800 bg-[#0B1220] text-white',
 };
 
 const ROLE_STYLES = {
@@ -56,6 +66,14 @@ export function RoleBadge({ role }) {
       className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
     >
       {ROLE_LABELS[key] || role}
+    </span>
+  );
+}
+
+export function DemoBadge() {
+  return (
+    <span className="inline-flex items-center rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-medium text-[#92400E]">
+      DEMONSTRATION DATA
     </span>
   );
 }

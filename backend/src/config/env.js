@@ -37,7 +37,7 @@ const rawEnv = {
   ...process.env,
   ...(isTest
     ? {
-        MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nigrani_ai_test',
+        MONGODB_URI: process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/nigrani_ai_test',
         JWT_ACCESS_SECRET:
           process.env.JWT_ACCESS_SECRET || 'test-only-access-secret-32-chars-minimum-01',
         JWT_REFRESH_SECRET:

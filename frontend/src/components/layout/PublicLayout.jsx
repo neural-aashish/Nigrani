@@ -43,6 +43,9 @@ export function PublicLayout() {
             <NavLink to="/" end className={navLinkClass}>
               Platform Overview
             </NavLink>
+            <NavLink to="/projects" className={navLinkClass}>
+              Public Projects
+            </NavLink>
             <NavLink to="/about" className={navLinkClass}>
               Architecture &amp; Mission
             </NavLink>
@@ -107,6 +110,13 @@ export function PublicLayout() {
               className="block rounded-[4px] px-3 py-2 text-sm font-medium text-slate-200 hover:bg-[#111B2E]"
             >
               Platform Overview
+            </NavLink>
+            <NavLink
+              to="/projects"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-[4px] px-3 py-2 text-sm font-medium text-slate-200 hover:bg-[#111B2E]"
+            >
+              Public Projects
             </NavLink>
             <NavLink
               to="/about"
@@ -184,6 +194,11 @@ export function PublicLayout() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/projects" className="hover:text-white transition-colors">
+                    Public Projects
+                  </Link>
+                </li>
+                <li>
                   <Link to="/about" className="hover:text-white transition-colors">
                     Architecture &amp; Mission
                   </Link>
@@ -205,14 +220,14 @@ export function PublicLayout() {
                 Governance Standard
               </h2>
               <p className="text-sm text-slate-400 leading-relaxed">
-                Phase 1 Foundation: Multi-role JWT authentication, server-side RBAC, official account
-                approval, and immutable audit logs.
+                Phase 2 Active: Multi-role JWT auth, RBAC, project registration, budget tranches, and
+                role-enforced status lifecycle.
               </p>
             </div>
           </div>
           <div className="mt-8 border-t border-slate-800 pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
             <span>Nigrani AI — Public Infrastructure Audit &amp; Verification System</span>
-            <span className="font-mono">Phase 1: Foundation Release</span>
+            <span className="font-mono">Phase 2: Project Management Release</span>
           </div>
         </div>
       </footer>

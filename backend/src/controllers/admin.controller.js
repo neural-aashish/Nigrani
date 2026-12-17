@@ -1,4 +1,5 @@
 import { ActivityLog } from '../models/ActivityLog.js';
+import { Project } from '../models/Project.js';
 import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 import { recordActivity } from '../services/activityLog.service.js';
@@ -7,6 +8,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getAdminDashboard = asyncHandler(async (_req, res) => {
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const now = new Date();
 
   const [
     totalUsers,
@@ -19,13 +21,15 @@ export const getAdminDashboard = asyncHandler(async (_req, res) => {
     roleAggregation,
     recentLogs,
     pendingAccounts,
+    projectStatsAgg,
+    overdueProjectsCount,
   ] = await Promise.all([
     User.countDocuments({}),
     User.countDocuments({ accountStatus: 'active' }),
     User.countDocuments({ accountStatus: 'pending' }),
     User.countDocuments({ accountStatus: 'suspended' }),
     User.countDocuments({ accountStatus: 'rejected' }),
-    Session.countDocuments({ revokedAt: null, expiresAt: { $gt: new Date() } }),
+    Session.countDocuments({ revokedAt: null, expiresAt: { $gt: now } }),
     ActivityLog.countDocuments({ action: 'AUTH_LOGIN', createdAt: { $gte: since24h } }),
     User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
     ActivityLog.find({})
@@ -34,6 +38,21 @@ export const getAdminDashboard = asyncHandler(async (_req, res) => {
       .populate('userId', 'name email role')
       .lean(),
     User.find({ accountStatus: 'pending' }).sort({ createdAt: 1 }).limit(10).lean(),
+    Project.aggregate([
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+          sanctioned: { $sum: '$sanctionedBudget' },
+          released: { $sum: '$fundsReleased' },
+          expenditure: { $sum: '$reportedExpenditure' },
+        },
+      },
+    ]),
+    Project.countDocuments({
+      status: { $nin: ['Completed', 'Closed'] },
+      expectedCompletionDate: { $lt: now },
+    }),
   ]);
 
   const roleBreakdown = {
@@ -45,6 +64,34 @@ export const getAdminDashboard = asyncHandler(async (_req, res) => {
   for (const row of roleAggregation) {
     if (row._id in roleBreakdown) {
       roleBreakdown[row._id] = row.count;
+    }
+  }
+
+  const projectSummary = {
+    totalProjects: 0,
+    completedProjects: 0,
+    ongoingProjects: 0,
+    delayedProjects: 0,
+    overdueProjects: overdueProjectsCount,
+    flaggedProjects: 0,
+    totalSanctionedBudget: 0,
+    totalFundsReleased: 0,
+    totalReportedExpenditure: 0,
+  };
+
+  for (const row of projectStatsAgg) {
+    projectSummary.totalProjects += row.count;
+    projectSummary.totalSanctionedBudget += row.sanctioned;
+    projectSummary.totalFundsReleased += row.released;
+    projectSummary.totalReportedExpenditure += row.expenditure;
+    if (row._id === 'Completed' || row._id === 'Closed') {
+      projectSummary.completedProjects += row.count;
+    } else if (row._id === 'Delayed') {
+      projectSummary.delayedProjects += row.count;
+    } else if (row._id === 'Flagged for Review') {
+      projectSummary.flaggedProjects += row.count;
+    } else if (row._id === 'In Progress' || row._id === 'Approved' || row._id === 'Not Started') {
+      projectSummary.ongoingProjects += row.count;
     }
   }
 
@@ -62,6 +109,7 @@ export const getAdminDashboard = asyncHandler(async (_req, res) => {
         loginsLast24h,
       },
       roleBreakdown,
+      projectSummary,
       pendingAccounts,
       recentLogs,
     },

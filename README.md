@@ -61,6 +61,7 @@ Seed demonstration accounts (labeled as `DEMONSTRATION DATA` in MongoDB; prints 
 ```bash
 cd backend
 npm run seed:users
+npm run seed:projects
 ```
 
 ### 2. Python AI Microservice (`http://localhost:8000`)
@@ -111,6 +112,20 @@ All responses follow a consistent JSON envelope:
 | `GET` | `/api/admin/users/:id` | Admin | Detailed user record, active sessions, and recent logs |
 | `PATCH` | `/api/admin/users/:id` | Admin | Approve, reject, suspend, or assign districts/panchayats |
 | `GET` | `/api/admin/activity-logs` | Admin | Filterable, paginated immutable `ActivityLog` viewer |
+| `GET` | `/api/projects/meta` | Public / Optional Auth | Categories, statuses, transitions, districts, and auditors |
+| `GET` | `/api/projects` | Public / Optional Auth | Search, filter, paginate public/role-visible projects |
+| `POST` | `/api/projects` | Official / Admin | Register project, generate permanent ID, initialize budget |
+| `GET` | `/api/projects/:id` | Public / Optional Auth | Project detail, metrics, budget, and role transitions |
+| `PUT` | `/api/projects/:id` | Official / Admin | Edit project metadata, coordinates, and documents |
+| `PATCH` | `/api/projects/:id/status` | Official / Auditor / Admin | Role-gated status lifecycle transition with audit reason |
+| `PATCH` | `/api/projects/:id/assign-auditor` | Admin | Assign an active auditor to a project |
+| `GET` | `/api/projects/:id/timeline` | Public / Optional Auth | Chronological status, tranche, and revision history |
+| `GET` | `/api/projects/:id/statistics` | Public / Optional Auth | Financial utilization, delay days, and gap metrics |
+| `GET` | `/api/projects/:id/budget` | Public / Optional Auth | Project budget ledger and tranches |
+| `POST` | `/api/projects/:id/budget/tranches` | Official / Admin | Record fund release tranche and sync released funds |
+| `PUT` | `/api/projects/:id/budget` | Official / Admin | Update sanctioned/expenditure figures with revision reason |
+| `GET` / `POST` | `/api/panchayats` | Public / Admin | List or register Gram Panchayats |
+| `GET` / `POST` | `/api/contractors` | Auth / Official+Admin | List or register contractors |
 
 ## Verification & Automated Tests
 
