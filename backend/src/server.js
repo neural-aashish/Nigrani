@@ -37,8 +37,11 @@ async function startServer() {
   }
 
   const app = createApp();
-  const server = app.listen(env.PORT, () => {
-    console.log(`Nigrani backend listening on http://localhost:${env.PORT}`);
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`Nigrani backend listening on http://0.0.0.0:${env.PORT}`);
+    if (env.NODE_ENV === 'production' && env.AI_SERVICE_URL) {
+      fetch(`${env.AI_SERVICE_URL.replace(/\/+$/, '')}/health`).catch(() => {});
+    }
   });
 
   const shutdown = async (signal) => {

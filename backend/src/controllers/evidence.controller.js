@@ -85,7 +85,8 @@ function fallbackNodeVerify(buffer, existingHashes, claimedLat, claimedLng, proj
 
 async function runAiEvidenceScreening(payload) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timeoutMs = env.NODE_ENV === 'production' ? 45000 : 12000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (env.AI_SERVICE_API_KEY) {
