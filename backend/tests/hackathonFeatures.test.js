@@ -459,4 +459,179 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
     expect(bookRes.status).toBe(201);
     expect(bookRes.body.data.request.estimatedFeeInr).toBe(11000);
   });
+
+  it('executes full 5-stage workflow: Register -> Capture Docs -> AI Verify -> Risk Audit -> Complaints & Clarifications Act', async () => {
+    const hash = await bcrypt.hash('Pass1234', 10);
+    const [official, auditor, citizen] = await Promise.all([
+      User.create({
+        name: 'Stage Official',
+        email: 'stage.off@nigrani.local',
+        passwordHash: hash,
+        role: 'official',
+        department: 'PWD',
+        accountStatus: 'active',
+        emailVerified: true,
+      }),
+      User.create({
+        name: 'Stage Auditor',
+        email: 'stage.aud@nigrani.local',
+        passwordHash: hash,
+        role: 'auditor',
+        department: 'Audit',
+        accountStatus: 'active',
+        emailVerified: true,
+      }),
+      User.create({
+        name: 'Stage Citizen',
+        email: 'stage.cit@nigrani.local',
+        passwordHash: hash,
+        role: 'citizen',
+        accountStatus: 'active',
+        emailVerified: true,
+      }),
+    ]);
+
+    const offLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'stage.off@nigrani.local', password: 'Pass1234' });
+    const audLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'stage.aud@nigrani.local', password: 'Pass1234' });
+    const citLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'stage.cit@nigrani.local', password: 'Pass1234' });
+
+    const offToken = offLogin.body.data.accessToken;
+    const audToken = audLogin.body.data.accessToken;
+    const citToken = citLogin.body.data.accessToken;
+
+    // Stage 1: REGISTER project with high spend vs low progress (triggers Stage 4 financial rule)
+    const regRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${offToken}`)
+      .send({
+        name: 'Chomu Ward 2 Drain Reconstruction',
+        description: 'Covered cement concrete drain reconstruction with safety slabs.',
+        category: 'Drainage and sanitation',
+        department: 'Panchayati Raj',
+        state: 'Rajasthan',
+        district: 'Jaipur',
+        block: 'Chomu',
+        gramPanchayat: 'Chomu',
+        village: 'Chomu',
+        exactLocation: 'Main Mandi Junction',
+        latitude: 27.162,
+        longitude: 75.721,
+        contractorName: 'Jaipur Builders',
+        sanctionedBudget: 1000000,
+        fundsReleased: 900000,
+        reportedExpenditure: 850000,
+        physicalProgress: 30,
+        startDate: '2026-04-01',
+        expectedCompletionDate: '2026-12-30',
+        initialStatus: 'Submitted',
+      });
+    expect(regRes.status).toBe(201);
+    const projectId = regRes.body.data.project.projectId;
+
+    // Stage 2: CAPTURE supporting document + geo-tagged photo
+    const docRes = await request(app)
+      .post(`/api/projects/${projectId}/documents`)
+      .set('Authorization', `Bearer ${offToken}`)
+      .send({
+        title: 'Running Bill MB-12',
+        documentType: 'Measurement Book',
+        referenceNumber: 'MB-12-CHM',
+        latitude: 27.1621,
+        longitude: 75.7211,
+      });
+    expect(docRes.status).toBe(201);
+    expect(docRes.body.data.supportingDocuments).toHaveLength(1);
+
+    const samplePng =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mP8z8BQz0AEwDiqAAAmLwQBF7rN2gAAAABJRU5ErkJggg==';
+    const capPhoto = await request(app)
+      .post('/api/evidence/verify-upload')
+      .set('Authorization', `Bearer ${offToken}`)
+      .send({
+        projectId,
+        title: 'Ground Trench Progress Photo',
+        stage: 'After',
+        imageDataUrl: samplePng,
+        latitude: 27.162,
+        longitude: 75.721,
+      });
+    expect(capPhoto.status).toBe(201);
+
+    // Stage 3 & 4: Project GET computes Risk Score & Rule Triggers; Citizen submits Complaint
+    const citCmp = await request(app)
+      .post('/api/complaints')
+      .set('Authorization', `Bearer ${citToken}`)
+      .send({
+        projectId,
+        category: 'Overbilling / Fund Irregularity',
+        description: '85% funds reported spent while excavation covers barely one-third of lane.',
+      });
+    expect(citCmp.status).toBe(201);
+    const complaintId = citCmp.body.data.complaint.complaintId;
+
+    const detailRes = await request(app)
+      .get(`/api/projects/${projectId}`)
+      .set('Authorization', `Bearer ${audToken}`);
+    expect(detailRes.status).toBe(200);
+    const risk = detailRes.body.data.project.riskAssessment;
+    expect(risk.riskScore).toBeGreaterThanOrEqual(50);
+    expect(risk.needsInspection).toBe(true);
+    expect(risk.rules.some((r) => r.code === 'FIN_PROGRESS_SEVERE_GAP')).toBe(true);
+    expect(risk.rules.some((r) => r.code === 'CIT_OPEN_COMPLAINTS')).toBe(true);
+
+    // Auditor Dashboard surfaces project in Priority Inspection Queue
+    const dashRes = await request(app)
+      .get('/api/dashboard/overview')
+      .set('Authorization', `Bearer ${audToken}`);
+    expect(dashRes.status).toBe(200);
+    expect(dashRes.body.data.highRiskQueue.some((item) => item.projectId === projectId)).toBe(true);
+
+    // Stage 5: ACT — Auditor flags & requests clarification -> Official responds -> Auditor resolves both
+    const actRes = await request(app)
+      .post('/api/audit-actions')
+      .set('Authorization', `Bearer ${audToken}`)
+      .send({
+        projectId,
+        actionType: 'Clarification Requested',
+        summary: 'Explain high spend relative to 30% physical completion',
+        details: 'Submit updated MB measurement sheet before third tranche.',
+        flagProject: true,
+      });
+    expect(actRes.status).toBe(201);
+    expect(actRes.body.data.projectStatus).toBe('Flagged for Review');
+    const actionId = actRes.body.data.action.actionId;
+
+    const respRes = await request(app)
+      .patch(`/api/audit-actions/${actionId}/respond`)
+      .set('Authorization', `Bearer ${offToken}`)
+      .send({
+        officialResponse: 'Advance was locked in pre-cast cement procurement at yard; installation begins Friday.',
+        officialDocumentRef: 'YARD-CHM-88',
+      });
+    expect(respRes.status).toBe(200);
+    expect(respRes.body.data.action.status).toBe('Official Responded');
+
+    const closeAct = await request(app)
+      .patch(`/api/audit-actions/${actionId}/resolve`)
+      .set('Authorization', `Bearer ${audToken}`)
+      .send({ resolutionOutcome: 'Yard stock verified by inspector; resume drainage slabs.' });
+    expect(closeAct.status).toBe(200);
+    expect(closeAct.body.data.action.status).toBe('Resolved');
+
+    const closeCmp = await request(app)
+      .patch(`/api/complaints/${complaintId}/resolve`)
+      .set('Authorization', `Bearer ${audToken}`)
+      .send({
+        status: 'Action Taken',
+        resolutionNote: 'Auditor verified pre-cast material yard invoice and issued work schedule.',
+      });
+    expect(closeCmp.status).toBe(200);
+    expect(closeCmp.body.data.complaint.status).toBe('Action Taken');
+  });
 });

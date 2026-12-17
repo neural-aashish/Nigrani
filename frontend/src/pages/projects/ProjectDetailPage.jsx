@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, Camera, Edit3 } from 'lucide-react';
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkflowBanner';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
+import { ProjectStageFourFivePanel } from '../../components/projects/ProjectStageFourFivePanel';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -13,14 +15,21 @@ import { formatDate, formatINR } from '../../lib/format';
 
 export function ProjectDetailPage({ mode = 'public' }) {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { tx } = useLanguage();
   const queryClient = useQueryClient();
   const isWorkspace = mode === 'workspace';
   const backPath = isWorkspace ? '/workspace/projects' : '/projects';
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const initialTab = searchParams.get('tab') || 'overview';
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    if (requestedTab) setActiveTab(requestedTab);
+  }, [searchParams]);
 
   const [statusForm, setStatusForm] = useState({
     toStatus: '',
@@ -284,6 +293,13 @@ export function ProjectDetailPage({ mode = 'public' }) {
         </div>
       ) : null}
 
+      <FiveStageWorkflowBanner
+        mode="project"
+        project={project}
+        activeTab={activeTab}
+        onSelectStage={setActiveTab}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
           <p className="font-mono text-xs uppercase text-slate-500">Sanctioned</p>
@@ -314,9 +330,18 @@ export function ProjectDetailPage({ mode = 'public' }) {
           </p>
         </div>
         <div className="border border-slate-200 bg-white p-4 rounded-[4px]">
-          <p className="font-mono text-xs uppercase text-slate-500">Physical Progress</p>
+          <p className="font-mono text-xs uppercase text-slate-500">Risk &amp; Progress</p>
           <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#16A34A]">
-            {project.physicalProgress}%
+            {project.physicalProgress}%{' '}
+            <span
+              className={`ml-1 font-mono text-xs ${
+                (project.riskAssessment?.riskScore ?? 0) >= 50
+                  ? 'text-[#B91C1C]'
+                  : 'text-[#047857]'
+              }`}
+            >
+              · Risk {project.riskAssessment?.riskScore ?? 0}/100
+            </span>
           </p>
           <p className="font-mono text-xs text-slate-500">
             Due {formatDate(project.expectedCompletionDate)}
@@ -326,10 +351,14 @@ export function ProjectDetailPage({ mode = 'public' }) {
 
       <div className="border-b border-[#DCE7E0] flex gap-2 overflow-x-auto">
         {[
-          { id: 'overview', label: tx('Overview & Geography', 'सारांश और भूगोल') },
+          { id: 'overview', label: tx('1. Overview & ID', '1. सारांश व पहचान') },
           {
             id: 'evidence',
-            label: `${tx('Satellite, Photo AI & Geo Data', 'सैटेलाइट, AI फ़ोटो व भू-डेटा')} (${evidenceQuery.data?.length ?? 0})`,
+            label: `${tx('2–3. Capture & Verify AI', '2–3. साक्ष्य व AI जांच')} (${evidenceQuery.data?.length ?? 0})`,
+          },
+          {
+            id: 'audit-act',
+            label: `${tx('4–5. Audit Risk & Action', '4–5. ऑडिट जोखिम व कार्रवाई')} (${project.riskAssessment?.riskScore ?? 0}/100)`,
           },
           { id: 'budget', label: tx('Budget & Fund Tranches', 'बजट और किस्त लेज़र') },
           { id: 'lifecycle', label: tx('Status Lifecycle & Timeline', 'स्थिति और समयरेखा') },
@@ -348,6 +377,17 @@ export function ProjectDetailPage({ mode = 'public' }) {
           </button>
         ))}
       </div>
+
+      {activeTab === 'audit-act' ? (
+        <ProjectStageFourFivePanel
+          project={project}
+          complaints={detailQuery.data?.complaints || []}
+          auditActions={detailQuery.data?.auditActions || []}
+          user={user}
+          isWorkspace={isWorkspace}
+          onFeedback={setFeedback}
+        />
+      ) : null}
 
       {activeTab === 'evidence' ? (
         <div className="space-y-6">

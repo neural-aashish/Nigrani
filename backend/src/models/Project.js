@@ -85,7 +85,37 @@ const supportingDocumentSchema = new mongoose.Schema(
       maxlength: 80,
       default: '',
     },
+    fileName: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: '',
+    },
+    mimeType: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    fileDataUrl: {
+      type: String,
+      default: '',
+    },
     url: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+    latitude: {
+      type: Number,
+      default: null,
+    },
+    longitude: {
+      type: Number,
+      default: null,
+    },
+    notes: {
       type: String,
       trim: true,
       maxlength: 500,

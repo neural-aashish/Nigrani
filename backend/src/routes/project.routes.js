@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getProjectEvidence } from '../controllers/evidence.controller.js';
 import {
   addBudgetTranche,
+  addProjectDocument,
   assignProjectAuditor,
   createProject,
   getProjectBudget,
@@ -25,6 +26,7 @@ import {
   updateBudgetSchema,
   updateProjectSchema,
 } from '../validators/project.validator.js';
+import { addProjectDocumentSchema } from '../validators/stageWorkflow.validator.js';
 
 const router = Router();
 
@@ -53,6 +55,13 @@ router.patch(
 router.get('/:id/timeline', optionalAuthenticate, getProjectTimeline);
 router.get('/:id/statistics', optionalAuthenticate, getProjectStatistics);
 router.get('/:id/evidence', optionalAuthenticate, getProjectEvidence);
+router.post(
+  '/:id/documents',
+  authenticate,
+  authorize('official', 'auditor', 'admin'),
+  validate(addProjectDocumentSchema),
+  addProjectDocument
+);
 
 router.get('/:id/budget', optionalAuthenticate, getProjectBudget);
 router.post(

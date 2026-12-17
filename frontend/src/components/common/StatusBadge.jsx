@@ -28,6 +28,13 @@ const STATUS_STYLES = {
   'progress mismatch': 'border-red-300 bg-red-50 text-[#B91C1C]',
   'coordinate drift': 'border-amber-300 bg-amber-50 text-[#B45309]',
   unreviewed: 'border-[#DCE7E0] bg-[#F7FAF8] text-[#435A4F]',
+  open: 'border-amber-300 bg-amber-50 text-[#B45309]',
+  'under investigation': 'border-amber-300 bg-amber-50 text-[#92400E]',
+  'awaiting official response': 'border-red-200 bg-red-50 text-[#B91C1C]',
+  'official responded': 'border-emerald-300 bg-emerald-50 text-[#065F46]',
+  'action taken': 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  resolved: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  dismissed: 'border-[#DCE7E0] bg-[#F2F6F4] text-[#435A4F]',
 };
 
 const ROLE_STYLES = {

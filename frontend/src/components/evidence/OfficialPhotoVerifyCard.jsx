@@ -78,6 +78,13 @@ export function OfficialPhotoVerifyCard({
   const [longitude, setLongitude] = useState(String(defaultLng ?? 76.0482));
   const [notes, setNotes] = useState('');
   const [preview, setPreview] = useState(null);
+  const [beforePreview, setBeforePreview] = useState(null);
+  const [showDocFields, setShowDocFields] = useState(false);
+  const [docForm, setDocForm] = useState({
+    title: '',
+    documentType: 'Measurement Book',
+    referenceNumber: '',
+  });
   const [fileError, setFileError] = useState('');
   const [aiReport, setAiReport] = useState(null);
 
@@ -96,6 +103,7 @@ export function OfficialPhotoVerifyCard({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['project-evidence'] }),
         queryClient.invalidateQueries({ queryKey: ['geo-evidence'] }),
+        queryClient.invalidateQueries({ queryKey: ['project-detail'] }),
       ]);
       if (onVerified) onVerified(res.data?.evidence);
     },
@@ -130,6 +138,24 @@ export function OfficialPhotoVerifyCard({
     try {
       const processed = await resizeImageFileToDataUrl(file);
       setPreview({
+        dataUrl: processed.dataUrl,
+        width: processed.width,
+        height: processed.height,
+        name: file.name,
+      });
+    } catch (err) {
+      setFileError(err.message);
+    }
+  }
+
+  async function handleBeforeFileSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFileError('');
+    setAiReport(null);
+    try {
+      const processed = await resizeImageFileToDataUrl(file);
+      setBeforePreview({
         dataUrl: processed.dataUrl,
         width: processed.width,
         height: processed.height,
@@ -180,6 +206,7 @@ export function OfficialPhotoVerifyCard({
     checkDuplicateMutation.mutate({
       projectId: (fixedProjectId || projectIdInput).trim().toUpperCase(),
       imageDataUrl: preview.dataUrl,
+      ...(beforePreview?.dataUrl ? { beforeImageDataUrl: beforePreview.dataUrl } : {}),
       latitude: Number(latitude),
       longitude: Number(longitude),
     });
@@ -201,9 +228,19 @@ export function OfficialPhotoVerifyCard({
       title: title.trim(),
       stage,
       imageDataUrl: preview.dataUrl,
+      ...(beforePreview?.dataUrl ? { beforeImageDataUrl: beforePreview.dataUrl } : {}),
       latitude: Number(latitude),
       longitude: Number(longitude),
       notes: notes.trim(),
+      ...(showDocFields && docForm.title.trim()
+        ? {
+            supportingDocument: {
+              title: docForm.title.trim(),
+              documentType: docForm.documentType,
+              referenceNumber: docForm.referenceNumber.trim(),
+            },
+          }
+        : {}),
     });
   }
 
@@ -363,6 +400,75 @@ export function OfficialPhotoVerifyCard({
             />
           </div>
 
+          <div className="rounded-[4px] border border-[#DCE7E0] bg-[#F7FAF8] p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="ai-before-file" className="text-xs font-semibold text-[#092218] cursor-pointer">
+                {tx(
+                  'Before Baseline Photo (Optional — auto-compares stored Before pass if omitted)',
+                  'पूर्व बेसलाइन फ़ोटो (वैकल्पिक — न चुनने पर सहेजे गए पूर्व चित्र से स्वतः तुलना)'
+                )}
+              </label>
+              {beforePreview ? (
+                <button
+                  type="button"
+                  onClick={() => setBeforePreview(null)}
+                  className="text-[11px] font-semibold text-[#B91C1C] cursor-pointer"
+                >
+                  {tx('Clear Baseline', 'हटाएं')}
+                </button>
+              ) : null}
+            </div>
+            <input
+              id="ai-before-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleBeforeFileSelect}
+              className="block w-full text-xs text-[#435A4F]"
+            />
+            {canUploadRecord ? (
+              <div className="pt-1 border-t border-[#DCE7E0]">
+                <button
+                  type="button"
+                  onClick={() => setShowDocFields((v) => !v)}
+                  className="text-xs font-semibold text-[#047857] hover:underline cursor-pointer"
+                >
+                  {showDocFields
+                    ? tx('− Hide Stage 2 Supporting Document Fields', '− दस्तावेज़ फ़ील्ड छिपाएं')
+                    : tx('+ Link Stage 2 Supporting Document (MB / Work Order / Bill)', '+ सहायक दस्तावेज़ (माप पुस्तिका / बिल) जोड़ें')}
+                </button>
+                {showDocFields ? (
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    <input
+                      type="text"
+                      value={docForm.title}
+                      onChange={(e) => setDocForm((d) => ({ ...d, title: e.target.value }))}
+                      placeholder={tx('Document title', 'दस्तावेज़ शीर्षक')}
+                      className="rounded-[4px] border border-[#DCE7E0] bg-white px-2.5 py-1.5 text-xs"
+                    />
+                    <select
+                      value={docForm.documentType}
+                      onChange={(e) => setDocForm((d) => ({ ...d, documentType: e.target.value }))}
+                      className="rounded-[4px] border border-[#DCE7E0] bg-white px-2 py-1.5 text-xs"
+                    >
+                      <option value="Measurement Book">Measurement Book</option>
+                      <option value="Work Order">Work Order</option>
+                      <option value="Completion Bill">Completion Bill</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={docForm.referenceNumber}
+                      onChange={(e) =>
+                        setDocForm((d) => ({ ...d, referenceNumber: e.target.value }))
+                      }
+                      placeholder="Ref #MB-104"
+                      className="rounded-[4px] border border-[#DCE7E0] bg-white px-2.5 py-1.5 font-mono text-xs"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
           {fileError ? (
             <div className="rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#991B1B]">
               {fileError}
@@ -496,6 +602,21 @@ export function OfficialPhotoVerifyCard({
                   {aiReport.report.duplicateMatch.matchedTitle
                     ? ` (${aiReport.report.duplicateMatch.matchedTitle})`
                     : ''}
+                </div>
+              ) : null}
+
+              {aiReport.report.beforeAfterComparison?.baselineProvided ? (
+                <div className="rounded-[4px] border border-[#A7F3D0] bg-white px-3 py-2 text-xs text-[#092218] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <strong className="text-[#047857]">
+                      {tx('Before vs After AI Diff:', 'पूर्व बनाम बाद AI तुलना:')}
+                    </strong>{' '}
+                    <span>{aiReport.report.beforeAfterComparison.assessment}</span>
+                  </div>
+                  <span className="font-mono text-[11px] font-semibold text-[#064E3B]">
+                    {aiReport.report.beforeAfterComparison.structuralChangePct}%{' '}
+                    {tx('visual change', 'दृश्य बदलाव')}
+                  </span>
                 </div>
               ) : null}
 

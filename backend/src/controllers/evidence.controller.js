@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { GeoEvidence } from '../models/GeoEvidence.js';
@@ -349,23 +351,42 @@ export const createEvidence = asyncHandler(async (req, res) => {
   });
 });
 
-export const checkDuplicatePhoto = asyncHandler(async (req, res) => {
-  const { projectId, imageDataUrl, latitude, longitude } = req.body;
-  let projLat = null;
-  let projLng = null;
-  let reportedProgress = null;
-
-  if (projectId) {
-    const project = await Project.findOne({ projectId: projectId.toUpperCase() }).lean();
-    if (project) {
-      projLng = project.location?.coordinates?.[0] ?? null;
-      projLat = project.location?.coordinates?.[1] ?? null;
-      reportedProgress = project.physicalProgress ?? null;
+function readImageAsDataUrlIfLocal(urlOrData) {
+  if (!urlOrData) return '';
+  if (urlOrData.startsWith('data:image/')) return urlOrData;
+  if (urlOrData.startsWith('/evidence/')) {
+    try {
+      const candidate = path.resolve(
+        process.cwd(),
+        '..',
+        'frontend',
+        'public',
+        urlOrData.replace(/^\//, '')
+      );
+      if (fs.existsSync(candidate)) {
+        const buf = fs.readFileSync(candidate);
+        return `data:image/jpeg;base64,${buf.toString('base64')}`;
+      }
+    } catch {
+      return '';
     }
   }
+  return '';
+}
 
+async function resolveBaselineAndScreen({
+  projectId,
+  stage = 'After',
+  imageDataUrl,
+  beforeImageDataUrl,
+  latitude,
+  longitude,
+  projLat,
+  projLng,
+  reportedProgress,
+}) {
   const existingRecords = await GeoEvidence.find({})
-    .select('_id projectId title fieldPhoto.sha256Checksum fieldPhoto.perceptualHash')
+    .select('_id projectId title stage fieldPhoto.sha256Checksum fieldPhoto.perceptualHash fieldPhoto.imageUrl')
     .lean();
 
   const existingHashes = existingRecords.map((rec) => ({
@@ -376,10 +397,27 @@ export const checkDuplicatePhoto = asyncHandler(async (req, res) => {
     phash: rec.fieldPhoto?.perceptualHash || '',
   }));
 
+  let referenceImageDataUrl = beforeImageDataUrl || '';
+  let baselineRecordId = '';
+
+  if (!referenceImageDataUrl && projectId && stage !== 'Before') {
+    const cleanCode = projectId.toUpperCase();
+    const beforeRec =
+      existingRecords.find((r) => r.projectId === cleanCode && r.stage === 'Before') ||
+      existingRecords.find((r) => r.projectId === cleanCode);
+    if (beforeRec) {
+      referenceImageDataUrl = readImageAsDataUrlIfLocal(beforeRec.fieldPhoto?.imageUrl || '');
+      if (referenceImageDataUrl) {
+        baselineRecordId = beforeRec._id.toString();
+      }
+    }
+  }
+
   let aiResult;
   try {
     aiResult = await runAiEvidenceScreening({
       image_base64: imageDataUrl,
+      ...(referenceImageDataUrl ? { reference_image_base64: referenceImageDataUrl } : {}),
       existing_hashes: existingHashes,
       claimed_lat: latitude ?? projLat,
       claimed_lng: longitude ?? projLng,
@@ -399,6 +437,40 @@ export const checkDuplicatePhoto = asyncHandler(async (req, res) => {
     );
   }
 
+  if (aiResult.beforeAfterComparison && baselineRecordId) {
+    aiResult.beforeAfterComparison.baselineRecordId = baselineRecordId;
+  }
+
+  return { aiResult, existingHashes, baselineRecordId };
+}
+
+export const checkDuplicatePhoto = asyncHandler(async (req, res) => {
+  const { projectId, imageDataUrl, beforeImageDataUrl, latitude, longitude } = req.body;
+  let projLat = null;
+  let projLng = null;
+  let reportedProgress = null;
+
+  if (projectId) {
+    const project = await Project.findOne({ projectId: projectId.toUpperCase() }).lean();
+    if (project) {
+      projLng = project.location?.coordinates?.[0] ?? null;
+      projLat = project.location?.coordinates?.[1] ?? null;
+      reportedProgress = project.physicalProgress ?? null;
+    }
+  }
+
+  const { aiResult, existingHashes } = await resolveBaselineAndScreen({
+    projectId,
+    stage: 'After',
+    imageDataUrl,
+    beforeImageDataUrl,
+    latitude,
+    longitude,
+    projLat,
+    projLng,
+    reportedProgress,
+  });
+
   const duplicateFound = Boolean(aiResult.duplicateMatchFound);
   return sendSuccess(res, {
     statusCode: 200,
@@ -410,47 +482,35 @@ export const checkDuplicatePhoto = asyncHandler(async (req, res) => {
 });
 
 export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
-  const { projectId, title, stage, imageDataUrl, latitude, longitude, deviceModel, notes } = req.body;
+  const {
+    projectId,
+    title,
+    stage,
+    imageDataUrl,
+    beforeImageDataUrl,
+    latitude,
+    longitude,
+    deviceModel,
+    notes,
+    supportingDocument,
+  } = req.body;
   const project = await Project.findOne({ projectId: projectId.toUpperCase() });
   if (!project) {
     throw new AppError(404, 'PROJECT_NOT_FOUND', `Project ${projectId} was not found.`);
   }
 
   const [projLng, projLat] = project.location?.coordinates || [75.7873, 26.9124];
-  const existingRecords = await GeoEvidence.find({})
-    .select('_id projectId title fieldPhoto.sha256Checksum fieldPhoto.perceptualHash')
-    .lean();
-
-  const existingHashes = existingRecords.map((rec) => ({
-    recordId: rec._id.toString(),
-    projectId: rec.projectId,
-    title: rec.title,
-    sha256: rec.fieldPhoto?.sha256Checksum || '',
-    phash: rec.fieldPhoto?.perceptualHash || '',
-  }));
-
-  let aiResult;
-  try {
-    aiResult = await runAiEvidenceScreening({
-      image_base64: imageDataUrl,
-      existing_hashes: existingHashes,
-      claimed_lat: latitude ?? projLat,
-      claimed_lng: longitude ?? projLng,
-      project_lat: projLat,
-      project_lng: projLng,
-      reported_progress: project.physicalProgress,
-    });
-  } catch {
-    const imgBuffer = decodeImageDataUrl(imageDataUrl);
-    aiResult = fallbackNodeVerify(
-      imgBuffer,
-      existingHashes,
-      latitude ?? projLat,
-      longitude ?? projLng,
-      projLat,
-      projLng
-    );
-  }
+  const { aiResult, baselineRecordId } = await resolveBaselineAndScreen({
+    projectId: project.projectId,
+    stage,
+    imageDataUrl,
+    beforeImageDataUrl,
+    latitude,
+    longitude,
+    projLat,
+    projLng,
+    reportedProgress: project.physicalProgress,
+  });
 
   const resolvedLat = aiResult.exif?.latitude ?? latitude ?? projLat;
   const resolvedLng = aiResult.exif?.longitude ?? longitude ?? projLng;
@@ -506,7 +566,28 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
       engine: aiResult.engine || 'ai-service',
       findings,
       notes: notes || findings[0] || `Screened with ${verdict}`,
+      ...(aiResult.beforeAfterComparison
+        ? {
+            beforeAfterComparison: {
+              baselineProvided: true,
+              baselineRecordId: baselineRecordId || '',
+              histogramSimilarityPct: aiResult.beforeAfterComparison.histogramSimilarityPct,
+              structuralChangePct: aiResult.beforeAfterComparison.structuralChangePct,
+              assessment: aiResult.beforeAfterComparison.assessment,
+            },
+          }
+        : {}),
     },
+    ...(supportingDocument?.title
+      ? {
+          supportingDocument: {
+            title: supportingDocument.title,
+            documentType: supportingDocument.documentType || 'Measurement Book',
+            referenceNumber: supportingDocument.referenceNumber || '',
+            fileName: supportingDocument.fileName || '',
+          },
+        }
+      : {}),
     auditorReview: {
       status: duplicateFound ? 'Flagged' : 'Unreviewed',
       note: duplicateFound
@@ -515,6 +596,21 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
     },
     isDemoData: Boolean(project.isDemoData),
   });
+
+  if (supportingDocument?.title) {
+    project.supportingDocuments.push({
+      title: supportingDocument.title,
+      documentType: supportingDocument.documentType || 'Measurement Book',
+      referenceNumber: supportingDocument.referenceNumber || '',
+      fileName: supportingDocument.fileName || '',
+      latitude: resolvedLat,
+      longitude: resolvedLng,
+      notes: `Linked with Stage 2 capture (${title})`,
+      uploadedBy: req.user._id,
+      uploadedAt: new Date(),
+    });
+    await project.save();
+  }
 
   await recordActivity({
     userId: req.user._id,

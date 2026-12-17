@@ -1,8 +1,12 @@
 import { ActivityLog } from '../models/ActivityLog.js';
+import { AuditAction } from '../models/AuditAction.js';
+import { Complaint } from '../models/Complaint.js';
+import { GeoEvidence } from '../models/GeoEvidence.js';
 import { Project } from '../models/Project.js';
 import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 import { computeProjectMetrics } from '../services/projectLifecycle.service.js';
+import { computeProjectRiskProfile } from '../services/projectRisk.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -24,6 +28,10 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
     recentProjects,
     myProjectsCount,
     assignedProjectsCount,
+    allVisibleProjects,
+    allEvidence,
+    allComplaints,
+    allActions,
   ] = await Promise.all([
     Session.countDocuments({
       userId: req.user._id,
@@ -52,7 +60,7 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
       .sort({ updatedAt: -1 })
       .limit(6)
       .select(
-        'projectId name category district gramPanchayat status sanctionedBudget fundsReleased reportedExpenditure physicalProgress startDate expectedCompletionDate isDemoData'
+        'projectId name category district gramPanchayat status sanctionedBudget fundsReleased reportedExpenditure physicalProgress startDate expectedCompletionDate supportingDocuments isDemoData'
       )
       .lean(),
     req.user.role === 'official'
@@ -61,7 +69,69 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
     req.user.role === 'auditor'
       ? Project.countDocuments({ assignedAuditor: req.user._id })
       : Promise.resolve(0),
+    Project.find(visibilityMatch)
+      .select(
+        'projectId name district gramPanchayat department status sanctionedBudget fundsReleased reportedExpenditure physicalProgress startDate expectedCompletionDate supportingDocuments isDemoData'
+      )
+      .lean(),
+    GeoEvidence.find({})
+      .select('projectId stage aiScreening auditorReview fieldPhoto.gpsDriftMeters')
+      .lean(),
+    Complaint.find({}).sort({ createdAt: -1 }).limit(50).lean(),
+    AuditAction.find({}).sort({ createdAt: -1 }).limit(50).lean(),
   ]);
+
+  const evByProject = new Map();
+  for (const ev of allEvidence) {
+    const arr = evByProject.get(ev.projectId) || [];
+    arr.push(ev);
+    evByProject.set(ev.projectId, arr);
+  }
+  const cmpByProject = new Map();
+  for (const cmp of allComplaints) {
+    const arr = cmpByProject.get(cmp.projectId) || [];
+    arr.push(cmp);
+    cmpByProject.set(cmp.projectId, arr);
+  }
+  const actByProject = new Map();
+  for (const act of allActions) {
+    const arr = actByProject.get(act.projectId) || [];
+    arr.push(act);
+    actByProject.set(act.projectId, arr);
+  }
+
+  const scoredQueue = allVisibleProjects
+    .map((p) => {
+      const risk = computeProjectRiskProfile(
+        p,
+        evByProject.get(p.projectId) || [],
+        cmpByProject.get(p.projectId) || [],
+        actByProject.get(p.projectId) || []
+      );
+      return {
+        projectId: p.projectId,
+        name: p.name,
+        district: p.district,
+        gramPanchayat: p.gramPanchayat,
+        department: p.department,
+        status: p.status,
+        sanctionedBudget: p.sanctionedBudget,
+        reportedExpenditure: p.reportedExpenditure,
+        physicalProgress: p.physicalProgress,
+        riskAssessment: risk,
+      };
+    })
+    .filter((item) => item.riskAssessment.needsInspection || item.riskAssessment.riskScore >= 28)
+    .sort((a, b) => b.riskAssessment.riskScore - a.riskAssessment.riskScore);
+
+  const openComplaints = allComplaints
+    .filter((c) => ['Open', 'Under Investigation'].includes(c.status))
+    .slice(0, 8)
+    .map(({ citizenContact, ...rest }) => rest);
+
+  const pendingClarifications = allActions
+    .filter((a) => a.status !== 'Resolved')
+    .slice(0, 8);
 
   let totalProjects = 0;
   let completedProjects = 0;
@@ -91,6 +161,8 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
     }
   }
 
+  const highRiskProjects = scoredQueue.filter((item) => item.riskAssessment.riskScore >= 50).length;
+
   const baseOverview = {
     user: req.user.toJSON(),
     activeSessionsCount,
@@ -103,6 +175,9 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
       overdueProjects: overdueCount,
       flaggedProjects,
       pendingVerificationProjects,
+      highRiskProjects,
+      openComplaintsCount: openComplaints.length,
+      pendingClarificationsCount: pendingClarifications.length,
       totalSanctionedBudget,
       totalFundsReleased,
       totalReportedExpenditure,
@@ -112,22 +187,26 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
     recentProjects: recentProjects.map((p) => ({
       ...p,
       metrics: computeProjectMetrics(p),
+      riskAssessment: computeProjectRiskProfile(
+        p,
+        evByProject.get(p.projectId) || [],
+        cmpByProject.get(p.projectId) || [],
+        actByProject.get(p.projectId) || []
+      ),
     })),
+    highRiskQueue: scoredQueue.slice(0, 10),
+    openComplaints,
+    pendingClarifications,
     phase: {
-      current: 'Phase 2: Project Registration, Budgets & Status Lifecycle',
+      current: 'Nigrani 5-Stage Accountability Pipeline Active',
       activeCapabilities: [
-        'JWT Authentication & Refresh Token Rotation',
-        'Role-Based Access Control (RBAC)',
-        'Project Registration & Panchayat Directory',
-        'Budget Sanction, Tranche Releases & Utilization Tracking',
-        'Role-Enforced Project Status Lifecycle',
+        'Stage 1: Digital Project Registration & Ledger Identity',
+        'Stage 2: Geo-Tagged Photo & Supporting Document Capture',
+        'Stage 3: AI Duplicate, EXIF Metadata & Before/After Diff Verification',
+        'Stage 4: Financial Rules & Automated Risk Score Engine (0-100)',
+        'Stage 5: Auditor Investigation, Clarifications & Citizen Complaints',
       ],
-      upcomingModules: [
-        { phase: 'Phase 3', title: 'GIS Monitoring & Geo-Tagged Evidence Uploads' },
-        { phase: 'Phase 4', title: 'AI Image Verification & Metadata Screening' },
-        { phase: 'Phase 5-6', title: 'Financial Anomaly & Nigrani Risk Intelligence' },
-        { phase: 'Phase 7-8', title: 'Citizen Portal, Audit Decisions & PDF/Excel Reports' },
-      ],
+      upcomingModules: [],
     },
   };
 

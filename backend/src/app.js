@@ -7,7 +7,9 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import adminRoutes from './routes/admin.routes.js';
+import auditActionRoutes from './routes/auditAction.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import complaintRoutes from './routes/complaint.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import directoryRoutes from './routes/directory.routes.js';
 import droneRoutes from './routes/drone.routes.js';
@@ -52,7 +54,7 @@ export function createApp() {
   const jsonStandard = express.json({ limit: '1mb' });
   const jsonUpload = express.json({ limit: '8mb' });
   app.use((req, res, next) => {
-    if (req.path.startsWith('/api/evidence/')) {
+    if (req.path.startsWith('/api/evidence/') || req.path.startsWith('/api/projects/')) {
       return jsonUpload(req, res, next);
     }
     return jsonStandard(req, res, next);
@@ -68,6 +70,8 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/evidence', evidenceRoutes);
+  app.use('/api/complaints', complaintRoutes);
+  app.use('/api/audit-actions', auditActionRoutes);
   app.use('/api/drones', droneRoutes);
   app.use('/api', directoryRoutes);
 

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CheckCircle2, KeyRound, Lock, MapPin, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkflowBanner';
 import { ParallaxFrame, ScrollReveal } from '../../components/common/MotionPrimitives';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
@@ -571,6 +572,11 @@ export function LandingPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* PITCH SECTION: 5 Interconnected Stages */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <FiveStageWorkflowBanner mode="pitch" />
       </section>
 
       {/* SECTION 2: StageShow Interactive Verification Showcase */}

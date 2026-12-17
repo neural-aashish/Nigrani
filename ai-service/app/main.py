@@ -206,7 +206,7 @@ def _find_duplicate_match(
     return best_match
 
 
-def _compute_visual_metrics(pil_img: Image.Image, ref_img: Image.Image | None) -> dict:
+def _compute_visual_metrics(pil_img: Image.Image, ref_img: Image.Image | None) -> tuple[dict, dict | None]:
     rgb = np.array(pil_img.convert("RGB"))
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
 
@@ -220,23 +220,49 @@ def _compute_visual_metrics(pil_img: Image.Image, ref_img: Image.Image | None) -
         min(0.97, max(0.32, 0.55 + min(edge_density * 2.2, 0.30) + (0.10 if blur_score >= 45 else 0.0))),
         2,
     )
+    before_after: dict | None = None
 
     if ref_img is not None:
-        g1 = cv2.resize(gray, (256, 256)).flatten().reshape(1, -1).astype(np.float32)
+        cur_256 = cv2.resize(gray, (256, 256))
         ref_gray = cv2.cvtColor(np.array(ref_img.convert("RGB")), cv2.COLOR_RGB2GRAY)
-        g2 = cv2.resize(ref_gray, (256, 256)).flatten().reshape(1, -1).astype(np.float32)
-        h1 = np.histogram(g1, bins=32, range=(0, 256))[0].reshape(1, -1)
-        h2 = np.histogram(g2, bins=32, range=(0, 256))[0].reshape(1, -1)
+        ref_256 = cv2.resize(ref_gray, (256, 256))
+
+        h1 = np.histogram(cur_256.flatten(), bins=32, range=(0, 256))[0].reshape(1, -1)
+        h2 = np.histogram(ref_256.flatten(), bins=32, range=(0, 256))[0].reshape(1, -1)
         hist_sim = float(cosine_similarity(h1, h2)[0][0])
+
+        diff_map = cv2.absdiff(
+            cv2.GaussianBlur(cur_256, (5, 5), 0),
+            cv2.GaussianBlur(ref_256, (5, 5), 0),
+        )
+        changed_ratio = float(np.count_nonzero(diff_map >= 22)) / float(diff_map.size)
+        structural_change_pct = round(min(100.0, max(0.0, changed_ratio * 100.0)), 1)
         structural_score = round(min(0.98, max(0.18, 0.45 + hist_sim * 0.5)), 2)
 
-    return {
-        "blurScore": blur_score,
-        "brightness": brightness,
-        "contrast": contrast,
-        "edgeDensity": edge_density,
-        "ssimScore": structural_score,
-    }
+        assessment = (
+            "Visible Construction Progress"
+            if structural_change_pct >= 14.0
+            else "Moderate Surface Change"
+            if structural_change_pct >= 6.0
+            else "Minimal Visual Change vs Baseline"
+        )
+        before_after = {
+            "baselineProvided": True,
+            "histogramSimilarityPct": round(max(0.0, min(100.0, hist_sim * 100.0)), 1),
+            "structuralChangePct": structural_change_pct,
+            "assessment": assessment,
+        }
+
+    return (
+        {
+            "blurScore": blur_score,
+            "brightness": brightness,
+            "contrast": contrast,
+            "edgeDensity": edge_density,
+            "ssimScore": structural_score,
+        },
+        before_after,
+    )
 
 
 @app.get("/health")
@@ -276,7 +302,7 @@ def verify_evidence(payload: VerifyEvidenceRequest):
     dhash_hex = str(dhash_obj)
 
     exif_info = _extract_exif(pil_img)
-    metrics = _compute_visual_metrics(pil_img, ref_img)
+    metrics, before_after = _compute_visual_metrics(pil_img, ref_img)
     duplicate_match = _find_duplicate_match(sha256_hex, phash_obj, payload.existing_hashes)
 
     active_lat = exif_info["latitude"] if exif_info["latitude"] is not None else payload.claimed_lat
@@ -315,6 +341,17 @@ def verify_evidence(payload: VerifyEvidenceRequest):
         findings.append(
             f"Low structural detail ({metrics['edgeDensity']}) or extreme exposure ({metrics['brightness']}); manual inspection recommended."
         )
+    elif (
+        before_after is not None
+        and payload.reported_progress is not None
+        and payload.reported_progress >= 75
+        and before_after["structuralChangePct"] < 6.0
+    ):
+        verdict = "Progress Mismatch"
+        score = 44
+        findings.append(
+            f"Before/After comparison shows only {before_after['structuralChangePct']}% visual change despite {payload.reported_progress}% claimed completion."
+        )
     else:
         verdict = "Verified Match"
         findings.append(
@@ -323,6 +360,10 @@ def verify_evidence(payload: VerifyEvidenceRequest):
         findings.append(
             f"OpenCV structural sharpness passed (blur variance {metrics['blurScore']}, edge density {metrics['edgeDensity']})."
         )
+        if before_after is not None:
+            findings.append(
+                f"Before vs After comparison: {before_after['assessment']} ({before_after['structuralChangePct']}% visual structure delta)."
+            )
         if gps_drift_m is not None:
             findings.append(f"Geotagged capture aligns within {gps_drift_m} m of sanctioned project coordinates.")
 
@@ -350,5 +391,6 @@ def verify_evidence(payload: VerifyEvidenceRequest):
         "gpsDriftMeters": gps_drift_m,
         "exif": exif_info,
         "metrics": metrics,
+        "beforeAfterComparison": before_after,
         "findings": findings,
     }

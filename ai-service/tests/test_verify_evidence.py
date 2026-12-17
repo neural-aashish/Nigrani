@@ -102,3 +102,37 @@ def test_verify_evidence_flags_blurry_or_low_detail_images():
     body = res.json()
     assert body["verdict"] == "Blurry / Low Quality"
     assert body["authenticityScore"] < 55
+
+
+def test_verify_evidence_compares_before_and_after_progress():
+    before_b64 = _make_sample_image_b64(0)
+    after_changed_b64 = _make_sample_image_b64(28)
+
+    res_prog = client.post(
+        "/verify-evidence",
+        headers=HEADERS,
+        json={
+            "image_base64": after_changed_b64,
+            "reference_image_base64": before_b64,
+            "reported_progress": 90,
+        },
+    )
+    assert res_prog.status_code == 200
+    body_prog = res_prog.json()
+    assert body_prog["beforeAfterComparison"]["baselineProvided"] is True
+    assert body_prog["beforeAfterComparison"]["structuralChangePct"] >= 6.0
+
+    # Identical image vs baseline when claiming 95% completion should flag minimal visual change
+    res_no_change = client.post(
+        "/verify-evidence",
+        headers=HEADERS,
+        json={
+            "image_base64": before_b64,
+            "reference_image_base64": before_b64,
+            "reported_progress": 95,
+        },
+    )
+    assert res_no_change.status_code == 200
+    body_nc = res_no_change.json()
+    assert body_nc["beforeAfterComparison"]["structuralChangePct"] < 6.0
+    assert body_nc["verdict"] == "Progress Mismatch"

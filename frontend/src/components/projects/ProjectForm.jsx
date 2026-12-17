@@ -143,9 +143,46 @@ export function ProjectForm({
       ) : null}
 
       <section className="border border-slate-200 bg-white p-6 rounded-[4px] space-y-4">
-        <h2 className="font-display text-base font-bold text-[#044E31]">
-          1. Project Identity &amp; Classification
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-bold text-[#044E31]">
+            1. Project Identity &amp; Classification
+          </h2>
+          {!isEditing ? (
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => ({
+                  ...prev,
+                  name: 'Sambhar Ward 5 Covered Drainage & Footpath',
+                  category: 'Drainage and sanitation',
+                  department: 'Panchayati Raj Engineering Cell',
+                  description:
+                    'Construction of 450m RCC stormwater drain with precast inspection covers and pedestrian kerb path.',
+                  state: 'Rajasthan',
+                  district: 'Jaipur',
+                  block: 'Sambhar',
+                  gramPanchayat: 'Sambhar Lake',
+                  village: 'Sambhar',
+                  exactLocation: 'Main Bus Stand to Tehsil Gate',
+                  latitude: '26.9154',
+                  longitude: '75.1846',
+                  contractorName: 'Marwar Civil Infrastructure Pvt Ltd',
+                  registrationNumber: 'RJ-PWD-44102',
+                  contactPerson: 'Suresh Rathore',
+                  phone: '+91 98290 44102',
+                  sanctionedBudget: '1850000',
+                  fundsReleased: '1100000',
+                  reportedExpenditure: '420000',
+                  physicalProgress: '25',
+                  initialStatus: 'Submitted',
+                }))
+              }
+              className="rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#064E3B] hover:bg-[#D1FAE5] cursor-pointer"
+            >
+              Auto-Fill Pitch Demo Project
+            </button>
+          ) : null}
+        </div>
 
         <div>
           <label htmlFor="pf-name" className="block text-xs font-semibold text-[#044E31]">

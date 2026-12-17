@@ -4,11 +4,13 @@ export const STATUS_TRANSITIONS = {
   ],
   Submitted: [
     { to: 'Approved', roles: ['admin', 'auditor'] },
+    { to: 'Flagged for Review', roles: ['auditor', 'admin'] },
     { to: 'Draft', roles: ['official', 'auditor', 'admin'] },
   ],
   Approved: [
     { to: 'Not Started', roles: ['official', 'admin'] },
     { to: 'In Progress', roles: ['official', 'admin'] },
+    { to: 'Flagged for Review', roles: ['auditor', 'admin'] },
   ],
   'Not Started': [
     { to: 'In Progress', roles: ['official', 'admin'] },

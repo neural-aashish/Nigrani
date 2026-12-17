@@ -386,6 +386,21 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
 
                     <td className="px-5 py-4 align-top whitespace-nowrap">
                       <StatusBadge status={proj.status} />
+                      {proj.riskAssessment ? (
+                        <div className="mt-1.5">
+                          <span
+                            className={`inline-block rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                              proj.riskAssessment.riskScore >= 75
+                                ? 'border-red-300 bg-red-50 text-[#991B1B]'
+                                : proj.riskAssessment.riskScore >= 50
+                                  ? 'border-amber-300 bg-amber-50 text-[#92400E]'
+                                  : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                            }`}
+                          >
+                            Risk {proj.riskAssessment.riskScore}/100 ({proj.riskAssessment.riskLevel})
+                          </span>
+                        </div>
+                      ) : null}
                       <div className="mt-2">
                         <Link
                           to={`${detailPrefix}/${proj.projectId}`}

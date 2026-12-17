@@ -2,7 +2,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { ActivityLog } from '../models/ActivityLog.js';
+import { AuditAction } from '../models/AuditAction.js';
 import { Budget } from '../models/Budget.js';
+import { Complaint } from '../models/Complaint.js';
 import { Contractor } from '../models/Contractor.js';
 import { Counter } from '../models/Counter.js';
 import { DroneProvider } from '../models/DroneProvider.js';
@@ -937,6 +939,118 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       { upsert: true }
     );
   }
+
+  // Stage 5 seeded Accountability Records: Citizen Complaints & Auditor Clarifications
+  const p9 = await Project.findOne({ projectId: 'NGR-RJ-2026-0009' });
+  if (p3) {
+    await Complaint.findOneAndUpdate(
+      { complaintId: 'CMP-2026-0001' },
+      {
+        $set: {
+          complaintId: 'CMP-2026-0001',
+          project: p3._id,
+          projectId: p3.projectId,
+          citizenName: 'Mahendra Singh Shekhawat',
+          category: 'Overbilling / Fund Irregularity',
+          description:
+            'Over 82% of sanctioned water tank funds are reported spent while concrete staging columns have paused near 38% height.',
+          locationNote: 'Near Gram Sabha Community Ground, Ramgarh',
+          latitude: 27.2564,
+          longitude: 75.1743,
+          status: 'Under Investigation',
+          resolutionNote: 'Assigned to Sikar District Audit team for measurement verification.',
+          resolvedByName: auditorUser?.name || 'Dr. Sunita Sharma',
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
+    );
+
+    await AuditAction.findOneAndUpdate(
+      { actionId: 'ACT-2026-0001' },
+      {
+        $set: {
+          actionId: 'ACT-2026-0001',
+          project: p3._id,
+          projectId: p3.projectId,
+          actionType: 'Clarification Requested',
+          status: 'Awaiting Official Response',
+          riskScoreSnapshot: 76,
+          summary: 'Submit MB measurement records for 82.8% spend vs 38% tank staging progress',
+          details:
+            'Automated financial rule detected +44.8 point expenditure-to-progress variance alongside citizen grievance CMP-2026-0001. Freeze final tranche pending explanation.',
+          requestedBy: (auditorUser || owner)._id,
+          requestedByName: auditorUser?.name || 'Dr. Sunita Sharma',
+          requestedByRole: 'auditor',
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
+    );
+  }
+
+  if (p1) {
+    await Complaint.findOneAndUpdate(
+      { complaintId: 'CMP-2026-0002' },
+      {
+        $set: {
+          complaintId: 'CMP-2026-0002',
+          project: p1._id,
+          projectId: p1.projectId,
+          citizenName: 'Kamlesh Sharma',
+          category: 'Quality Defect',
+          description: 'Side drain kerb joints at chainage 0+850 required additional cement pointing.',
+          locationNote: 'Chainage 0+850, Kheri School Junction',
+          latitude: 26.8321,
+          longitude: 76.0482,
+          status: 'Action Taken',
+          resolutionNote: 'Contractor re-grouted 65m kerb section; verified via follow-up site photo.',
+          resolvedByName: auditorUser?.name || 'Dr. Sunita Sharma',
+          resolvedAt: new Date('2026-09-16'),
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
+    );
+  }
+
+  if (p9) {
+    await AuditAction.findOneAndUpdate(
+      { actionId: 'ACT-2026-0002' },
+      {
+        $set: {
+          actionId: 'ACT-2026-0002',
+          project: p9._id,
+          projectId: p9.projectId,
+          actionType: 'Flagged for Investigation',
+          status: 'Open',
+          riskScoreSnapshot: 62,
+          summary: 'Inspect +185m GPS drift on Alwar Rural Road submission',
+          details:
+            'Submitted field photograph geotag falls outside the approved corridor radius; fresh RTK/drone geotagged re-capture ordered.',
+          requestedBy: (auditorUser || owner)._id,
+          requestedByName: auditorUser?.name || 'Dr. Sunita Sharma',
+          requestedByRole: 'auditor',
+          isDemoData: true,
+        },
+      },
+      { upsert: true }
+    );
+  }
+
+  const yr = new Date().getFullYear();
+  await Promise.all([
+    Counter.findOneAndUpdate(
+      { _id: `CMP_${yr}` },
+      { $max: { seq: 10 } },
+      { upsert: true }
+    ),
+    Counter.findOneAndUpdate(
+      { _id: `ACT_${yr}` },
+      { $max: { seq: 10 } },
+      { upsert: true }
+    ),
+  ]);
 
   console.log('=== NIGRANI — PHASE 2 DEMONSTRATION PROJECTS SEED COMPLETE ===');
   console.log(`Created: ${created}, Updated: ${updated} (Total demo projects: ${DEMO_PROJECTS.length})`);

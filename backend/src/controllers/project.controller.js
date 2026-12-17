@@ -1,8 +1,11 @@
 import mongoose from 'mongoose';
 import { ActivityLog } from '../models/ActivityLog.js';
+import { AuditAction } from '../models/AuditAction.js';
 import { Budget } from '../models/Budget.js';
+import { Complaint } from '../models/Complaint.js';
 import { Contractor } from '../models/Contractor.js';
 import { generateNextProjectId } from '../models/Counter.js';
+import { GeoEvidence } from '../models/GeoEvidence.js';
 import { Panchayat } from '../models/Panchayat.js';
 import { PROJECT_CATEGORIES, PROJECT_STATUSES, Project } from '../models/Project.js';
 import { User } from '../models/User.js';
@@ -13,6 +16,7 @@ import {
   computeProjectMetrics,
   getAllowedNextStatuses,
 } from '../services/projectLifecycle.service.js';
+import { computeProjectRiskProfile } from '../services/projectRisk.service.js';
 import { AppError, sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -364,11 +368,51 @@ export const listProjects = asyncHandler(async (req, res) => {
     ]),
   ]);
 
+  const projectCodes = projects.map((p) => p.projectId);
+  const [evidenceDocs, complaintDocs, actionDocs] = projectCodes.length
+    ? await Promise.all([
+        GeoEvidence.find({ projectId: { $in: projectCodes } })
+          .select('projectId stage aiScreening auditorReview fieldPhoto.gpsDriftMeters')
+          .lean(),
+        Complaint.find({ projectId: { $in: projectCodes } })
+          .select('projectId status')
+          .lean(),
+        AuditAction.find({ projectId: { $in: projectCodes } })
+          .select('projectId status')
+          .lean(),
+      ])
+    : [[], [], []];
+
+  const evByProject = new Map();
+  for (const ev of evidenceDocs) {
+    const arr = evByProject.get(ev.projectId) || [];
+    arr.push(ev);
+    evByProject.set(ev.projectId, arr);
+  }
+  const cmpByProject = new Map();
+  for (const cmp of complaintDocs) {
+    const arr = cmpByProject.get(cmp.projectId) || [];
+    arr.push(cmp);
+    cmpByProject.set(cmp.projectId, arr);
+  }
+  const actByProject = new Map();
+  for (const act of actionDocs) {
+    const arr = actByProject.get(act.projectId) || [];
+    arr.push(act);
+    actByProject.set(act.projectId, arr);
+  }
+
   const enriched = projects.map((proj) => ({
     ...proj,
     latitude: proj.location?.coordinates?.[1] ?? null,
     longitude: proj.location?.coordinates?.[0] ?? null,
     metrics: computeProjectMetrics(proj),
+    riskAssessment: computeProjectRiskProfile(
+      proj,
+      evByProject.get(proj.projectId) || [],
+      cmpByProject.get(proj.projectId) || [],
+      actByProject.get(proj.projectId) || []
+    ),
   }));
 
   const agg = summaryAgg[0] || { totalSanctioned: 0, totalReleased: 0, totalExpenditure: 0 };
@@ -406,12 +450,31 @@ export const getProjectById = asyncHandler(async (req, res) => {
     { path: 'statusHistory.changedBy', select: 'name email role' },
   ]);
 
-  const budget = await Budget.findOne({ projectId: project._id })
-    .populate('tranches.recordedBy', 'name role')
-    .populate('revisions.updatedBy', 'name role')
-    .lean();
+  const [budget, evidenceList, complaintsList, actionsList] = await Promise.all([
+    Budget.findOne({ projectId: project._id })
+      .populate('tranches.recordedBy', 'name role')
+      .populate('revisions.updatedBy', 'name role')
+      .lean(),
+    GeoEvidence.find({ projectId: project.projectId }).sort({ createdAt: -1 }).lean(),
+    Complaint.find({ projectId: project.projectId }).sort({ createdAt: -1 }).lean(),
+    AuditAction.find({ projectId: project.projectId }).sort({ createdAt: -1 }).lean(),
+  ]);
+
+  const includeContact = req.user?.role === 'auditor' || req.user?.role === 'admin';
+  const sanitizedComplaints = complaintsList.map((c) => {
+    if (includeContact) return c;
+    const { citizenContact, ...rest } = c;
+    return rest;
+  });
 
   const projObj = project.toObject();
+  const riskAssessment = computeProjectRiskProfile(
+    projObj,
+    evidenceList,
+    complaintsList,
+    actionsList
+  );
+
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Project details retrieved',
@@ -421,9 +484,12 @@ export const getProjectById = asyncHandler(async (req, res) => {
         latitude: projObj.location?.coordinates?.[1] ?? null,
         longitude: projObj.location?.coordinates?.[0] ?? null,
         metrics: computeProjectMetrics(projObj),
+        riskAssessment,
         allowedNextStatuses: getAllowedNextStatuses(projObj.status, req.user?.role),
       },
       budget,
+      complaints: sanitizedComplaints,
+      auditActions: actionsList,
     },
   });
 });
@@ -903,6 +969,62 @@ export const updateProjectBudget = asyncHandler(async (req, res) => {
     data: {
       budget,
       metrics: computeProjectMetrics(project),
+    },
+  });
+});
+
+export const addProjectDocument = asyncHandler(async (req, res) => {
+  const project = await findProjectByIdentifier(req.params.id);
+  assertProjectVisible(project, req.user);
+
+  const {
+    title,
+    documentType,
+    referenceNumber,
+    fileName,
+    mimeType,
+    fileDataUrl,
+    url,
+    latitude,
+    longitude,
+    notes,
+  } = req.body;
+
+  project.supportingDocuments.push({
+    title,
+    documentType: documentType || 'Measurement Book',
+    referenceNumber: referenceNumber || '',
+    fileName: fileName || '',
+    mimeType: mimeType || '',
+    fileDataUrl: fileDataUrl || '',
+    url: url || '',
+    latitude: latitude ?? project.location?.coordinates?.[1] ?? null,
+    longitude: longitude ?? project.location?.coordinates?.[0] ?? null,
+    notes: notes || '',
+    uploadedBy: req.user._id,
+    uploadedAt: new Date(),
+  });
+  project.updatedBy = req.user._id;
+  await project.save();
+
+  await recordActivity({
+    userId: req.user._id,
+    actorRole: req.user.role,
+    action: 'DOCUMENT_CAPTURED',
+    entityType: 'Project',
+    entityId: project._id,
+    description: `Captured supporting document "${title}" (${documentType}) for ${project.projectId}`,
+    metadata: { projectId: project.projectId, documentType, referenceNumber },
+    req,
+  });
+
+  const savedDoc = project.supportingDocuments[project.supportingDocuments.length - 1];
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: `Supporting document "${title}" captured with timestamp & geo-reference.`,
+    data: {
+      document: savedDoc,
+      supportingDocuments: project.supportingDocuments,
     },
   });
 });

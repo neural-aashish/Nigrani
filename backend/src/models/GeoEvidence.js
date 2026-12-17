@@ -108,6 +108,19 @@ const geoEvidenceSchema = new mongoose.Schema(
       engine: { type: String, trim: true, default: 'Nigrani AI Screening' },
       findings: { type: [String], default: [] },
       notes: { type: String, trim: true, maxlength: 800, default: '' },
+      beforeAfterComparison: {
+        baselineProvided: { type: Boolean, default: false },
+        baselineRecordId: { type: String, trim: true, default: '' },
+        histogramSimilarityPct: { type: Number, default: null },
+        structuralChangePct: { type: Number, default: null },
+        assessment: { type: String, trim: true, default: '' },
+      },
+    },
+    supportingDocument: {
+      title: { type: String, trim: true, maxlength: 160, default: '' },
+      documentType: { type: String, trim: true, maxlength: 80, default: '' },
+      referenceNumber: { type: String, trim: true, maxlength: 80, default: '' },
+      fileName: { type: String, trim: true, maxlength: 160, default: '' },
     },
     auditorReview: {
       status: {
