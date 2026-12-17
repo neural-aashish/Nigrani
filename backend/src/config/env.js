@@ -1,0 +1,57 @@
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+const isTest = process.env.NODE_ENV === 'test';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  CLIENT_ORIGIN: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
+  MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
+  JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  AI_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
+  AI_SERVICE_API_KEY: z.string().default(''),
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().optional().default(587),
+  SMTP_SECURE: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((v) => v === 'true'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().optional().default('Nigrani AI <no-reply@nigrani.local>'),
+});
+
+const rawEnv = {
+  ...process.env,
+  ...(isTest
+    ? {
+        MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nigrani_ai_test',
+        JWT_ACCESS_SECRET:
+          process.env.JWT_ACCESS_SECRET || 'test-only-access-secret-32-chars-minimum-01',
+        JWT_REFRESH_SECRET:
+          process.env.JWT_REFRESH_SECRET || 'test-only-refresh-secret-32-chars-minimum-02',
+      }
+    : {}),
+};
+
+const parsed = envSchema.safeParse(rawEnv);
+
+if (!parsed.success) {
+  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  throw new Error('Environment validation failed. Check backend/.env against backend/.env.example.');
+}
+
+export const env = parsed.data;
+export const isSmtpConfigured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);

@@ -1,0 +1,61 @@
+const STATUS_STYLES = {
+  active: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  pending: 'border-amber-200 bg-amber-50 text-[#B45309]',
+  suspended: 'border-red-200 bg-red-50 text-[#DC2626]',
+  rejected: 'border-slate-300 bg-slate-100 text-slate-700',
+  connected: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  reachable: 'border-emerald-200 bg-emerald-50 text-[#16A34A]',
+  unreachable: 'border-amber-200 bg-amber-50 text-[#B45309]',
+  degraded: 'border-amber-200 bg-amber-50 text-[#B45309]',
+  disconnected: 'border-red-200 bg-red-50 text-[#DC2626]',
+};
+
+const ROLE_STYLES = {
+  admin: 'border-slate-800 bg-[#0B1220] text-white',
+  auditor: 'border-blue-200 bg-blue-50 text-[#1D4ED8]',
+  official: 'border-slate-300 bg-slate-100 text-slate-800',
+  citizen: 'border-slate-200 bg-white text-slate-700',
+};
+
+const STATUS_LABELS = {
+  active: 'Active',
+  pending: 'Pending Approval',
+  suspended: 'Suspended',
+  rejected: 'Rejected',
+  connected: 'Connected',
+  reachable: 'Reachable',
+  unreachable: 'Standby',
+  degraded: 'Degraded',
+  disconnected: 'Disconnected',
+};
+
+const ROLE_LABELS = {
+  admin: 'Administrator',
+  auditor: 'Auditor',
+  official: 'Government Official',
+  citizen: 'Citizen',
+};
+
+export function StatusBadge({ status }) {
+  const key = String(status || '').toLowerCase();
+  const classes = STATUS_STYLES[key] || 'border-slate-200 bg-slate-50 text-slate-700';
+  return (
+    <span
+      className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
+    >
+      {STATUS_LABELS[key] || status}
+    </span>
+  );
+}
+
+export function RoleBadge({ role }) {
+  const key = String(role || '').toLowerCase();
+  const classes = ROLE_STYLES[key] || 'border-slate-200 bg-slate-50 text-slate-700';
+  return (
+    <span
+      className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-xs font-medium ${classes}`}
+    >
+      {ROLE_LABELS[key] || role}
+    </span>
+  );
+}

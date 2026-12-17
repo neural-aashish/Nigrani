@@ -1,0 +1,105 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute, PublicOnlyRoute } from './components/auth/ProtectedRoute';
+import { AppShell } from './components/layout/AppShell';
+import { PublicLayout } from './components/layout/PublicLayout';
+import { AuthProvider } from './context/AuthContext';
+import { AdminActivityLogsPage } from './pages/admin/AdminActivityLogsPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
+import { RoleDashboardPage } from './pages/dashboard/RoleDashboardPage';
+import { ProfilePage } from './pages/profile/ProfilePage';
+import { AboutPage } from './pages/public/AboutPage';
+import { LandingPage } from './pages/public/LandingPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function NotFoundPage() {
+  return (
+    <div className="bg-[#F8FAFC] py-20 px-4 text-center">
+      <div className="mx-auto max-w-md border border-slate-200 bg-white p-8 rounded-[4px]">
+        <p className="font-mono text-xs text-slate-500">HTTP 404</p>
+        <h1 className="mt-2 font-display text-2xl font-bold text-[#0B1220]">Page Not Found</h1>
+        <p className="mt-2 text-sm text-slate-600">
+          The requested route does not exist in this Nigrani AI deployment.
+        </p>
+        <Link
+          to="/"
+          className="mt-5 inline-block rounded-[4px] bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white"
+        >
+          Return to Overview
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+              <Route element={<PublicOnlyRoute />}>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['official']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/official/dashboard" element={<RoleDashboardPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['auditor']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/auditor/dashboard" element={<RoleDashboardPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['citizen']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/citizen/dashboard" element={<RoleDashboardPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/admin/dashboard" element={<RoleDashboardPage />} />
+                <Route path="/admin/users" element={<AdminUsersPage />} />
+                <Route path="/admin/activity-logs" element={<AdminActivityLogsPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['admin', 'official', 'auditor', 'citizen']} />}>
+              <Route element={<AppShell />}>
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
