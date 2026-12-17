@@ -47,6 +47,7 @@ export const verifyUploadEvidenceSchema = z.object({
   projectId: z.string().trim().min(3).max(40),
   title: z.string().trim().min(3).max(200),
   stage: z.enum(EVIDENCE_STAGES).default('After'),
+  physicalProgress: z.coerce.number().min(0).max(100).optional(),
   imageDataUrl: imageDataUrlRule,
   beforeImageDataUrl: imageDataUrlRule.optional(),
   latitude: z.coerce.number().min(-90).max(90).optional(),

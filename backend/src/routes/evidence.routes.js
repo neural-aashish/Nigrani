@@ -23,7 +23,7 @@ router.get('/', optionalAuthenticate, validate(listEvidenceQuerySchema, 'query')
 router.post(
   '/',
   authenticate,
-  authorize('official', 'auditor', 'admin'),
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
   validate(createEvidenceSchema),
   createEvidence
 );
@@ -36,7 +36,7 @@ router.post(
 router.post(
   '/verify-upload',
   authenticate,
-  authorize('official', 'auditor', 'admin'),
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
   validate(verifyUploadEvidenceSchema),
   verifyAndUploadEvidence
 );

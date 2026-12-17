@@ -396,6 +396,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
               projectId={project.projectId}
               defaultLat={project.latitude}
               defaultLng={project.longitude}
+              currentProgress={project.physicalProgress}
               defaultStage={
                 project.status === 'Completed' || project.status === 'Pending Verification'
                   ? 'After'

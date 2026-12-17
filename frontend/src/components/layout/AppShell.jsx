@@ -104,11 +104,15 @@ export function AppShell() {
           },
         ]
       : []),
-    {
-      label: tx('Drone Survey Connect', 'ड्रोन सर्वे कनेक्ट'),
-      to: '/workspace/drones',
-      icon: Radar,
-    },
+    ...(user?.role !== 'citizen'
+      ? [
+          {
+            label: tx('Drone Survey Connect', 'ड्रोन सर्वे कनेक्ट'),
+            to: '/workspace/drones',
+            icon: Radar,
+          },
+        ]
+      : []),
     {
       label: tx('Panchayats & Contractors', 'ग्राम पंचायत व ठेकेदार'),
       to: '/workspace/directory',
@@ -275,12 +279,6 @@ export function AppShell() {
 
           <div className="flex items-center gap-3 shrink-0">
             <LanguageSwitch />
-            <Link
-              to="/about"
-              className="hidden sm:inline-block text-xs font-medium text-[#435A4F] hover:text-[#047857]"
-            >
-              {tx('Architecture', 'संरचना')}
-            </Link>
             <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-xs text-[#064E3B]">
               {user?.department || user?.role}
             </span>

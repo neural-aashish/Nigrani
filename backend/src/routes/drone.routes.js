@@ -22,15 +22,27 @@ router.get('/', validate(listDroneProvidersQuerySchema, 'query'), listDroneProvi
 router.post(
   '/',
   authenticate,
-  authorize('official', 'auditor', 'admin'),
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
   validate(createDroneProviderSchema),
   createDroneProvider
 );
-router.get('/requests', authenticate, listDroneRequests);
-router.post('/requests', authenticate, validate(createDroneRequestSchema), createDroneRequest);
+router.get(
+  '/requests',
+  authenticate,
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
+  listDroneRequests
+);
+router.post(
+  '/requests',
+  authenticate,
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
+  validate(createDroneRequestSchema),
+  createDroneRequest
+);
 router.patch(
   '/requests/:id',
   authenticate,
+  authorize({ allowDemoAdmin: true }, 'official', 'auditor', 'admin'),
   validate(droneRequestParamSchema, 'params'),
   validate(updateDroneRequestSchema),
   updateDroneRequestStatus

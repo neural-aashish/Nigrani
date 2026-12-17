@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   Camera,
@@ -10,7 +10,7 @@ import {
   ShieldAlert,
   UploadCloud,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -60,6 +60,7 @@ export function OfficialPhotoVerifyCard({
   defaultLat = 26.8321,
   defaultLng = 76.0482,
   defaultStage = 'After',
+  currentProgress = null,
   allowUpload,
   onVerified,
 }) {
@@ -70,10 +71,14 @@ export function OfficialPhotoVerifyCard({
     typeof allowUpload === 'boolean'
       ? allowUpload
       : ['official', 'auditor', 'admin'].includes(user?.role);
+  const canUpdateProgress = canUploadRecord && ['official', 'admin'].includes(user?.role);
 
   const [projectIdInput, setProjectIdInput] = useState(fixedProjectId || 'NGR-RJ-2026-0001');
-  const [title, setTitle] = useState('Completed Work Site Verification Photo');
+  const [title, setTitle] = useState('Site Progress & Verification Photograph');
   const [stage, setStage] = useState(defaultStage);
+  const [physicalProgress, setPhysicalProgress] = useState(
+    currentProgress !== null && currentProgress !== undefined ? String(currentProgress) : ''
+  );
   const [latitude, setLatitude] = useState(String(defaultLat ?? 26.8321));
   const [longitude, setLongitude] = useState(String(defaultLng ?? 76.0482));
   const [notes, setNotes] = useState('');
@@ -88,6 +93,44 @@ export function OfficialPhotoVerifyCard({
   const [fileError, setFileError] = useState('');
   const [aiReport, setAiReport] = useState(null);
 
+  const projectsPickerQuery = useQuery({
+    queryKey: ['verify-card-projects'],
+    queryFn: async () => {
+      const res = await api.get('/projects', { params: { limit: 50, sortBy: 'newest' } });
+      return res.data?.data?.projects || [];
+    },
+    enabled: !fixedProjectId,
+    staleTime: 30000,
+  });
+
+  const projectOptions = projectsPickerQuery.data || [];
+
+  useEffect(() => {
+    if (fixedProjectId || projectOptions.length === 0) return;
+    const match = projectOptions.find((p) => p.projectId === projectIdInput) || projectOptions[0];
+    if (!match) return;
+    if (projectIdInput !== match.projectId) {
+      setProjectIdInput(match.projectId);
+    }
+    if (match.latitude != null && match.longitude != null) {
+      setLatitude(String(match.latitude));
+      setLongitude(String(match.longitude));
+    }
+    if (physicalProgress === '' && match.physicalProgress != null) {
+      setPhysicalProgress(String(match.physicalProgress));
+    }
+  }, [fixedProjectId, projectOptions]);
+
+  function handleProjectSelectChange(nextId) {
+    setProjectIdInput(nextId);
+    const chosen = projectOptions.find((p) => p.projectId === nextId);
+    if (chosen) {
+      if (chosen.latitude != null) setLatitude(String(chosen.latitude));
+      if (chosen.longitude != null) setLongitude(String(chosen.longitude));
+      if (chosen.physicalProgress != null) setPhysicalProgress(String(chosen.physicalProgress));
+    }
+  }
+
   const verifyMutation = useMutation({
     mutationFn: async (payload) => {
       const res = await api.post('/evidence/verify-upload', payload);
@@ -99,11 +142,18 @@ export function OfficialPhotoVerifyCard({
         message: res.message,
         evidence: res.data?.evidence,
         report: res.data?.aiReport,
+        updatedProgress: res.data?.updatedProgress,
       });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['project-evidence'] }),
         queryClient.invalidateQueries({ queryKey: ['geo-evidence'] }),
         queryClient.invalidateQueries({ queryKey: ['project-detail'] }),
+        queryClient.invalidateQueries({ queryKey: ['project-timeline'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-progress-evidence'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects'] }),
+        queryClient.invalidateQueries({ queryKey: ['verify-card-projects'] }),
       ]);
       if (onVerified) onVerified(res.data?.evidence);
     },
@@ -227,6 +277,9 @@ export function OfficialPhotoVerifyCard({
       projectId: (fixedProjectId || projectIdInput).trim().toUpperCase(),
       title: title.trim(),
       stage,
+      ...(canUpdateProgress && physicalProgress !== ''
+        ? { physicalProgress: Number(physicalProgress) }
+        : {}),
       imageDataUrl: preview.dataUrl,
       ...(beforePreview?.dataUrl ? { beforeImageDataUrl: beforePreview.dataUrl } : {}),
       latitude: Number(latitude),
@@ -256,10 +309,15 @@ export function OfficialPhotoVerifyCard({
             {tx('AI Authenticity & Duplicate Detector', 'AI प्रामाणिकता और डुप्लीकेट जांच')}
           </span>
           <h3 className="mt-1 font-display text-lg font-bold">
-            {tx(
-              'Official Completion Photo Upload & Verification',
-              'कार्य पूर्ण होने पर सरकारी अधिकारी द्वारा फ़ोटो अपलोड व AI सत्यापन'
-            )}
+            {user?.role === 'admin'
+              ? tx(
+                  'Administrator Progress Photo Upload & AI Verification',
+                  'प्रशासक प्रगति फ़ोटो अपलोड व AI सत्यापन'
+                )
+              : tx(
+                  'Official Completion Photo Upload & Verification',
+                  'कार्य पूर्ण होने पर सरकारी अधिकारी द्वारा फ़ोटो अपलोड व AI सत्यापन'
+                )}
           </h3>
         </div>
         <button
@@ -277,23 +335,50 @@ export function OfficialPhotoVerifyCard({
           {!fixedProjectId ? (
             <div>
               <label htmlFor="ai-up-pid" className="block text-xs font-semibold text-[#092218]">
-                {tx('Project ID', 'परियोजना आईडी')}
+                {tx('Select Project to Show Progress', 'प्रगति दिखाने हेतु परियोजना चुनें')}
               </label>
-              <input
-                id="ai-up-pid"
-                type="text"
-                required
-                value={projectIdInput}
-                onChange={(e) => setProjectIdInput(e.target.value.toUpperCase())}
-                className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-sm"
-              />
+              {projectsPickerQuery.isLoading ? (
+                <select
+                  id="ai-up-pid"
+                  disabled
+                  value={projectIdInput}
+                  onChange={() => {}}
+                  className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] bg-[#F7FAF8] px-3 py-2 text-sm text-[#435A4F]"
+                >
+                  <option value={projectIdInput}>
+                    {tx('Loading projects...', 'परियोजनाएं लोड हो रही हैं...')}
+                  </option>
+                </select>
+              ) : projectOptions.length > 0 ? (
+                <select
+                  id="ai-up-pid"
+                  value={projectIdInput}
+                  onChange={(e) => handleProjectSelectChange(e.target.value)}
+                  className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-2 text-sm text-[#092218]"
+                >
+                  {projectOptions.map((proj) => (
+                    <option key={proj.projectId} value={proj.projectId}>
+                      {proj.projectId} — {proj.name} ({proj.physicalProgress ?? 0}%)
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="ai-up-pid"
+                  type="text"
+                  required
+                  value={projectIdInput}
+                  onChange={(e) => setProjectIdInput(e.target.value.toUpperCase())}
+                  className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-sm"
+                />
+              )}
             </div>
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className={`grid gap-3 ${canUpdateProgress ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
             <div>
               <label htmlFor="ai-up-title" className="block text-xs font-semibold text-[#092218]">
-                {tx('Inspection / Completion Title', 'निरीक्षण / कार्य का शीर्षक')}
+                {tx('Inspection / Progress Title', 'निरीक्षण / प्रगति शीर्षक')}
               </label>
               <input
                 id="ai-up-title"
@@ -320,6 +405,23 @@ export function OfficialPhotoVerifyCard({
                 <option value="After">{tx('After (Completed Work)', 'पूर्ण कार्य के बाद')}</option>
               </select>
             </div>
+            {canUpdateProgress ? (
+              <div>
+                <label htmlFor="ai-up-progress" className="block text-xs font-semibold text-[#092218]">
+                  {tx('Reported Progress (%)', 'कार्य प्रगति (%)')}
+                </label>
+                <input
+                  id="ai-up-progress"
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={physicalProgress}
+                  onChange={(e) => setPhysicalProgress(e.target.value)}
+                  placeholder="0–100"
+                  className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] px-3 py-2 font-mono text-sm"
+                />
+              </div>
+            ) : null}
           </div>
 
           <div>

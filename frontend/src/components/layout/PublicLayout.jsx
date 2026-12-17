@@ -52,12 +52,6 @@ export function PublicLayout() {
             <NavLink to="/projects" className={navLinkClass}>
               {tx('GIS & Projects', 'GIS व परियोजनाएं')}
             </NavLink>
-            <NavLink to="/drones" className={navLinkClass}>
-              {tx('Drone Partners', 'ड्रोन सेवा')}
-            </NavLink>
-            <NavLink to="/about" className={navLinkClass}>
-              {tx('Architecture', 'संरचना')}
-            </NavLink>
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5">
@@ -131,20 +125,6 @@ export function PublicLayout() {
             >
               {tx('GIS & Projects', 'GIS व परियोजनाएं')}
             </NavLink>
-            <NavLink
-              to="/drones"
-              onClick={() => setMobileOpen(false)}
-              className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
-            >
-              {tx('Drone Partners', 'ड्रोन सेवा')}
-            </NavLink>
-            <NavLink
-              to="/about"
-              onClick={() => setMobileOpen(false)}
-              className="block rounded-[4px] px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-[#064E3B]"
-            >
-              {tx('Architecture', 'संरचना')}
-            </NavLink>
             <div className="pt-2 border-t border-emerald-900/70 flex flex-col gap-2">
               {isAuthenticated && user ? (
                 <>
@@ -214,11 +194,6 @@ export function PublicLayout() {
                 <li>
                   <Link to="/projects" className="hover:text-white transition-colors">
                     Public Projects
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" className="hover:text-white transition-colors">
-                    Architecture
                   </Link>
                 </li>
                 <li>

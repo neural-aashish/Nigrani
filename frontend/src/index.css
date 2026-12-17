@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-emerald-deep: #033624;
@@ -48,6 +48,17 @@
     text-wrap: balance;
   }
 
+  html[lang='hi'] h1,
+  html[lang='hi'] h2,
+  html[lang='hi'] h3 {
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+  }
+
+  html[lang='hi'] body {
+    line-height: 1.65;
+  }
+
   :focus-visible {
     outline: 2px solid #047857;
     outline-offset: 2px;
@@ -58,10 +69,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Masked hero line-by-line reveal */
+/* Masked hero line-by-line reveal with ascender clearance for Devanagari matras */
 @keyframes revealLineUp {
   from {
-    transform: translateY(108%);
+    transform: translateY(125%);
   }
   to {
     transform: translateY(0%);
@@ -71,6 +82,10 @@
 .reveal-line-wrap {
   display: block;
   overflow: hidden;
+  padding-top: 0.28em;
+  margin-top: -0.28em;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 .reveal-line {

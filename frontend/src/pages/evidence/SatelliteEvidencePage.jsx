@@ -381,12 +381,14 @@ export function SatelliteEvidencePage() {
           </button>
         </div>
 
-        <Link
-          to="/workspace/drones"
-          className="text-xs font-semibold text-[#047857] hover:text-[#033624]"
-        >
-          {tx('Need aerial orthophotos? Connect with Drone Providers →', 'हवाई सर्वे चाहिए? ड्रोन प्रदाताओं से जुड़ें →')}
-        </Link>
+        {user?.role !== 'citizen' ? (
+          <Link
+            to="/workspace/drones"
+            className="text-xs font-semibold text-[#047857] hover:text-[#033624]"
+          >
+            {tx('Need aerial orthophotos? Connect with Drone Providers →', 'हवाई सर्वे चाहिए? ड्रोन प्रदाताओं से जुड़ें →')}
+          </Link>
+        ) : null}
       </div>
 
       {evidenceView === 'map' ? (

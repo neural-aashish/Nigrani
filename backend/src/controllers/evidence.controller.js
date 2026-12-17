@@ -486,6 +486,7 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
     projectId,
     title,
     stage,
+    physicalProgress,
     imageDataUrl,
     beforeImageDataUrl,
     latitude,
@@ -597,6 +598,7 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
     isDemoData: Boolean(project.isDemoData),
   });
 
+  let projectNeedsSave = false;
   if (supportingDocument?.title) {
     project.supportingDocuments.push({
       title: supportingDocument.title,
@@ -609,6 +611,32 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
       uploadedBy: req.user._id,
       uploadedAt: new Date(),
     });
+    projectNeedsSave = true;
+  }
+
+  if (
+    typeof physicalProgress === 'number' &&
+    !Number.isNaN(physicalProgress) &&
+    ['official', 'admin'].includes(req.user.role) &&
+    project.status !== 'Closed' &&
+    (!req.user.isDemoAccount || project.isDemoData)
+  ) {
+    const roundedProgress = Math.min(100, Math.max(0, Math.round(physicalProgress)));
+    if (roundedProgress !== project.physicalProgress) {
+      project.physicalProgress = roundedProgress;
+      project.statusHistory.push({
+        fromStatus: project.status,
+        toStatus: project.status,
+        changedBy: req.user._id,
+        changedByRole: req.user.role,
+        reason: `Progress updated to ${roundedProgress}% with uploaded ${stage} photo (${title})`,
+        physicalProgressAtChange: roundedProgress,
+      });
+      projectNeedsSave = true;
+    }
+  }
+
+  if (projectNeedsSave) {
     await project.save();
   }
 
@@ -618,13 +646,14 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
     action: duplicateFound ? 'EVIDENCE_DUPLICATE_FLAGGED' : 'EVIDENCE_AI_SCREENED',
     entityType: 'GeoEvidence',
     entityId: created._id,
-    description: `Uploaded completion/site photograph for ${project.projectId} — AI verdict: ${verdict}`,
+    description: `Uploaded ${stage.toLowerCase()} progress photograph for ${project.projectId} — AI verdict: ${verdict}`,
     metadata: {
       projectId: project.projectId,
       verdict,
       authenticityScore: aiResult.authenticityScore,
       duplicateMatchFound: duplicateFound,
       matchedProjectId: aiResult.duplicateMatch?.matchedProjectId || null,
+      updatedProgress: project.physicalProgress,
     },
     req,
   });
@@ -634,6 +663,6 @@ export const verifyAndUploadEvidence = asyncHandler(async (req, res) => {
     message: duplicateFound
       ? `Warning: Duplicate photo detected matching ${aiResult.duplicateMatch?.matchedProjectId}.`
       : `Photograph screened by AI (${verdict}, score ${aiResult.authenticityScore}/100).`,
-    data: { evidence: created, aiReport: aiResult },
+    data: { evidence: created, aiReport: aiResult, updatedProgress: project.physicalProgress },
   });
 });

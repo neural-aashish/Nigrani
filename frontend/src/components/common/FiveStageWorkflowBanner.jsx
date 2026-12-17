@@ -236,7 +236,7 @@ export function FiveStageWorkflowBanner({
       <div className="p-6 lg:p-8 border-b border-emerald-900 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="font-mono text-xs uppercase tracking-wider text-[#6EE7B7]">
-            {tx('End-to-End Accountability Architecture', 'संपूर्ण जवाबदेही कार्यप्रणाली')}
+            {tx('End-to-End Accountability Workflow', 'संपूर्ण जवाबदेही कार्यप्रणाली')}
           </span>
           <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
             {tx(

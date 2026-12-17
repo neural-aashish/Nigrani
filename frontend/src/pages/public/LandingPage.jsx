@@ -305,7 +305,7 @@ function StageVisualStage({ stage }) {
 
 export function LandingPage() {
   const { isAuthenticated, user } = useAuth();
-  const { tx } = useLanguage();
+  const { tx, isHi } = useLanguage();
   const [activeStageIndex, setActiveStageIndex] = useState(0);
   const [heroBaseline, setHeroBaseline] = useState(false);
 
@@ -344,7 +344,11 @@ export function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.05]">
+              <h1
+                className={`font-display text-3xl font-bold tracking-tight text-white sm:text-5xl ${
+                  isHi ? 'leading-[1.35]' : 'leading-[1.12]'
+                }`}
+              >
                 <span className="reveal-line-wrap">
                   <span className="reveal-line">
                     {tx('Public works verified', 'सार्वजनिक निर्माण कार्यों का')}
@@ -365,8 +369,8 @@ export function LandingPage() {
                   )}
                 </strong>{' '}
                 {tx(
-                  'Nigrani links Panchayat GIS coordinates, satellite orthophotos, AI duplicate-checked photographs, drone partners, and treasury tranches in one auditable public ledger.',
-                  'निगरानी ग्राम पंचायत के GIS मानचित्र, सैटेलाइट चित्र, AI डुप्लीकेट फ़ोटो जांच, ड्रोन सर्वे प्रदाताओं और बजट किस्तों को एक पारदर्शी लेज़र में जोड़ता है।'
+                  'Nigrani links Panchayat GIS coordinates, satellite orthophotos, AI duplicate-checked photographs, and treasury tranches in one auditable public ledger.',
+                  'निगरानी ग्राम पंचायत के GIS मानचित्र, सैटेलाइट चित्र, AI डुप्लीकेट फ़ोटो जांच और बजट किस्तों को एक पारदर्शी लेज़र में जोड़ता है।'
                 )}
               </p>
 
@@ -387,21 +391,13 @@ export function LandingPage() {
                     {tx(`Open ${user.role} workspace`, 'कार्यक्षेत्र खोलें')}
                   </Link>
                 ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center gap-2 rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
-                    >
-                      <KeyRound className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-                      <span>{tx('Sign In / Judge ID', 'लॉगिन / जज आईडी')}</span>
-                    </Link>
-                    <Link
-                      to="/drones"
-                      className="inline-flex items-center rounded-[4px] px-3 py-2.5 text-sm font-medium text-emerald-100 hover:text-white transition-colors"
-                    >
-                      {tx('Drone Survey Connect →', 'ड्रोन सर्वे कनेक्ट →')}
-                    </Link>
-                  </>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-2 rounded-[4px] border border-emerald-400/60 bg-[#064E3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors active:scale-[0.985]"
+                  >
+                    <KeyRound className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+                    <span>{tx('Sign In / Judge ID', 'लॉगिन / जज आईडी')}</span>
+                  </Link>
                 )}
               </div>
 
@@ -597,10 +593,10 @@ export function LandingPage() {
             </p>
           </div>
           <Link
-            to="/drones"
+            to="/projects"
             className="text-sm font-semibold text-[#047857] hover:text-[#033624] shrink-0"
           >
-            {tx('Connect with Drone Survey Operators →', 'ड्रोन सर्वे ऑपरेटरों से जुड़ें →')}
+            {tx('Explore live public registry →', 'लाइव सार्वजनिक रजिस्ट्री देखें →')}
           </Link>
         </div>
 

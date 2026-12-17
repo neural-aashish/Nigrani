@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, KeyRound, Radar, Satellite } from 'lucide-react';
+import { ArrowRight, Camera, KeyRound, Radar, Satellite } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -21,6 +23,7 @@ export function RoleDashboardPage() {
   const { tx } = useLanguage();
   const isAdmin = user?.role === 'admin';
   const isDemoAdmin = isAdmin && Boolean(user?.isDemoAccount);
+  const [showAdminUpload, setShowAdminUpload] = useState(false);
 
   const overviewQuery = useQuery({
     queryKey: ['dashboard-overview', user?._id],
@@ -35,6 +38,15 @@ export function RoleDashboardPage() {
     queryFn: async () => {
       const res = await api.get('/admin/dashboard');
       return res.data?.data;
+    },
+    enabled: isAdmin,
+  });
+
+  const adminEvidenceQuery = useQuery({
+    queryKey: ['admin-progress-evidence'],
+    queryFn: async () => {
+      const res = await api.get('/evidence');
+      return res.data?.data?.records || [];
     },
     enabled: isAdmin,
   });
@@ -103,13 +115,28 @@ export function RoleDashboardPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
-          <Link
-            to="/workspace/drones"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
-          >
-            <Radar className="h-4 w-4 text-[#047857]" aria-hidden="true" />
-            <span>{tx('Drone Connect', 'ड्रोन कनेक्ट')}</span>
-          </Link>
+          {user?.role !== 'citizen' ? (
+            <Link
+              to="/workspace/drones"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
+            >
+              <Radar className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+              <span>{tx('Drone Connect', 'ड्रोन कनेक्ट')}</span>
+            </Link>
+          ) : null}
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAdminUpload(true);
+                document.getElementById('admin-photo-showcase')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#033624] px-4 py-2 text-sm font-semibold text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
+            >
+              <Camera className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
+              <span>{tx('Upload Photo', 'फ़ोटो अपलोड करें')}</span>
+            </button>
+          ) : null}
           {isAdmin ? (
             <Link
               to="/admin/demo-users"
@@ -234,6 +261,126 @@ export function RoleDashboardPage() {
                 {overview.projectSummary.flaggedProjects} flagged
               </p>
             </div>
+          </div>
+        </section>
+      ) : null}
+
+      {isAdmin ? (
+        <section
+          id="admin-photo-showcase"
+          className="border border-[#A7F3D0] bg-white rounded-[4px] overflow-hidden"
+        >
+          <div className="border-b border-[#DCE7E0] bg-[#ECFDF5]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#047857]">
+                {tx('Progress Evidence Showcase & AI Verification', 'कार्य प्रगति फ़ोटो प्रदर्शन व AI सत्यापन')}
+              </span>
+              <h2 className="mt-0.5 font-display text-lg font-bold text-[#092218]">
+                {tx(
+                  'Upload site photographs to demonstrate physical project progress',
+                  'परियोजना की वास्तविक प्रगति दिखाने के लिए साइट फ़ोटो अपलोड करें'
+                )}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAdminUpload((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#065F46] cursor-pointer"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {showAdminUpload
+                    ? tx('Hide Upload Form', 'अपलोड फ़ॉर्म बंद करें')
+                    : tx('Upload Progress Photo', 'प्रगति फ़ोटो अपलोड करें')}
+                </span>
+              </button>
+              <Link
+                to="/workspace/evidence"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#092218] hover:bg-[#F7FAF8]"
+              >
+                <Satellite className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                <span>{tx('Full Photo Inspector', 'पूर्ण फ़ोटो निरीक्षक')}</span>
+              </Link>
+            </div>
+          </div>
+
+          {showAdminUpload ? (
+            <div className="border-b border-[#DCE7E0] bg-[#F7FAF8] p-5">
+              <OfficialPhotoVerifyCard
+                onVerified={() => {
+                  adminEvidenceQuery.refetch();
+                  overviewQuery.refetch();
+                }}
+              />
+            </div>
+          ) : null}
+
+          <div className="p-5">
+            {adminEvidenceQuery.isLoading ? (
+              <LoadingState label={tx('Loading progress photos...', 'प्रगति फ़ोटो लोड हो रही हैं...')} />
+            ) : (adminEvidenceQuery.data || []).length === 0 ? (
+              <EmptyState
+                title={tx('No progress photographs uploaded yet', 'अभी कोई प्रगति फ़ोटो अपलोड नहीं हुई है')}
+                description={tx(
+                  'Use Upload Progress Photo above to attach ground evidence and update visible progress.',
+                  'प्रगति दिखाने के लिए ऊपर "प्रगति फ़ोटो अपलोड करें" बटन का उपयोग करें।'
+                )}
+              />
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {(adminEvidenceQuery.data || []).slice(0, 6).map((item) => {
+                  const prog = item.projectInfo?.physicalProgress ?? 0;
+                  return (
+                    <Link
+                      key={item._id}
+                      to={`/workspace/projects/${item.projectId}?tab=evidence`}
+                      className="group border border-[#DCE7E0] bg-[#F7FAF8] rounded-[4px] overflow-hidden hover:border-[#047857] transition-colors flex flex-col justify-between"
+                    >
+                      <div className="relative aspect-[16/10] bg-[#033624] overflow-hidden">
+                        <img
+                          src={item.fieldPhoto?.imageUrl || item.satellitePass?.afterImageUrl}
+                          alt={item.title}
+                          className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                        <span className="absolute top-2.5 left-2.5 rounded-[3px] bg-[#033624]/90 border border-emerald-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                          {item.stage}
+                        </span>
+                      </div>
+                      <div className="p-3.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-semibold text-[#047857]">
+                              {item.projectId}
+                            </span>
+                            <StatusBadge status={item.aiScreening?.verdict || 'Pending Review'} />
+                          </div>
+                          <p className="mt-1 text-sm font-semibold text-[#092218] line-clamp-1">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-[#435A4F] line-clamp-1">
+                            {item.projectInfo?.name || 'Registered Work'}
+                          </p>
+                        </div>
+                        <div className="pt-2 border-t border-[#DCE7E0]">
+                          <div className="flex items-center justify-between text-[11px] font-mono text-[#435A4F] mb-1">
+                            <span>{tx('Project Progress', 'परियोजना प्रगति')}</span>
+                            <span className="font-semibold text-[#047857]">{prog}%</span>
+                          </div>
+                          <div className="h-1.5 w-full bg-[#DCE7E0] rounded-[2px] overflow-hidden">
+                            <div
+                              className="h-full bg-[#047857]"
+                              style={{ width: `${Math.min(100, Math.max(0, prog))}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       ) : null}

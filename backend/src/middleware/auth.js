@@ -72,16 +72,23 @@ export const optionalAuthenticate = asyncHandler(async (req, _res, next) => {
 });
 
 export function authorize(...allowedRoles) {
+  let allowDemoAdmin = false;
+  let roles = allowedRoles;
+  if (allowedRoles[0] && typeof allowedRoles[0] === 'object' && !Array.isArray(allowedRoles[0])) {
+    allowDemoAdmin = Boolean(allowedRoles[0].allowDemoAdmin);
+    roles = allowedRoles.slice(1);
+  }
+
   return function roleGuard(req, _res, next) {
     if (!req.user) {
       return next(new AppError(401, 'UNAUTHORIZED', 'Authentication required'));
     }
 
-    if (req.user.isDemoAccount && req.user.role === 'admin' && allowedRoles.includes('admin')) {
+    if (!allowDemoAdmin && req.user.isDemoAccount && req.user.role === 'admin' && roles.includes('admin')) {
       return next(new AppError(403, 'DEMO_ADMIN_RESTRICTED', 'Demo administrators can manage judge demo accounts only.'));
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!roles.includes(req.user.role)) {
       return next(
         new AppError(
           403,

@@ -22,7 +22,6 @@ import { ProjectEditPage } from './pages/projects/ProjectEditPage';
 import { ProjectsListPage } from './pages/projects/ProjectsListPage';
 import { SatelliteEvidencePage } from './pages/evidence/SatelliteEvidencePage';
 import { AdminDemoUsersPage } from './pages/admin/AdminDemoUsersPage';
-import { AboutPage } from './pages/public/AboutPage';
 import { LandingPage } from './pages/public/LandingPage';
 
 const queryClient = new QueryClient({
@@ -63,10 +62,8 @@ export default function App() {
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<LandingPage />} />
-                <Route path="/about" element={<AboutPage />} />
                 <Route path="/projects" element={<ProjectsListPage mode="public" />} />
                 <Route path="/projects/:id" element={<ProjectDetailPage mode="public" />} />
-                <Route path="/drones" element={<DroneProvidersPage mode="public" />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -113,12 +110,17 @@ export default function App() {
                 </Route>
               </Route>
 
+              <Route element={<ProtectedRoute allowedRoles={['official', 'auditor', 'admin']} />}>
+                <Route element={<AppShell />}>
+                  <Route path="/workspace/drones" element={<DroneProvidersPage mode="workspace" />} />
+                </Route>
+              </Route>
+
               <Route element={<ProtectedRoute allowedRoles={['admin', 'official', 'auditor', 'citizen']} />}>
                 <Route element={<AppShell />}>
                   <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
                   <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
                   <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
-                  <Route path="/workspace/drones" element={<DroneProvidersPage mode="workspace" />} />
                   <Route path="/workspace/directory" element={<DirectoryPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                 </Route>

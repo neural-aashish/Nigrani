@@ -458,6 +458,26 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
       });
     expect(bookRes.status).toBe(201);
     expect(bookRes.body.data.request.estimatedFeeInr).toBe(11000);
+
+    // Citizen cannot access or book drone dispatch requests
+    await User.create({
+      name: 'Citizen Restricted Drone',
+      email: 'cit.drone@nigrani.local',
+      passwordHash: hash,
+      role: 'citizen',
+      accountStatus: 'active',
+      emailVerified: true,
+    });
+    const citLogin = await request(app).post('/api/auth/login').send({
+      email: 'cit.drone@nigrani.local',
+      password: 'Pass1234',
+    });
+    const citToken = citLogin.body.data.accessToken;
+    const citDroneReq = await request(app)
+      .get('/api/drones/requests')
+      .set('Authorization', `Bearer ${citToken}`);
+    expect(citDroneReq.status).toBe(403);
+    expect(citDroneReq.body.error.code).toBe('FORBIDDEN');
   });
 
   it('executes full 5-stage workflow: Register -> Capture Docs -> AI Verify -> Risk Audit -> Complaints & Clarifications Act', async () => {
@@ -633,5 +653,75 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
       });
     expect(closeCmp.status).toBe(200);
     expect(closeCmp.body.data.complaint.status).toBe('Action Taken');
+  });
+
+  it('allows administrators and demo admins to upload progress photos with physicalProgress updates', async () => {
+    const hash = await bcrypt.hash('Pass1234', 10);
+    const demoAdmin = await User.create({
+      name: 'Demo Admin Uploader',
+      email: 'demoadmin.up@nigrani.local',
+      passwordHash: hash,
+      role: 'admin',
+      department: 'Vigilance',
+      accountStatus: 'active',
+      emailVerified: true,
+      isDemoAccount: true,
+      demoAccessId: 'JUDGE-ADM-998811',
+    });
+
+    const project = await Project.create({
+      projectId: 'NGR-RJ-2026-0991',
+      name: 'Admin Progress Photo Road',
+      description: 'Road widening progress showcase uploaded from admin portal.',
+      category: 'Roads and bridges',
+      department: 'PWD',
+      district: 'Jaipur',
+      block: 'Bassi',
+      gramPanchayat: 'Bassi',
+      village: 'Bassi',
+      exactLocation: 'Ward 5 Junction',
+      location: { type: 'Point', coordinates: [76.048, 26.832] },
+      contractorName: 'Marwar Builders',
+      sanctionedBudget: 1200000,
+      physicalProgress: 25,
+      startDate: new Date('2026-04-01'),
+      expectedCompletionDate: new Date('2026-12-30'),
+      status: 'In Progress',
+      isDemoData: true,
+      createdBy: demoAdmin._id,
+    });
+
+    const loginRes = await request(app)
+      .post('/api/auth/demo-login')
+      .send({ accessId: 'JUDGE-ADM-998811' });
+    expect(loginRes.status).toBe(200);
+    const adminToken = loginRes.body.data.accessToken;
+
+    const samplePng =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mP8z8BQz0AEwDiqAAAmLwQBF7rN2gAAAABJRU5ErkJggg==';
+    const uploadRes = await request(app)
+      .post('/api/evidence/verify-upload')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        projectId: project.projectId,
+        title: 'Admin Showcase Sub-Base Progress',
+        stage: 'During',
+        physicalProgress: 65,
+        imageDataUrl: samplePng,
+        latitude: 26.832,
+        longitude: 76.048,
+      });
+
+    expect(uploadRes.status).toBe(201);
+    expect(uploadRes.body.data.updatedProgress).toBe(65);
+    const refreshedProject = await Project.findById(project._id).lean();
+    expect(refreshedProject.physicalProgress).toBe(65);
+
+    // Demo admin must still remain blocked from /api/admin/users
+    const blockedUsers = await request(app)
+      .get('/api/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(blockedUsers.status).toBe(403);
+    expect(blockedUsers.body.error.code).toBe('DEMO_ADMIN_RESTRICTED');
   });
 });
