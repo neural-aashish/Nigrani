@@ -1,6 +1,7 @@
 import {
   Activity,
   Building2,
+  Camera,
   ChevronRight,
   FolderKanban,
   FolderPlus,
@@ -95,7 +96,16 @@ export function AppShell() {
           },
         ]
       : []),
-    ...(user?.role === 'official' || user?.role === 'admin'
+    ...(user?.role === 'official'
+      ? [
+          {
+            label: tx('Upload Progress & Photos', 'प्रगति व फ़ोटो अपलोड'),
+            to: '/workspace/evidence',
+            icon: Camera,
+          },
+        ]
+      : []),
+    ...(user?.role === 'admin'
       ? [
           {
             label: tx('Satellite & AI Photo Verify', 'सैटेलाइट व AI फ़ोटो जांच'),
@@ -104,7 +114,7 @@ export function AppShell() {
           },
         ]
       : []),
-    ...(user?.role !== 'citizen'
+    ...(user?.role === 'admin'
       ? [
           {
             label: tx('Drone Survey Connect', 'ड्रोन सर्वे कनेक्ट'),

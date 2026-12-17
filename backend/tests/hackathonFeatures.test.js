@@ -386,17 +386,28 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
     expect(afterCount).toBe(beforeCount);
   });
 
-  it('supports listing drone providers, registering operators, and booking survey requests', async () => {
+  it('supports listing drone providers and restricts operator/booking routes to Admin console', async () => {
     const hash = await bcrypt.hash('Pass1234', 10);
-    const official = await User.create({
-      name: 'Drone Requester',
-      email: 'off.drone@nigrani.local',
-      passwordHash: hash,
-      role: 'official',
-      department: 'PWD',
-      accountStatus: 'active',
-      emailVerified: true,
-    });
+    const [adminUser, officialUser] = await Promise.all([
+      User.create({
+        name: 'Drone Admin',
+        email: 'adm.drone@nigrani.local',
+        passwordHash: hash,
+        role: 'admin',
+        department: 'State Audit Directorate',
+        accountStatus: 'active',
+        emailVerified: true,
+      }),
+      User.create({
+        name: 'Drone Restricted Official',
+        email: 'off.drone@nigrani.local',
+        passwordHash: hash,
+        role: 'official',
+        department: 'PWD',
+        accountStatus: 'active',
+        emailVerified: true,
+      }),
+    ]);
     await Project.create({
       projectId: 'NGR-RJ-2026-0777',
       name: 'Sikar Canal Drone Audit',
@@ -414,14 +425,28 @@ describe('Resend OTP, Author/Judge Demo IDs, and Geo-Tagged Satellite Evidence',
       startDate: new Date('2026-05-01'),
       expectedCompletionDate: new Date('2026-12-30'),
       status: 'In Progress',
-      createdBy: official._id,
+      createdBy: officialUser._id,
     });
 
-    const loginRes = await request(app).post('/api/auth/login').send({
-      email: 'off.drone@nigrani.local',
-      password: 'Pass1234',
-    });
-    const token = loginRes.body.data.accessToken;
+    const [adminLogin, officialLogin] = await Promise.all([
+      request(app).post('/api/auth/login').send({
+        email: 'adm.drone@nigrani.local',
+        password: 'Pass1234',
+      }),
+      request(app).post('/api/auth/login').send({
+        email: 'off.drone@nigrani.local',
+        password: 'Pass1234',
+      }),
+    ]);
+    const token = adminLogin.body.data.accessToken;
+    const officialToken = officialLogin.body.data.accessToken;
+
+    // Official must be blocked from Admin-only Drone Connect routes
+    const offBlocked = await request(app)
+      .get('/api/drones/requests')
+      .set('Authorization', `Bearer ${officialToken}`);
+    expect(offBlocked.status).toBe(403);
+    expect(offBlocked.body.error.code).toBe('FORBIDDEN');
 
     const regRes = await request(app)
       .post('/api/drones')

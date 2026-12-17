@@ -42,6 +42,7 @@ function MetadataRow({ icon: Icon, label, value, mono = false, highlight = '' })
 export function SatelliteInspectorPanel({
   record,
   canReview = false,
+  hideAiChecks = false,
   onReviewUpdated,
 }) {
   const queryClient = useQueryClient();
@@ -274,23 +275,34 @@ export function SatelliteInspectorPanel({
           </div>
         ) : null}
 
-        <div className="grid border-t border-[#DCE7E0] bg-white sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#DCE7E0]">
+        <div className={`grid border-t border-[#DCE7E0] bg-white divide-y sm:divide-y-0 sm:divide-x divide-[#DCE7E0] ${hideAiChecks ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
           <div className="px-4 py-3 sm:px-5">
             <p className="font-mono text-xs text-[#435A4F]">Capture Stage</p>
             <p className="mt-0.5 text-sm font-semibold text-[#092218]">{record.stage} construction</p>
           </div>
-          <div className="px-4 py-3 sm:px-5">
-            <p className="font-mono text-xs text-[#435A4F]">Visual Change Score</p>
-            <p className="mt-0.5 font-mono text-sm font-semibold text-[#047857]">
-              {sat.changeDetectionScore ?? 0}% surface delta
-            </p>
-          </div>
-          <div className="px-4 py-3 sm:px-5">
-            <p className="font-mono text-xs text-[#435A4F]">SSIM Structure Index</p>
-            <p className="mt-0.5 font-mono text-sm font-semibold text-[#092218]">
-              {ai.ssimScore ?? 0} / 1.00
-            </p>
-          </div>
+          {hideAiChecks ? (
+            <div className="px-4 py-3 sm:px-5">
+              <p className="font-mono text-xs text-[#435A4F]">Project Progress</p>
+              <p className="mt-0.5 font-mono text-sm font-semibold text-[#047857]">
+                {record.projectInfo?.physicalProgress ?? 0}% reported
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="px-4 py-3 sm:px-5">
+                <p className="font-mono text-xs text-[#435A4F]">Visual Change Score</p>
+                <p className="mt-0.5 font-mono text-sm font-semibold text-[#047857]">
+                  {sat.changeDetectionScore ?? 0}% surface delta
+                </p>
+              </div>
+              <div className="px-4 py-3 sm:px-5">
+                <p className="font-mono text-xs text-[#435A4F]">SSIM Structure Index</p>
+                <p className="mt-0.5 font-mono text-sm font-semibold text-[#092218]">
+                  {ai.ssimScore ?? 0} / 1.00
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -301,10 +313,10 @@ export function SatelliteInspectorPanel({
             <div className="flex items-center gap-2">
               <Satellite className="h-4 w-4 text-[#047857]" aria-hidden="true" />
               <h3 className="font-display text-base font-bold text-[#092218]">
-                Geo-Tag &amp; EXIF Record
+                {hideAiChecks ? 'Geo-Tag & Site Photograph Record' : 'Geo-Tag & EXIF Record'}
               </h3>
             </div>
-            <StatusBadge status={ai.verdict} />
+            {!hideAiChecks ? <StatusBadge status={ai.verdict} /> : null}
           </div>
 
           <div className="px-4 sm:px-5 py-1">
@@ -332,26 +344,30 @@ export function SatelliteInspectorPanel({
               label="Device / Source"
               value={`${field.deviceModel} · Alt ${field.altitudeMeters ?? 360} m`}
             />
-            <MetadataRow
-              icon={Fingerprint}
-              label="SHA-256 Digest"
-              value={field.sha256Checksum?.slice(0, 24) + '…'}
-              mono
-            />
-            <MetadataRow
-              icon={ShieldCheck}
-              label="Perceptual Hash"
-              value={`pHash ${field.perceptualHash} · ${
-                ai.duplicateMatchFound
-                  ? `Duplicate (${ai.similarityPct || 100}% match with ${ai.matchedProjectId || 'registry'})`
-                  : 'Unique across registry'
-              }`}
-              highlight={ai.duplicateMatchFound ? 'text-[#B91C1C]' : 'text-[#047857]'}
-              mono
-            />
+            {!hideAiChecks ? (
+              <>
+                <MetadataRow
+                  icon={Fingerprint}
+                  label="SHA-256 Digest"
+                  value={field.sha256Checksum?.slice(0, 24) + '…'}
+                  mono
+                />
+                <MetadataRow
+                  icon={ShieldCheck}
+                  label="Perceptual Hash"
+                  value={`pHash ${field.perceptualHash} · ${
+                    ai.duplicateMatchFound
+                      ? `Duplicate (${ai.similarityPct || 100}% match with ${ai.matchedProjectId || 'registry'})`
+                      : 'Unique across registry'
+                  }`}
+                  highlight={ai.duplicateMatchFound ? 'text-[#B91C1C]' : 'text-[#047857]'}
+                  mono
+                />
+              </>
+            ) : null}
           </div>
 
-          {ai.notes ? (
+          {!hideAiChecks && ai.notes ? (
             <div
               className={`border-t px-4 py-3.5 sm:px-5 text-xs leading-relaxed flex items-start gap-2 ${
                 ai.duplicateMatchFound

@@ -6,6 +6,7 @@ import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkfl
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
+import { OfficialProgressUploadCard } from '../../components/evidence/OfficialProgressUploadCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
 import { ProjectStageFourFivePanel } from '../../components/projects/ProjectStageFourFivePanel';
 import { useAuth } from '../../context/AuthContext';
@@ -354,11 +355,17 @@ export function ProjectDetailPage({ mode = 'public' }) {
           { id: 'overview', label: tx('1. Overview & ID', '1. सारांश व पहचान') },
           {
             id: 'evidence',
-            label: `${tx('2–3. Capture & Verify AI', '2–3. साक्ष्य व AI जांच')} (${evidenceQuery.data?.length ?? 0})`,
+            label:
+              user?.role === 'official'
+                ? `${tx('2. Progress & Field Photos', '2. प्रगति व साइट फ़ोटो')} (${evidenceQuery.data?.length ?? 0})`
+                : `${tx('2–3. Capture & Verify AI', '2–3. साक्ष्य व AI जांच')} (${evidenceQuery.data?.length ?? 0})`,
           },
           {
             id: 'audit-act',
-            label: `${tx('4–5. Audit Risk & Action', '4–5. ऑडिट जोखिम व कार्रवाई')} (${project.riskAssessment?.riskScore ?? 0}/100)`,
+            label:
+              user?.role === 'official'
+                ? `${tx('4. Risk Summary & Responses', '4. जोखिम व स्पष्टीकरण')} (${project.riskAssessment?.riskScore ?? 0}/100)`
+                : `${tx('4–5. Audit Risk & Action', '4–5. ऑडिट जोखिम व कार्रवाई')} (${project.riskAssessment?.riskScore ?? 0}/100)`,
           },
           { id: 'budget', label: tx('Budget & Fund Tranches', 'बजट और किस्त लेज़र') },
           { id: 'lifecycle', label: tx('Status Lifecycle & Timeline', 'स्थिति और समयरेखा') },
@@ -391,7 +398,19 @@ export function ProjectDetailPage({ mode = 'public' }) {
 
       {activeTab === 'evidence' ? (
         <div className="space-y-6">
-          {isWorkspace && user && ['official', 'auditor', 'admin'].includes(user.role) ? (
+          {isWorkspace && user && user.role === 'official' ? (
+            <OfficialProgressUploadCard
+              projectId={project.projectId}
+              defaultLat={project.latitude}
+              defaultLng={project.longitude}
+              currentProgress={project.physicalProgress}
+              defaultStage={
+                project.status === 'Completed' || project.status === 'Pending Verification'
+                  ? 'After'
+                  : 'During'
+              }
+            />
+          ) : isWorkspace && user && ['auditor', 'admin'].includes(user.role) ? (
             <OfficialPhotoVerifyCard
               projectId={project.projectId}
               defaultLat={project.latitude}
@@ -406,7 +425,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
           ) : null}
 
           {evidenceQuery.isLoading ? (
-            <LoadingState label="Loading satellite and geo-tagged captures..." />
+            <LoadingState label="Loading site captures..." />
           ) : evidenceQuery.isError ? (
             <ErrorState
               message={getApiErrorMessage(evidenceQuery.error)}
@@ -414,8 +433,8 @@ export function ProjectDetailPage({ mode = 'public' }) {
             />
           ) : (evidenceQuery.data || []).length === 0 ? (
             <EmptyState
-              title="No satellite passes linked to this project yet"
-              description="Officials and auditors can upload a completion photograph above for AI authenticity & duplicate screening."
+              title="No site photographs linked to this project yet"
+              description="Upload a work progress photograph above to record stage completion evidence."
             />
           ) : (
             <div className="space-y-6">
@@ -424,6 +443,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   key={record._id}
                   record={record}
                   canReview={isWorkspace && (user?.role === 'auditor' || user?.role === 'admin')}
+                  hideAiChecks={user?.role === 'official'}
                 />
               ))}
             </div>

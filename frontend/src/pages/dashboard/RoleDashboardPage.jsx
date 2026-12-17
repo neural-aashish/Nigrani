@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
 import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
+import { OfficialProgressUploadCard } from '../../components/evidence/OfficialProgressUploadCard';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -22,8 +23,9 @@ export function RoleDashboardPage() {
   const { user } = useAuth();
   const { tx } = useLanguage();
   const isAdmin = user?.role === 'admin';
+  const isOfficial = user?.role === 'official';
   const isDemoAdmin = isAdmin && Boolean(user?.isDemoAccount);
-  const [showAdminUpload, setShowAdminUpload] = useState(false);
+  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
 
   const overviewQuery = useQuery({
     queryKey: ['dashboard-overview', user?._id],
@@ -42,13 +44,13 @@ export function RoleDashboardPage() {
     enabled: isAdmin,
   });
 
-  const adminEvidenceQuery = useQuery({
-    queryKey: ['admin-progress-evidence'],
+  const progressEvidenceQuery = useQuery({
+    queryKey: ['admin-progress-evidence', user?.role],
     queryFn: async () => {
       const res = await api.get('/evidence');
       return res.data?.data?.records || [];
     },
-    enabled: isAdmin,
+    enabled: isAdmin || isOfficial,
   });
 
   if (overviewQuery.isLoading || (isAdmin && adminQuery.isLoading)) {
@@ -115,7 +117,7 @@ export function RoleDashboardPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
-          {user?.role !== 'citizen' ? (
+          {isAdmin ? (
             <Link
               to="/workspace/drones"
               className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
@@ -124,17 +126,23 @@ export function RoleDashboardPage() {
               <span>{tx('Drone Connect', 'ड्रोन कनेक्ट')}</span>
             </Link>
           ) : null}
-          {isAdmin ? (
+          {isAdmin || isOfficial ? (
             <button
               type="button"
               onClick={() => {
-                setShowAdminUpload(true);
-                document.getElementById('admin-photo-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                setShowPhotoUpload(true);
+                document
+                  .getElementById(isOfficial ? 'official-progress-showcase' : 'admin-photo-showcase')
+                  ?.scrollIntoView({ behavior: 'smooth' });
               }}
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#033624] px-4 py-2 text-sm font-semibold text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
             >
               <Camera className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
-              <span>{tx('Upload Photo', 'फ़ोटो अपलोड करें')}</span>
+              <span>
+                {isOfficial
+                  ? tx('Upload Progress', 'प्रगति अपलोड करें')
+                  : tx('Upload Photo', 'फ़ोटो अपलोड करें')}
+              </span>
             </button>
           ) : null}
           {isAdmin ? (
@@ -265,33 +273,40 @@ export function RoleDashboardPage() {
         </section>
       ) : null}
 
-      {isAdmin ? (
+      {isAdmin || isOfficial ? (
         <section
-          id="admin-photo-showcase"
+          id={isOfficial ? 'official-progress-showcase' : 'admin-photo-showcase'}
           className="border border-[#A7F3D0] bg-white rounded-[4px] overflow-hidden"
         >
           <div className="border-b border-[#DCE7E0] bg-[#ECFDF5]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#047857]">
-                {tx('Progress Evidence Showcase & AI Verification', 'कार्य प्रगति फ़ोटो प्रदर्शन व AI सत्यापन')}
+                {isOfficial
+                  ? tx('Work Progress Tracker & Field Photographs', 'कार्य प्रगति ट्रैकर व साइट फ़ोटो')
+                  : tx('Progress Evidence Showcase & AI Verification', 'कार्य प्रगति फ़ोटो प्रदर्शन व AI सत्यापन')}
               </span>
               <h2 className="mt-0.5 font-display text-lg font-bold text-[#092218]">
-                {tx(
-                  'Upload site photographs to demonstrate physical project progress',
-                  'परियोजना की वास्तविक प्रगति दिखाने के लिए साइट फ़ोटो अपलोड करें'
-                )}
+                {isOfficial
+                  ? tx(
+                      'Upload work completion progress (%) with site photographs',
+                      'प्रगति ट्रैक करने हेतु साइट फ़ोटो के साथ कार्य प्रतिशत अपलोड करें'
+                    )
+                  : tx(
+                      'Upload site photographs to demonstrate physical project progress',
+                      'परियोजना की वास्तविक प्रगति दिखाने के लिए साइट फ़ोटो अपलोड करें'
+                    )}
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setShowAdminUpload((prev) => !prev)}
+                onClick={() => setShowPhotoUpload((prev) => !prev)}
                 className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#065F46] cursor-pointer"
               >
                 <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
-                  {showAdminUpload
+                  {showPhotoUpload
                     ? tx('Hide Upload Form', 'अपलोड फ़ॉर्म बंद करें')
                     : tx('Upload Progress Photo', 'प्रगति फ़ोटो अपलोड करें')}
                 </span>
@@ -301,26 +316,39 @@ export function RoleDashboardPage() {
                 className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#092218] hover:bg-[#F7FAF8]"
               >
                 <Satellite className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
-                <span>{tx('Full Photo Inspector', 'पूर्ण फ़ोटो निरीक्षक')}</span>
+                <span>
+                  {isOfficial
+                    ? tx('Full Progress Log', 'पूर्ण प्रगति लॉग')
+                    : tx('Full Photo Inspector', 'पूर्ण फ़ोटो निरीक्षक')}
+                </span>
               </Link>
             </div>
           </div>
 
-          {showAdminUpload ? (
+          {showPhotoUpload ? (
             <div className="border-b border-[#DCE7E0] bg-[#F7FAF8] p-5">
-              <OfficialPhotoVerifyCard
-                onVerified={() => {
-                  adminEvidenceQuery.refetch();
-                  overviewQuery.refetch();
-                }}
-              />
+              {isOfficial ? (
+                <OfficialProgressUploadCard
+                  onSaved={() => {
+                    progressEvidenceQuery.refetch();
+                    overviewQuery.refetch();
+                  }}
+                />
+              ) : (
+                <OfficialPhotoVerifyCard
+                  onVerified={() => {
+                    progressEvidenceQuery.refetch();
+                    overviewQuery.refetch();
+                  }}
+                />
+              )}
             </div>
           ) : null}
 
           <div className="p-5">
-            {adminEvidenceQuery.isLoading ? (
+            {progressEvidenceQuery.isLoading ? (
               <LoadingState label={tx('Loading progress photos...', 'प्रगति फ़ोटो लोड हो रही हैं...')} />
-            ) : (adminEvidenceQuery.data || []).length === 0 ? (
+            ) : (progressEvidenceQuery.data || []).length === 0 ? (
               <EmptyState
                 title={tx('No progress photographs uploaded yet', 'अभी कोई प्रगति फ़ोटो अपलोड नहीं हुई है')}
                 description={tx(
@@ -330,7 +358,7 @@ export function RoleDashboardPage() {
               />
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {(adminEvidenceQuery.data || []).slice(0, 6).map((item) => {
+                {(progressEvidenceQuery.data || []).slice(0, 6).map((item) => {
                   const prog = item.projectInfo?.physicalProgress ?? 0;
                   return (
                     <Link
@@ -354,7 +382,13 @@ export function RoleDashboardPage() {
                             <span className="font-mono text-xs font-semibold text-[#047857]">
                               {item.projectId}
                             </span>
-                            <StatusBadge status={item.aiScreening?.verdict || 'Pending Review'} />
+                            {isOfficial ? (
+                              <span className="font-mono text-[11px] font-semibold text-[#064E3B] rounded-[3px] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5">
+                                {item.stage}
+                              </span>
+                            ) : (
+                              <StatusBadge status={item.aiScreening?.verdict || 'Pending Review'} />
+                            )}
                           </div>
                           <p className="mt-1 text-sm font-semibold text-[#092218] line-clamp-1">
                             {item.title}
@@ -385,7 +419,7 @@ export function RoleDashboardPage() {
         </section>
       ) : null}
 
-      {user?.role !== 'citizen' && (overview?.highRiskQueue || []).length > 0 ? (
+      {['auditor', 'admin'].includes(user?.role) && (overview?.highRiskQueue || []).length > 0 ? (
         <section className="border border-amber-300 bg-white rounded-[4px] overflow-hidden">
           <div className="border-b border-amber-200 bg-amber-50/70 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <div>

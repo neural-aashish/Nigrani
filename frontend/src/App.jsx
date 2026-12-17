@@ -110,7 +110,7 @@ export default function App() {
                 </Route>
               </Route>
 
-              <Route element={<ProtectedRoute allowedRoles={['official', 'auditor', 'admin']} />}>
+              <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                 <Route element={<AppShell />}>
                   <Route path="/workspace/drones" element={<DroneProvidersPage mode="workspace" />} />
                 </Route>
