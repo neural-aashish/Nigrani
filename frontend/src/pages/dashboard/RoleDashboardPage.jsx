@@ -1,5 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Camera, KeyRound, Network, Radar, Satellite } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  Camera,
+  FileText,
+  KeyRound,
+  MapPin,
+  Network,
+  Radar,
+  Satellite,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
@@ -19,6 +29,22 @@ function formatTimestamp(iso) {
   });
 }
 
+function formatShortDate(iso) {
+  if (!iso) return 'Schedule unrecorded';
+  return new Date(iso).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function getStatusDotColor(status) {
+  if (status === 'Completed' || status === 'Closed' || status === 'Approved') return 'bg-[#059669]';
+  if (status === 'Flagged for Review') return 'bg-red-600';
+  if (status === 'Delayed' || status === 'Pending Verification') return 'bg-amber-600';
+  return 'bg-[#047857]';
+}
+
 export function RoleDashboardPage() {
   const { user } = useAuth();
   const { tx } = useLanguage();
@@ -26,6 +52,7 @@ export function RoleDashboardPage() {
   const isOfficial = user?.role === 'official';
   const isDemoAdmin = isAdmin && Boolean(user?.isDemoAccount);
   const [showPhotoUpload, setShowPhotoUpload] = useState(false);
+  const [selectedWorkId, setSelectedWorkId] = useState(null);
 
   const overviewQuery = useQuery({
     queryKey: ['dashboard-overview', user?._id],
@@ -709,129 +736,278 @@ export function RoleDashboardPage() {
         </div>
       )}
 
-      <section className="border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-        <div className="border-b border-[#DCE7E0] px-5 py-4 flex items-center justify-between">
-          <h2 className="font-display text-base font-bold text-[#092218]">
-            Recent Infrastructure Projects
-          </h2>
-          <Link to="/workspace/projects" className="text-xs font-semibold text-[#047857]">
-            Open Project Registry
-          </Link>
-        </div>
-        {(overview?.recentProjects || []).length === 0 ? (
-          <div className="p-5">
-            <EmptyState
-              title="No projects registered yet"
-              description="Registered public infrastructure projects and demonstration records will appear here."
-            />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#DCE7E0] bg-[#F7FAF8] text-xs text-[#435A4F]">
-                <tr>
-                  <th className="px-5 py-3 font-mono">Project ID</th>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-5 py-3">District / Panchayat</th>
-                  <th className="px-5 py-3 font-mono">Sanctioned</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DCE7E0]">
-                {overview.recentProjects.map((proj) => (
-                  <tr key={proj._id} className="hover:bg-[#F7FAF8]">
-                    <td className="px-5 py-3 font-mono text-xs text-[#047857] whitespace-nowrap">
-                      <Link to={`/workspace/projects/${proj.projectId}`} className="hover:underline">
-                        {proj.projectId}
-                      </Link>
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          to={`/workspace/projects/${proj.projectId}`}
-                          className="font-medium text-[#092218] hover:text-[#047857]"
-                        >
-                          {proj.name}
-                        </Link>
-                        {proj.isDemoData ? <DemoBadge /> : null}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3 text-xs text-[#435A4F] whitespace-nowrap">
-                      {proj.district} · {proj.gramPanchayat}
-                    </td>
-                    <td className="px-5 py-3 font-mono text-xs tabular-nums text-[#092218] whitespace-nowrap">
-                      {formatINR(proj.sanctionedBudget)}
-                    </td>
-                    <td className="px-5 py-3 whitespace-nowrap">
-                      <StatusBadge status={proj.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {(() => {
+        const recentWorks = overview?.recentProjects || [];
+        const hasDemoEntries = recentWorks.some((item) => item.isDemoData);
+        const activeWork =
+          recentWorks.find((item) => item.projectId === selectedWorkId) || recentWorks[0] || null;
 
-      <section className="border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-        <div className="border-b border-[#DCE7E0] px-5 py-4 flex items-center justify-between">
-          <h2 className="font-display text-base font-bold text-[#092218]">
-            {isAdmin ? 'Recent Platform Activity' : 'Your Recent Account Activity'}
-          </h2>
-          {isAdmin && !isDemoAdmin ? (
-            <Link to="/admin/activity-logs" className="text-xs font-semibold text-[#047857]">
-              Full Audit Log
-            </Link>
-          ) : (
-            <Link to="/profile" className="text-xs font-semibold text-[#047857]">
-              View All Activity
-            </Link>
-          )}
-        </div>
-
-        {(() => {
-          const logs = isAdmin ? adminData?.recentLogs || [] : overview?.recentActivities || [];
-          if (logs.length === 0) {
-            return (
-              <div className="p-5">
-                <EmptyState title="No recorded events yet" />
+        return (
+          <section
+            aria-label={tx('Active Panchayat Works Desk', 'सक्रिय पंचायत निर्माण पंजिका')}
+            className="rounded-2xl border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F8FCF9] to-[#ECFDF5]/60 shadow-[0_14px_34px_-24px_rgba(3,54,36,0.16)] overflow-hidden"
+          >
+            <div className="border-b border-[#D1FAE5] bg-white/85 px-6 py-5 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#033624]">
+                  {tx('Active Panchayat Works Desk', 'सक्रिय पंचायत निर्माण पंजिका')}
+                </h2>
+                <p className="mt-1 text-sm text-[#435A4F]">
+                  {tx(
+                    'Select a local infrastructure file to inspect funds drawn, ground completion, and inspection readiness.',
+                    'स्वीकृत राशि, वास्तविक प्रगति और कार्य स्थिति देखने के लिए किसी भी परियोजना को चुनें।'
+                  )}
+                </p>
               </div>
-            );
-          }
-          return (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#DCE7E0] bg-[#F7FAF8] text-xs text-[#435A4F]">
-                  <tr>
-                    <th className="px-5 py-3 font-mono">Timestamp</th>
-                    <th className="px-5 py-3 font-mono">Action</th>
-                    {isAdmin ? <th className="px-5 py-3">Actor</th> : null}
-                    <th className="px-5 py-3">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DCE7E0]">
-                  {logs.map((entry) => (
-                    <tr key={entry._id}>
-                      <td className="px-5 py-3 font-mono text-xs text-[#435A4F] whitespace-nowrap">
-                        {formatTimestamp(entry.createdAt)}
-                      </td>
-                      <td className="px-5 py-3 font-mono text-xs font-medium text-[#092218] whitespace-nowrap">
-                        {entry.action}
-                      </td>
-                      {isAdmin ? (
-                        <td className="px-5 py-3 text-xs text-[#435A4F] whitespace-nowrap">
-                          {entry.userId?.email || entry.actorRole}
-                        </td>
-                      ) : null}
-                      <td className="px-5 py-3 text-[#092218]">{entry.description}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="flex flex-wrap items-center gap-4">
+                {hasDemoEntries ? (
+                  <span className="text-xs italic text-[#435A4F]">
+                    {tx('Sample Rajasthan Registry', 'नमूना राजस्थान पंजिका')}
+                  </span>
+                ) : null}
+                <Link
+                  to="/workspace/projects"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-white px-4 py-2 text-xs font-semibold text-[#064E3B] hover:bg-[#ECFDF5] transition-colors"
+                >
+                  <span>{tx('Full Works Register', 'संपूर्ण पंजिका देखें')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
-          );
-        })()}
-      </section>
+
+            {recentWorks.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  title={tx('No projects registered yet', 'अभी कोई परियोजना दर्ज नहीं है')}
+                  description={tx(
+                    'Registered public infrastructure works will appear here once filed.',
+                    'पंजीकृत सार्वजनिक निर्माण कार्य दर्ज होने के बाद यहाँ दिखेंगे।'
+                  )}
+                />
+              </div>
+            ) : (
+              <div className="grid lg:grid-cols-12">
+                <div
+                  role="listbox"
+                  aria-label={tx('Registered public works index', 'पंजीकृत कार्य सूची')}
+                  className="lg:col-span-5 divide-y divide-[#E6F4EC] border-b lg:border-b-0 lg:border-r border-[#D1FAE5] bg-white"
+                >
+                  {recentWorks.map((proj) => {
+                    const isSelected = activeWork?.projectId === proj.projectId;
+                    return (
+                      <button
+                        key={proj._id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => setSelectedWorkId(proj.projectId)}
+                        className={`w-full text-left px-5 py-4 transition-colors cursor-pointer border-l-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#047857] ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-[#ECFDF5] to-white border-l-[#047857]'
+                            : 'border-l-transparent hover:bg-[#F5FBF8]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3 text-xs text-[#435A4F]">
+                          <span className="truncate font-medium">
+                            {proj.district} · {proj.gramPanchayat}
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[#092218]">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(proj.status)}`}
+                              aria-hidden="true"
+                            />
+                            {proj.status}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-[15px] font-semibold leading-snug text-[#033624]">
+                          {proj.name}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#435A4F]">
+                          <span className="font-mono text-[11px] text-[#047857]">
+                            {proj.projectId} · {proj.category}
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-[#064E3B]">
+                            {formatINR(proj.sanctionedBudget)}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeWork ? (
+                  <div className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-br from-white via-[#F9FDFB] to-[#ECFDF5]/65">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#047857]">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {activeWork.district} · {activeWork.gramPanchayat} · {activeWork.category}
+                          </span>
+                        </span>
+                        <StatusBadge status={activeWork.status} />
+                      </div>
+
+                      <h3 className="mt-3 font-editorial text-2xl sm:text-[26px] leading-tight font-semibold text-[#033624]">
+                        {activeWork.name}
+                      </h3>
+
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#435A4F]">
+                        <span className="font-mono font-medium text-[#064E3B]">
+                          {activeWork.projectId}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                          <span>
+                            {tx('Target:', 'लक्ष्य:')} {formatShortDate(activeWork.expectedCompletionDate)}
+                          </span>
+                          {activeWork.metrics?.isOverdue && activeWork.metrics?.delayDays > 0 ? (
+                            <span className="font-semibold text-amber-800">
+                              ({activeWork.metrics.delayDays}d overdue)
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <FileText className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                          <span>
+                            {activeWork.supportingDocuments?.length || 0}{' '}
+                            {(activeWork.supportingDocuments?.length || 0) === 1
+                              ? tx('supporting file', 'सहायक दस्तावेज़')
+                              : tx('supporting files', 'सहायक दस्तावेज़')}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D1FAE5] rounded-xl border border-[#D1FAE5] bg-white/90">
+                        <div className="px-4 py-3">
+                          <p className="text-[11px] font-medium text-[#435A4F]">
+                            {tx('Remaining Balance', 'शेष बजट')}
+                          </p>
+                          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#033624]">
+                            {formatINR(activeWork.metrics?.remainingBudget ?? 0)}
+                          </p>
+                        </div>
+                        <div className="px-4 py-3">
+                          <p className="text-[11px] font-medium text-[#435A4F]">
+                            {tx('Funds Released', 'जारी किस्त अनुपात')}
+                          </p>
+                          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#047857]">
+                            {activeWork.metrics?.fundReleasePct ?? 0}% {tx('of total', 'कुल का')}
+                          </p>
+                        </div>
+                        <div className="px-4 py-3">
+                          <p className="text-[11px] font-medium text-[#435A4F]">
+                            {tx('Commenced', 'प्रारंभ तिथि')}
+                          </p>
+                          <p className="mt-1 font-mono text-sm font-medium text-[#092218]">
+                            {formatShortDate(activeWork.startDate)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                        <div className="rounded-xl border border-[#D1FAE5] bg-white p-4">
+                          <p className="text-xs font-medium text-[#435A4F]">
+                            {tx('Funds Utilized of Sanctioned', 'स्वीकृत बजट का व्यय')}
+                          </p>
+                          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#033624]">
+                            {formatINR(activeWork.reportedExpenditure)}
+                            <span className="ml-1.5 text-xs font-normal text-[#435A4F]">
+                              / {formatINR(activeWork.sanctionedBudget)}
+                            </span>
+                          </p>
+                          <div className="mt-3 h-1.5 w-full rounded-full bg-[#ECFDF5] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#047857] transition-all duration-300"
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  Math.max(0, activeWork.metrics?.budgetUtilizationPct || 0)
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                          <p className="mt-2 text-xs text-[#435A4F]">
+                            {activeWork.metrics?.budgetUtilizationPct ?? 0}% {tx('drawn', 'खर्च')} ·{' '}
+                            {tx('Released', 'जारी')} {formatINR(activeWork.fundsReleased)}
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl border border-[#D1FAE5] bg-white p-4">
+                          <p className="text-xs font-medium text-[#435A4F]">
+                            {tx('Reported Physical Completion', 'दर्ज भौतिक प्रगति')}
+                          </p>
+                          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#047857]">
+                            {activeWork.physicalProgress ?? 0}%
+                          </p>
+                          <div className="mt-3 h-1.5 w-full rounded-full bg-[#ECFDF5] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#059669] transition-all duration-300"
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  Math.max(0, activeWork.physicalProgress || 0)
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                          <p className="mt-2 text-xs text-[#435A4F]">
+                            {(activeWork.metrics?.expenditureProgressGapPct ?? 0) > 20
+                              ? tx(
+                                  `Spend runs ${activeWork.metrics.expenditureProgressGapPct}% ahead of site work`,
+                                  `व्यय निर्माण प्रगति से ${activeWork.metrics.expenditureProgressGapPct}% आगे है`
+                                )
+                              : tx(
+                                  'Spend aligns within expected stage tolerance',
+                                  'व्यय और कार्य प्रगति सामान्य अनुपात में हैं'
+                                )}
+                          </p>
+                        </div>
+                      </div>
+
+                      {(activeWork.riskAssessment?.rulesTriggeredCount > 0 ||
+                        activeWork.riskAssessment?.openComplaintsCount > 0) && (
+                        <div className="mt-4 rounded-xl border border-[#A7F3D0] bg-white/90 px-4 py-3 text-xs text-[#064E3B] flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {tx('Field Review Note:', 'क्षेत्रीय समीक्षा टिप्पणी:')}{' '}
+                            <strong>
+                              Risk {activeWork.riskAssessment.riskScore}/100 (
+                              {activeWork.riskAssessment.riskLevel})
+                            </strong>{' '}
+                            · {activeWork.riskAssessment.rulesTriggeredCount}{' '}
+                            {tx('checks flagged', 'नियम चिह्नित')} ·{' '}
+                            {activeWork.riskAssessment.openComplaintsCount}{' '}
+                            {tx('open citizen complaints', 'खुली शिकायतें')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-5 border-t border-[#D1FAE5] flex flex-wrap items-center justify-between gap-3">
+                      <Link
+                        to={`/workspace/projects/${activeWork.projectId}`}
+                        className="inline-flex items-center gap-2 rounded-full surface-emerald-pill px-5 py-2 text-xs font-semibold text-white transition-transform active:scale-[0.985]"
+                      >
+                        <span>{tx('Open Complete Work File', 'पूर्ण कार्य फ़ाइल खोलें')}</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      {['auditor', 'admin'].includes(user?.role) ? (
+                        <Link
+                          to={`/workspace/intelligence-graph?projectId=${activeWork.projectId}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#033624] transition-colors"
+                        >
+                          <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{tx('Trace in Intelligence Graph', 'ग्राफ़ में जांचें')}</span>
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

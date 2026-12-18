@@ -298,9 +298,9 @@ export function AppShell() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <LanguageSwitch />
-            <span className="rounded-full border border-[#A7F3D0] bg-gradient-to-r from-[#ECFDF5] to-white px-3 py-1 font-mono text-xs text-[#064E3B]">
+            <span className="hidden sm:inline-block max-w-[260px] truncate rounded-full border border-[#A7F3D0] bg-gradient-to-r from-[#ECFDF5] to-white px-3 py-1 font-mono text-xs text-[#064E3B]">
               {user?.department || user?.role}
             </span>
           </div>
