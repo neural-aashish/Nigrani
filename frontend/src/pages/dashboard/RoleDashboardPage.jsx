@@ -82,10 +82,10 @@ export function RoleDashboardPage() {
 
   return (
     <div className="space-y-6 animate-settle">
-      <div className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border border-[#D1FAE5] surface-emerald-frost p-6 rounded-2xl shadow-[0_14px_34px_-22px_rgba(3,54,36,0.18)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold text-[#092218]">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#033624]">
               {tx('Welcome,', 'स्वागत है,')} {user?.name}
             </h1>
             <RoleBadge role={user?.role} />
@@ -103,7 +103,7 @@ export function RoleDashboardPage() {
           {user?.role === 'official' || (isAdmin && !isDemoAdmin) ? (
             <Link
               to="/workspace/projects/new"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full surface-emerald-pill px-5 py-2 text-sm font-semibold text-white transition-transform active:scale-[0.985]"
             >
               <span>{tx('Register Project', 'परियोजना जोड़ें')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -111,7 +111,7 @@ export function RoleDashboardPage() {
           ) : (
             <Link
               to="/workspace/projects"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full surface-emerald-pill px-5 py-2 text-sm font-semibold text-white transition-transform active:scale-[0.985]"
             >
               <span>{tx('GIS & Projects', 'GIS व परियोजनाएं')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function RoleDashboardPage() {
           {user?.role === 'auditor' || isAdmin ? (
             <Link
               to="/workspace/intelligence-graph"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-gradient-to-r from-[#ECFDF5] to-white px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
             >
               <Network className="h-4 w-4 text-[#047857]" aria-hidden="true" />
               <span>{tx('Intelligence Graph', 'साक्ष्य खुफिया ग्राफ़')}</span>
@@ -129,7 +129,7 @@ export function RoleDashboardPage() {
           {isAdmin ? (
             <Link
               to="/workspace/drones"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D1FAE5] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
             >
               <Radar className="h-4 w-4 text-[#047857]" aria-hidden="true" />
               <span>{tx('Drone Connect', 'ड्रोन कनेक्ट')}</span>
@@ -144,7 +144,7 @@ export function RoleDashboardPage() {
                   .getElementById(isOfficial ? 'official-progress-showcase' : 'admin-photo-showcase')
                   ?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#033624] px-4 py-2 text-sm font-semibold text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#033624] px-4 py-2 text-sm font-semibold text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
             >
               <Camera className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
               <span>
@@ -157,7 +157,7 @@ export function RoleDashboardPage() {
           {isAdmin ? (
             <Link
               to="/admin/demo-users"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
             >
               <KeyRound className="h-4 w-4" aria-hidden="true" />
               <span>Author &amp; Judge IDs</span>
@@ -166,14 +166,14 @@ export function RoleDashboardPage() {
           {isAdmin && !isDemoAdmin ? (
             <Link
               to="/admin/users"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#F7FAF8] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D1FAE5] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
             >
               <span>Manage Approvals</span>
             </Link>
           ) : null}
           <Link
             to="/profile"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#F7FAF8] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D1FAE5] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#ECFDF5] transition-colors"
           >
             <span>Sessions ({overview?.activeSessionsCount ?? 0})</span>
           </Link>
@@ -236,7 +236,7 @@ export function RoleDashboardPage() {
       {overview?.projectSummary ? (
         <section aria-label="Live infrastructure project and budget summary">
           <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-4 border border-emerald-950 bg-[#033624] text-white p-5 rounded-[4px] flex flex-col justify-between">
+            <div className="lg:col-span-4 border border-emerald-950 surface-sidebar-emerald text-white p-5 rounded-2xl flex flex-col justify-between card-lift">
               <p className="font-mono text-xs text-emerald-200">Tracked Public Works</p>
               <p className="mt-2 font-display text-3xl font-bold tabular-nums">
                 {overview.projectSummary.totalProjects}
@@ -247,17 +247,17 @@ export function RoleDashboardPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-5 border border-[#DCE7E0] bg-white p-5 rounded-[4px] grid grid-cols-2 gap-4">
+            <div className="lg:col-span-5 border border-[#D1FAE5] surface-emerald-frost p-5 rounded-2xl grid grid-cols-2 gap-4 card-lift">
               <div>
                 <p className="font-mono text-xs text-[#435A4F]">Sanctioned Funds</p>
-                <p className="mt-2 font-display text-xl font-bold tabular-nums text-[#092218]">
+                <p className="mt-2 font-display text-xl font-bold tabular-nums text-[#033624]">
                   {formatINR(overview.projectSummary.totalSanctionedBudget)}
                 </p>
                 <p className="mt-1 text-xs text-[#435A4F]">
                   Released: {formatINR(overview.projectSummary.totalFundsReleased)}
                 </p>
               </div>
-              <div className="border-l border-[#DCE7E0] pl-4">
+              <div className="border-l border-[#D1FAE5] pl-4">
                 <p className="font-mono text-xs text-[#435A4F]">Reported Expenditure</p>
                 <p className="mt-2 font-display text-xl font-bold tabular-nums text-[#047857]">
                   {formatINR(overview.projectSummary.totalReportedExpenditure)}
@@ -268,12 +268,12 @@ export function RoleDashboardPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-3 border border-amber-200 bg-amber-50/70 p-5 rounded-[4px]">
-              <p className="font-mono text-xs text-[#92400E]">Audit Attention Queue</p>
-              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#B45309]">
+            <div className="lg:col-span-3 border border-[#A7F3D0] surface-emerald-mist p-5 rounded-2xl card-lift">
+              <p className="font-mono text-xs text-[#064E3B]">Audit Attention Queue</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#033624]">
                 {overview.projectSummary.overdueProjects + overview.projectSummary.flaggedProjects}
               </p>
-              <p className="mt-1 text-xs text-[#92400E]">
+              <p className="mt-1 text-xs text-[#047857]">
                 {overview.projectSummary.overdueProjects} overdue ·{' '}
                 {overview.projectSummary.flaggedProjects} flagged
               </p>

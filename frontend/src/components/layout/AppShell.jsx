@@ -175,8 +175,8 @@ export function AppShell() {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#033624] text-white">
-      <div className="flex h-16 items-center justify-between border-b border-emerald-900 px-5">
+    <div className="flex h-full flex-col surface-sidebar-emerald text-white">
+      <div className="flex h-16 items-center justify-between border-b border-emerald-900/70 px-5">
         <Link to="/" onClick={() => setSidebarOpen(false)}>
           <BrandMark light />
         </Link>
@@ -184,13 +184,13 @@ export function AppShell() {
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
-          className="lg:hidden rounded-[4px] p-1.5 text-emerald-100 hover:bg-[#064E3B] cursor-pointer"
+          className="lg:hidden rounded-full p-1.5 text-emerald-100 hover:bg-[#064E3B] cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="border-b border-emerald-900 px-5 py-4 space-y-2">
+      <div className="border-b border-emerald-900/70 px-5 py-4 space-y-2">
         <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
         <p className="font-mono text-xs text-emerald-200/80 truncate">
           {user?.demoAccessId || user?.email}
@@ -201,7 +201,7 @@ export function AppShell() {
         </div>
       </div>
 
-      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
+      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto space-y-1.5 px-3 py-4">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -210,10 +210,10 @@ export function AppShell() {
               to={item.to}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? 'bg-white text-[#033624] font-semibold'
-                    : 'text-emerald-100/85 hover:bg-[#064E3B] hover:text-white'
+                    ? 'bg-gradient-to-r from-white to-[#ECFDF5] text-[#033624] font-semibold shadow-sm'
+                    : 'text-emerald-100/85 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
@@ -224,23 +224,23 @@ export function AppShell() {
         })}
       </nav>
 
-      <div className="border-t border-emerald-900 p-4 space-y-3">
-        <div className="rounded-[4px] border border-emerald-800 bg-[#064E3B] px-3 py-2.5">
+      <div className="border-t border-emerald-900/70 p-4 space-y-3">
+        <div className="rounded-xl border border-emerald-700/60 bg-white/5 px-3.5 py-3">
           <div className="flex items-center gap-2 text-xs font-medium text-white">
-            <ShieldCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
             <span>Verification Portal Active</span>
           </div>
           <p className="mt-1 text-xs text-emerald-100/80 leading-relaxed">
             {isDemoAdmin
               ? 'Author mode active: create & share Judge IDs from Author & Judge IDs.'
-              : 'Satellite passes, EXIF checks, budgets & role-gated audit lifecycle.'}
+              : 'Satellite passes, EXIF checks, intelligence graphs & role-gated audit lifecycle.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-emerald-700 bg-[#064E3B] px-3 py-2 text-sm font-medium text-white hover:bg-[#065F46] transition-colors cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-emerald-600/80 bg-[#064E3B] px-3 py-2 text-sm font-medium text-white hover:bg-[#065F46] transition-colors cursor-pointer"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span>Sign Out</span>
@@ -250,23 +250,23 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F7FAF8] text-[#092218] flex">
+    <div className="min-h-screen bg-gradient-to-b from-[#F4FBF7] via-[#F9FDFA] to-white text-[#092218] flex">
       <GlobalQueryLoadingBar />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-[#047857] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#033624] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
 
-      <aside className="hidden lg:block w-68 shrink-0 border-r border-emerald-950 bg-[#033624]">
+      <aside className="hidden lg:block w-68 shrink-0 border-r border-emerald-950 surface-sidebar-emerald">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
       {sidebarOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#033624]/60"
+            className="fixed inset-0 bg-[#033624]/60 backdrop-blur-xs"
             aria-hidden="true"
             onClick={() => setSidebarOpen(false)}
           />
@@ -277,14 +277,14 @@ export function AppShell() {
       ) : null}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 border-b border-[#DCE7E0] bg-white px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#D1FAE5] bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open workspace sidebar"
               aria-expanded={sidebarOpen}
-              className="lg:hidden rounded-[4px] border border-[#DCE7E0] p-2 text-[#092218] hover:bg-[#F7FAF8] cursor-pointer"
+              className="lg:hidden rounded-full border border-[#D1FAE5] p-2 text-[#033624] hover:bg-[#ECFDF5] cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -294,20 +294,22 @@ export function AppShell() {
                 Nigrani
               </Link>
               <ChevronRight className="h-4 w-4 text-[#435A4F] hidden sm:inline shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-[#092218] truncate">{currentTitle}</span>
+              <span className="font-semibold text-[#033624] truncate">{currentTitle}</span>
             </nav>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <LanguageSwitch />
-            <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-xs text-[#064E3B]">
+            <span className="rounded-full border border-[#A7F3D0] bg-gradient-to-r from-[#ECFDF5] to-white px-3 py-1 font-mono text-xs text-[#064E3B]">
               {user?.department || user?.role}
             </span>
           </div>
         </header>
 
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+          <div key={location.pathname} className="animate-page-enter">
+            <Outlet />
+          </div>
         </main>
 
         <footer className="border-t border-[#DCE7E0] bg-white px-4 py-4 sm:px-6 lg:px-8">

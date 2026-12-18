@@ -1036,12 +1036,12 @@ def analyze_intelligence_graph(payload: IntelligenceGraphRequest) -> dict:
         grouped_by_tier[nd["nodeType"]].append(nd)
 
     col_x = {
-        "contractor": 40,
-        "project": 360,
+        "contractor": 20,
+        "project": 350,
         "image": 720,
-        "invoice": 1020,
+        "invoice": 1090,
         "location": 720,
-        "expenditure": 1020,
+        "expenditure": 1090,
     }
     row_offsets = {
         "location": 280,

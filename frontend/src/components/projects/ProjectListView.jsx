@@ -125,16 +125,16 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-3 border border-emerald-950 bg-[#033624] text-white p-4 rounded-[4px]">
+        <div className="lg:col-span-3 border border-emerald-950 surface-sidebar-emerald text-white p-5 rounded-2xl card-lift">
           <p className="font-mono text-xs text-emerald-200">Matching Works</p>
           <p className="mt-1.5 font-display text-2xl font-bold tabular-nums">
             {summary.totalProjects}
           </p>
         </div>
-        <div className="lg:col-span-9 border border-[#DCE7E0] bg-white p-4 rounded-[4px] grid gap-4 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#DCE7E0]">
+        <div className="lg:col-span-9 border border-[#D1FAE5] surface-emerald-frost p-5 rounded-2xl grid gap-4 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D1FAE5] card-lift">
           <div className="pt-2 sm:pt-0">
             <p className="font-mono text-xs text-[#435A4F]">Sanctioned Funds</p>
-            <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#092218]">
+            <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-[#033624]">
               {formatINR(summary.totalSanctioned)}
             </p>
           </div>
@@ -153,7 +153,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
         </div>
       </div>
 
-      <div className="border border-slate-200 bg-white p-4 rounded-[4px] space-y-3">
+      <div className="border border-[#D1FAE5] bg-white p-5 rounded-2xl space-y-3 shadow-[0_12px_30px_-22px_rgba(3,54,36,0.16)]">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="md:col-span-4">
             <label htmlFor="proj-search" className="block text-xs font-medium text-slate-600">

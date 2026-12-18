@@ -752,7 +752,7 @@ function buildFallbackGraphAnalysis({
   const filteredNodes = Array.from(nodeRecords.values()).filter((nd) => connectedIds.has(nd.id));
 
   const tierOrder = ['contractor', 'project', 'image', 'invoice', 'location', 'expenditure'];
-  const colX = { contractor: 40, project: 360, image: 720, invoice: 1020, location: 720, expenditure: 1020 };
+  const colX = { contractor: 20, project: 350, image: 720, invoice: 1090, location: 720, expenditure: 1090 };
   const rowOffsets = { location: 280, expenditure: 280 };
   const colY = {};
   const positionedNodes = [];

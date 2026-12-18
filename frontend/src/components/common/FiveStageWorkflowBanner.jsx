@@ -232,7 +232,7 @@ export function FiveStageWorkflowBanner({
   const IconComp = currentStage.icon;
 
   return (
-    <section className="border border-emerald-950 bg-[#033624] text-white rounded-[4px] overflow-hidden">
+    <section className="border border-emerald-950 surface-sidebar-emerald text-white rounded-3xl overflow-hidden shadow-[0_22px_50px_-24px_rgba(3,54,36,0.35)]">
       <div className="p-6 lg:p-8 border-b border-emerald-900 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="font-mono text-xs uppercase tracking-wider text-[#6EE7B7]">
@@ -305,7 +305,7 @@ export function FiveStageWorkflowBanner({
         </div>
         <Link
           to={currentStage.ctaTo}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] bg-[#047857] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#065F46]"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full surface-emerald-pill px-6 py-2.5 text-sm font-semibold text-white transition-transform active:scale-[0.985]"
         >
           <span>{tx(currentStage.enCta, currentStage.hiCta)}</span>
         </Link>

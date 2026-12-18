@@ -110,7 +110,7 @@ function GraphEntityNode({ data, selected }) {
 
   return (
     <div
-      className={`w-[248px] rounded-[4px] border bg-white text-[#092218] transition-colors ${borderClass}`}
+      className={`w-[232px] rounded-[4px] border bg-white text-[#092218] transition-colors ${borderClass}`}
     >
       <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-[#047857]" />
       <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-[#047857]" />
@@ -248,7 +248,7 @@ export function EvidenceIntelligenceGraphPage() {
   const projectsMetaQuery = useQuery({
     queryKey: ['projects-list-for-graph'],
     queryFn: async () => {
-      const res = await api.get('/projects', { params: { limit: 100, sortBy: 'newest' } });
+      const res = await api.get('/projects', { params: { limit: 50, sortBy: 'newest' } });
       return res.data?.data?.projects || [];
     },
   });
@@ -387,14 +387,14 @@ export function EvidenceIntelligenceGraphPage() {
   return (
     <div className="space-y-6 animate-settle">
       {/* Header & Honest Analytical Guardrail */}
-      <div className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] space-y-4">
+      <div className="border border-[#D1FAE5] surface-emerald-frost p-6 rounded-2xl space-y-4 shadow-[0_14px_34px_-22px_rgba(3,54,36,0.16)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#047857]">
               <Network className="h-4 w-4" aria-hidden="true" />
               <span>Signature Audit Intelligence · Cross-Project NetworkX Engine</span>
             </div>
-            <h1 className="mt-1 font-display text-2xl font-bold text-[#092218] sm:text-3xl">
+            <h1 className="mt-1 font-editorial text-3xl font-semibold text-[#033624] sm:text-4xl">
               {tx('Evidence Intelligence Graph', 'साक्ष्य खुफिया ग्राफ़ नेटवर्क')}
             </h1>
             <p className="mt-1.5 text-sm text-[#435A4F] max-w-3xl">
@@ -406,7 +406,7 @@ export function EvidenceIntelligenceGraphPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start">
-            <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#064E3B]">
+            <span className="rounded-full border border-[#A7F3D0] bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#064E3B]">
               Engine: {graphData?.engine || 'Python + NetworkX'}
             </span>
             <button
@@ -420,7 +420,7 @@ export function EvidenceIntelligenceGraphPage() {
                 setSelectedEdge(null);
                 setSearchParams({});
               }}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#092218] hover:bg-[#F7FAF8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D1FAE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#033624] hover:bg-[#ECFDF5] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Network View</span>
@@ -501,8 +501,8 @@ export function EvidenceIntelligenceGraphPage() {
       </div>
 
       {/* Prioritized Cross-Project Suspicion Discovery (Section 6) */}
-      <section className="border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-        <div className="border-b border-[#DCE7E0] bg-[#033624] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+      <section className="border border-[#D1FAE5] bg-white rounded-2xl overflow-hidden shadow-[0_14px_34px_-22px_rgba(3,54,36,0.16)]">
+        <div className="border-b border-emerald-950 surface-sidebar-emerald px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] text-[#6EE7B7]">
               Cross-Project Suspicion Discovery · Connected Components &amp; Multi-Signal Scoring
@@ -512,13 +512,13 @@ export function EvidenceIntelligenceGraphPage() {
             </h2>
           </div>
           <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-            <span className="rounded-[3px] border border-emerald-700 bg-[#064E3B] px-2.5 py-1">
+            <span className="rounded-full border border-emerald-700 bg-[#064E3B] px-3 py-1">
               Reused Photo Groups: {summary.crossProjectReusedImageGroups ?? 0}
             </span>
-            <span className="rounded-[3px] border border-emerald-700 bg-[#064E3B] px-2.5 py-1">
+            <span className="rounded-full border border-emerald-700 bg-[#064E3B] px-3 py-1">
               Repeated Invoices: {summary.repeatedInvoiceRefs ?? 0}
             </span>
-            <span className="rounded-[3px] border border-emerald-700 bg-[#064E3B] px-2.5 py-1">
+            <span className="rounded-full border border-emerald-700 bg-[#064E3B] px-3 py-1">
               GPS Mismatches: {summary.geofenceMismatchCount ?? 0}
             </span>
           </div>
@@ -661,7 +661,7 @@ export function EvidenceIntelligenceGraphPage() {
             </div>
           </div>
 
-          <div className="h-[560px] w-full bg-[#F7FAF8]">
+          <div className="h-[600px] w-full bg-[#F7FAF8]">
             {rfNodes.length === 0 ? (
               <div className="h-full flex items-center justify-center p-6">
                 <EmptyState

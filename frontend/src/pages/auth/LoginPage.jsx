@@ -173,15 +173,15 @@ export function LoginPage() {
   const resendReady = authConfigQuery.data?.resendConfigured;
 
   return (
-    <div className="min-h-full bg-[#F7FAF8] px-4 py-10 sm:px-6 sm:py-14">
+    <div className="min-h-full surface-hero-emerald-white px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start animate-settle">
-        {/* LEFT: PURE WHITE AUTHENTICATION PANEL */}
-        <section className="border border-[#DCE7E0] bg-white p-6 rounded-[4px] sm:p-8">
+        {/* LEFT: FROSTED WHITE & EMERALD AUTHENTICATION PANEL */}
+        <section className="border border-[#D1FAE5] bg-white/95 p-6 rounded-3xl sm:p-8 shadow-[0_24px_60px_-24px_rgba(3,54,36,0.2)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs text-[#047857]">Portal Authentication</span>
             {authConfigQuery.isSuccess ? (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-0.5 font-mono text-[11px] ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[11px] ${
                   resendReady
                     ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
                     : 'border-amber-200 bg-amber-50 text-[#B45309]'
@@ -192,7 +192,7 @@ export function LoginPage() {
             ) : null}
           </div>
 
-          <div className="mt-3 flex items-center gap-4">
+          <div className="mt-4 flex items-center gap-4">
             <img
               src="/nigrani-logo.png"
               width={485}
@@ -201,7 +201,7 @@ export function LoginPage() {
               className="h-14 w-auto shrink-0 object-contain"
             />
             <div>
-              <h1 className="font-display text-2xl font-bold text-[#092218]">
+              <h1 className="font-editorial text-3xl font-semibold text-[#033624]">
                 {tx('Sign in to Nigrani', 'निगरानी पोर्टल में लॉगिन करें')}
               </h1>
               <p className="mt-1 text-sm leading-relaxed text-[#435A4F]">
@@ -424,7 +424,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#047857] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] active:scale-[0.985] disabled:opacity-60 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-full surface-emerald-pill px-5 py-3 text-sm font-semibold text-white transition-transform active:scale-[0.985] disabled:opacity-60 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -453,14 +453,14 @@ export function LoginPage() {
           </div>
         </section>
 
-        {/* RIGHT: DEEP EMERALD AUTHOR & JUDGE SHOWCASE ACCESS */}
-        <section className="border border-emerald-950 bg-[#033624] px-6 py-8 text-white rounded-[4px] sm:px-8 sm:py-9 space-y-6">
+        {/* RIGHT: DEEP EMERALD GRADIENT AUTHOR & JUDGE SHOWCASE ACCESS */}
+        <section className="border border-emerald-950 surface-sidebar-emerald px-6 py-8 text-white rounded-3xl sm:px-8 sm:py-9 space-y-6 shadow-[0_24px_56px_-24px_rgba(3,54,36,0.45)]">
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#6EE7B7]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>Hackathon Showcase · Author &amp; Judge Access</span>
             </div>
-            <h2 className="mt-3 font-display text-2xl font-bold leading-tight sm:text-3xl">
+            <h2 className="mt-3 font-editorial text-3xl font-semibold leading-tight sm:text-4xl">
               Launch Author Studio or preview Judge views
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-100/80">
@@ -470,7 +470,7 @@ export function LoginPage() {
           </div>
 
           {/* Dedicated Author ID Highlight */}
-          <div className="border border-emerald-500/50 bg-[#064E3B] p-5 rounded-[4px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="border border-emerald-400/40 bg-white/10 p-5 rounded-2xl flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-mono text-[#6EE7B7]">
                 <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -483,7 +483,7 @@ export function LoginPage() {
               type="button"
               disabled={submitting}
               onClick={() => handleDemoLogin(AUTHOR_ACCOUNT.id, true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] bg-white px-4 py-2.5 text-xs font-semibold text-[#033624] transition-colors hover:bg-emerald-50 active:scale-[0.985] disabled:opacity-50 cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#033624] transition-colors hover:bg-[#ECFDF5] active:scale-[0.985] disabled:opacity-50 cursor-pointer"
             >
               <span>Open Author Studio</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -509,7 +509,7 @@ export function LoginPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => handleDemoLogin(item.id, false)}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] border border-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#064E3B] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-emerald-500/70 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 disabled:opacity-50 cursor-pointer"
                 >
                   <span>Enter {item.role}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

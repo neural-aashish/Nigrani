@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Archivo", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", "Noto Sans Devanagari", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -13,9 +14,9 @@
   --color-emerald-500: #10B981;
   --color-emerald-400: #34D399;
   --color-emerald-tint: #ECFDF5;
-  --color-canvas: #F7FAF8;
+  --color-canvas: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-hairline: #DCE7E0;
+  --color-hairline: #D1FAE5;
   --color-ink: #092218;
   --color-ink-muted: #435A4F;
 }
@@ -31,7 +32,7 @@
   html {
     font-family: var(--font-sans);
     color: #092218;
-    background-color: #F7FAF8;
+    background-color: #FFFFFF;
     scroll-behavior: smooth;
   }
 
@@ -40,7 +41,12 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.028em;
+    letter-spacing: -0.025em;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.03em;
   }
 
   h1,
@@ -50,7 +56,8 @@
 
   html[lang='hi'] h1,
   html[lang='hi'] h2,
-  html[lang='hi'] h3 {
+  html[lang='hi'] h3,
+  html[lang='hi'] .font-editorial {
     line-height: 1.38;
     letter-spacing: -0.01em;
   }
@@ -69,10 +76,47 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Emerald & White gradient surfaces */
+.surface-hero-emerald-white {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 62%, rgba(209, 250, 229, 0.72) 0%, rgba(236, 253, 245, 0.45) 45%, #FFFFFF 82%),
+    #FFFFFF;
+}
+
+.surface-emerald-mist {
+  background: linear-gradient(135deg, #D1FAE5 0%, #ECFDF5 52%, #FFFFFF 100%);
+}
+
+.surface-emerald-frost {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F2FBF6 55%, #ECFDF5 100%);
+}
+
+.surface-emerald-soft {
+  background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 65%, #D1FAE5 100%);
+}
+
+.surface-emerald-pill {
+  background: linear-gradient(135deg, #022C1E 0%, #033624 45%, #047857 100%);
+  box-shadow: 0 10px 24px -10px rgba(3, 54, 36, 0.35);
+}
+
+.surface-emerald-pill:hover {
+  background: linear-gradient(135deg, #033624 0%, #047857 60%, #059669 100%);
+}
+
+.surface-sidebar-emerald {
+  background: linear-gradient(180deg, #022C1E 0%, #033624 48%, #064E3B 100%);
+}
+
+.surface-emerald-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 251, 246, 0.94) 100%);
+  box-shadow: 0 14px 36px -18px rgba(3, 54, 36, 0.14);
+}
+
 /* Masked hero line-by-line reveal with ascender clearance for Devanagari matras */
 @keyframes revealLineUp {
   from {
-    transform: translateY(125%);
+    transform: translateY(120%);
   }
   to {
     transform: translateY(0%);
@@ -84,27 +128,27 @@
   overflow: hidden;
   padding-top: 0.28em;
   margin-top: -0.28em;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
 .reveal-line {
   display: block;
-  animation: revealLineUp 680ms var(--ease-enter) both;
+  animation: revealLineUp 720ms var(--ease-enter) both;
 }
 
 .reveal-line-delay-1 {
-  animation-delay: 80ms;
+  animation-delay: 90ms;
 }
 
 .reveal-line-delay-2 {
-  animation-delay: 160ms;
+  animation-delay: 180ms;
 }
 
 @keyframes settleIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -117,10 +161,110 @@
 }
 
 .animate-settle-delay {
-  animation: settleIn 520ms var(--ease-enter) 150ms both;
+  animation: settleIn 560ms var(--ease-enter) 140ms both;
 }
 
-/* Hero visual optical settle (never starts at opacity 0 for crisp LCP) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 300ms var(--ease-enter) both;
+}
+
+/* Centerpiece device frame glide */
+@keyframes deviceFrameEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.device-frame-enter {
+  animation: deviceFrameEnter 850ms var(--ease-enter) 180ms both;
+}
+
+/* Orbital floating card animations (pure GPU transform/opacity) */
+@keyframes orbitCardReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes orbitFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes orbitFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-ring-slow {
+  animation: orbitSpinSlow 72s linear infinite;
+}
+
+.orbit-ring-reverse {
+  animation: orbitSpinSlow 96s linear infinite reverse;
+}
+
+.orbit-enter-1 {
+  animation: orbitCardReveal 700ms var(--ease-enter) 240ms both;
+}
+
+.orbit-enter-2 {
+  animation: orbitCardReveal 700ms var(--ease-enter) 320ms both;
+}
+
+.orbit-enter-3 {
+  animation: orbitCardReveal 700ms var(--ease-enter) 400ms both;
+}
+
+.orbit-float-a {
+  animation: orbitFloatA 6.5s ease-in-out infinite;
+}
+
+.orbit-float-b {
+  animation: orbitFloatB 7.8s ease-in-out infinite;
+}
+
+/* Hero visual optical settle */
 @keyframes heroMediaSettle {
   from {
     transform: scale(1.045);
@@ -195,7 +339,7 @@
 .skeleton-sweep {
   position: relative;
   overflow: hidden;
-  background-color: #e4ede8;
+  background-color: #e4f3eb;
 }
 
 .skeleton-sweep::after {
@@ -203,7 +347,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
   animation: skeletonSweep 1.15s var(--ease-travel) infinite;
 }
 
@@ -229,7 +373,19 @@
     transition: transform 360ms var(--ease-enter);
   }
   .group:hover .media-hover-zoom {
-    transform: scale(1.025);
+    transform: scale(1.028);
+  }
+
+  .card-lift {
+    transition:
+      transform 260ms var(--ease-enter),
+      box-shadow 260ms var(--ease-enter),
+      border-color 220ms var(--ease-ui);
+  }
+  .card-lift:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: #6EE7B7;
+    box-shadow: 0 18px 36px -20px rgba(3, 54, 36, 0.2);
   }
 }
 
@@ -241,6 +397,15 @@
   .reveal-line,
   .animate-settle,
   .animate-settle-delay,
+  .animate-page-enter,
+  .device-frame-enter,
+  .orbit-enter-1,
+  .orbit-enter-2,
+  .orbit-enter-3,
+  .orbit-float-a,
+  .orbit-float-b,
+  .orbit-ring-slow,
+  .orbit-ring-reverse,
   .hero-media-settle,
   .animate-shutter,
   .skeleton-sweep::after,
@@ -263,7 +428,8 @@
     transform: scaleX(0) !important;
   }
 
-  .parallax-media-img {
+  .parallax-media-img,
+  .card-lift:hover {
     transform: none !important;
   }
 
