@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Camera, Edit3 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Camera, Edit3, Network } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkflowBanner';
@@ -228,6 +228,15 @@ export function ProjectDetailPage({ mode = 'public' }) {
           <div className="flex flex-wrap items-center gap-2">
             {project.isDemoData ? <DemoBadge /> : null}
             <StatusBadge status={project.status} />
+            {isWorkspace && user && ['auditor', 'admin'].includes(user.role) ? (
+              <Link
+                to={`/workspace/intelligence-graph?projectId=${project.projectId}`}
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#064E3B] hover:bg-[#D1FAE5]"
+              >
+                <Network className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                <span>{tx('Inspect in Graph', 'ग्राफ़ में जांचें')}</span>
+              </Link>
+            ) : null}
             {isWorkspace && user && ['official', 'auditor', 'admin'].includes(user.role) ? (
               <button
                 type="button"

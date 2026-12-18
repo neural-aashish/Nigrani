@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Camera, KeyRound, Radar, Satellite } from 'lucide-react';
+import { ArrowRight, Camera, KeyRound, Network, Radar, Satellite } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
@@ -117,6 +117,15 @@ export function RoleDashboardPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
+          {user?.role === 'auditor' || isAdmin ? (
+            <Link
+              to="/workspace/intelligence-graph"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
+            >
+              <Network className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+              <span>{tx('Intelligence Graph', 'साक्ष्य खुफिया ग्राफ़')}</span>
+            </Link>
+          ) : null}
           {isAdmin ? (
             <Link
               to="/workspace/drones"

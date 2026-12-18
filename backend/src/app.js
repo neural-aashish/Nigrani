@@ -16,6 +16,7 @@ import directoryRoutes from './routes/directory.routes.js';
 import droneRoutes from './routes/drone.routes.js';
 import evidenceRoutes from './routes/evidence.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import intelligenceGraphRoutes from './routes/intelligenceGraph.routes.js';
 import projectRoutes from './routes/project.routes.js';
 import { AppError } from './utils/apiResponse.js';
 
@@ -59,7 +60,11 @@ export function createApp() {
   const jsonStandard = express.json({ limit: '1mb' });
   const jsonUpload = express.json({ limit: '8mb' });
   app.use((req, res, next) => {
-    if (req.path.startsWith('/api/evidence/') || req.path.startsWith('/api/projects/')) {
+    if (
+      req.path.startsWith('/api/evidence/') ||
+      req.path.startsWith('/api/projects/') ||
+      req.path.startsWith('/api/intelligence-graph/')
+    ) {
       return jsonUpload(req, res, next);
     }
     return jsonStandard(req, res, next);
@@ -71,7 +76,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api', (req, _res, next) => {
-    if (req.path === '/auth/capabilities') {
+    if (req.path === '/auth/capabilities' || req.path === '/auth/config') {
       return next();
     }
     if (mongoose.connection.readyState !== 1) {
@@ -90,6 +95,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/evidence', evidenceRoutes);
+  app.use('/api/intelligence-graph', intelligenceGraphRoutes);
   app.use('/api/complaints', complaintRoutes);
   app.use('/api/audit-actions', auditActionRoutes);
   app.use('/api/drones', droneRoutes);

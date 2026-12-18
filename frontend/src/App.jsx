@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute, PublicOnlyRoute } from './components/auth/ProtectedRoute';
+import { LoadingState } from './components/common/StateBlocks';
 import { AppShell } from './components/layout/AppShell';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AuthProvider } from './context/AuthContext';
@@ -23,6 +25,12 @@ import { ProjectsListPage } from './pages/projects/ProjectsListPage';
 import { SatelliteEvidencePage } from './pages/evidence/SatelliteEvidencePage';
 import { AdminDemoUsersPage } from './pages/admin/AdminDemoUsersPage';
 import { LandingPage } from './pages/public/LandingPage';
+
+const EvidenceIntelligenceGraphPage = lazy(() =>
+  import('./pages/intelligence/EvidenceIntelligenceGraphPage').then((mod) => ({
+    default: mod.EvidenceIntelligenceGraphPage,
+  }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +126,19 @@ export default function App() {
               <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                 <Route element={<AppShell />}>
                   <Route path="/workspace/drones" element={<DroneProvidersPage mode="workspace" />} />
+                </Route>
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['auditor', 'admin']} />}>
+                <Route element={<AppShell />}>
+                  <Route
+                    path="/workspace/intelligence-graph"
+                    element={
+                      <Suspense fallback={<LoadingState label="Loading Evidence Intelligence Graph..." />}>
+                        <EvidenceIntelligenceGraphPage />
+                      </Suspense>
+                    }
+                  />
                 </Route>
               </Route>
 

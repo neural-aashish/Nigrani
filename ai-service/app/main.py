@@ -17,6 +17,13 @@ from PIL import ExifTags, Image
 from pydantic import BaseModel, Field
 from sklearn.metrics.pairwise import cosine_similarity
 
+from app.intelligence_graph import (
+    ExtractInvoiceRequest,
+    IntelligenceGraphRequest,
+    analyze_intelligence_graph,
+    extract_invoice_metadata,
+)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -288,6 +295,8 @@ def health_check():
         "pillow": _package_status("pillow", "PIL"),
         "imagehash": _package_status("ImageHash", "imagehash"),
         "scikit_learn": _package_status("scikit-learn", "sklearn"),
+        "networkx": _package_status("networkx", "networkx"),
+        "pypdf": _package_status("pypdf", "pypdf"),
     }
     all_ready = all(lib["available"] for lib in libraries.values())
 
@@ -409,3 +418,15 @@ def verify_evidence(payload: VerifyEvidenceRequest):
         "beforeAfterComparison": before_after,
         "findings": findings,
     }
+
+
+@app.post("/analyze-intelligence-graph", dependencies=[Depends(verify_service_key)])
+def analyze_graph(payload: IntelligenceGraphRequest):
+    """Analyze cross-project photo similarity, repeated invoices, location drift, and contractor chains via NetworkX."""
+    return analyze_intelligence_graph(payload)
+
+
+@app.post("/extract-invoice", dependencies=[Depends(verify_service_key)])
+def extract_invoice(payload: ExtractInvoiceRequest):
+    """Extract invoice numbers, GSTINs, dates, and rupee totals from PDF/text documents."""
+    return extract_invoice_metadata(payload)

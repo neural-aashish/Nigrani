@@ -496,17 +496,107 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       updatedBy: owner._id,
     };
 
+    const DEMO_SUPPORTING_DOCS = {
+      'NGR-RJ-2026-0001': [
+        {
+          title: 'Chainage 0+900 Link Road Measurement Book',
+          documentType: 'Measurement Book',
+          referenceNumber: 'MB-RJ-2026-0001',
+          notes: 'Verified concrete batching register and slab thickness check.',
+        },
+      ],
+      'NGR-RJ-2026-0002': [
+        {
+          title: 'Ward 4 Stormwater Final Contractor Invoice',
+          documentType: 'Tax Invoice',
+          referenceNumber: 'INV-RJ-2026-0002',
+          notes: 'Full GST bill verified against 100% completion MB.',
+        },
+      ],
+      'NGR-RJ-2026-0003': [
+        {
+          title: 'Overhead Tank Staging & RCC Formwork Invoice #3',
+          documentType: 'Tax Invoice',
+          referenceNumber: 'INV-RJ-2026-1045',
+          notes: 'Claimed Rs. 12,40,000 for staging columns and shuttering hire.',
+        },
+      ],
+      'NGR-RJ-2026-0004': [
+        {
+          title: 'Science Wing Roof Slab Structural Certification',
+          documentType: 'Measurement Book',
+          referenceNumber: 'MB-RJ-2026-0004',
+          notes: 'Samagra Shiksha Junior Engineer inspection MB.',
+        },
+      ],
+      'NGR-RJ-2026-0008': [
+        {
+          title: 'Tijara Rising Main HDPE Trenching Bill #1',
+          documentType: 'Tax Invoice',
+          referenceNumber: 'INV-RJ-2026-0812',
+          notes: 'Initial mobilization and HDPE pipe delivery voucher.',
+        },
+      ],
+      'NGR-RJ-2026-0009': [
+        {
+          title: 'Muhana Box Culvert Final Settlement Voucher',
+          documentType: 'Tax Invoice',
+          referenceNumber: 'INV-RJ-2026-0009',
+          notes: 'Final settlement approved subject to audit sign-off.',
+        },
+      ],
+      'NGR-RJ-2026-0012': [
+        {
+          title: 'Neem Ka Thana Boundary Wall Mason Register',
+          documentType: 'Measurement Book',
+          referenceNumber: 'INV-RJ-2026-1204',
+          notes: 'Work order baseline bill before site commencement.',
+        },
+      ],
+      'NGR-RJ-2026-0013': [
+        {
+          title: 'Satlana Weir Desilting Quantity Sheet',
+          documentType: 'Measurement Book',
+          referenceNumber: 'MB-RJ-2026-0013',
+          notes: 'Verified post-desilting earthwork volume measurement.',
+        },
+      ],
+      'NGR-RJ-2026-0014': [
+        {
+          title: 'Wellness Clinic Diagnostic Block Civil Invoice',
+          documentType: 'Tax Invoice',
+          referenceNumber: 'INV-RJ-2026-1045',
+          notes: 'Claimed Rs. 6,40,000 masonry/formwork invoice under reference INV-RJ-2026-1045.',
+        },
+      ],
+    };
+
+    const seedDocs = DEMO_SUPPORTING_DOCS[item.projectId] || [];
+
     let projectDoc;
     if (existing) {
+      const updateOps = { $set: docPayload };
+      if (!existing.supportingDocuments?.length && seedDocs.length > 0) {
+        updateOps.$set.supportingDocuments = seedDocs.map((doc) => ({
+          ...doc,
+          uploadedBy: owner._id,
+          uploadedAt: new Date(item.startDate),
+        }));
+      }
       projectDoc = await Project.findByIdAndUpdate(
         existing._id,
-        { $set: docPayload },
+        updateOps,
         { new: true }
       );
       updated += 1;
     } else {
       projectDoc = await Project.create({
         ...docPayload,
+        supportingDocuments: seedDocs.map((doc) => ({
+          ...doc,
+          uploadedBy: owner._id,
+          uploadedAt: new Date(item.startDate),
+        })),
         statusHistory: history,
       });
       created += 1;
@@ -705,6 +795,60 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       sha256: '6a41b8e20f99c72110a5e4c2198fb003421bc987a2204f1e6a41b8e20f99c721',
       pHash: 'b18f74e209c6d312',
     },
+    'NGR-RJ-2026-0014': {
+      title: 'Bhiwadi–Tijara Clinic · Reused Staging Photo & Coordinate Drift',
+      stage: 'During',
+      beforeImageUrl: '/evidence/sat-school-before.jpg',
+      afterImageUrl: '/evidence/sat-tank-incomplete.jpg',
+      fieldImageUrl: '/evidence/field-tank-staging.jpg',
+      beforeDate: '2026-02-12T05:10:00Z',
+      afterDate: '2026-12-14T05:25:00Z',
+      fieldDate: '2026-12-15T11:18:00+05:30',
+      latOffset: 0.00105,
+      lngOffset: 0.00084,
+      gpsDriftMeters: 142.8,
+      bearing: 198,
+      changeScore: 41,
+      ssim: 0.56,
+      verdict: 'Duplicate Detected',
+      duplicateMatchFound: true,
+      matchedProjectId: 'NGR-RJ-2026-0003',
+      similarityPct: 100,
+      reviewStatus: 'Flagged',
+      reviewNote: 'Submitted photograph matches NGR-RJ-2026-0003 Sikar staging image and shows +142.8 m GPS drift.',
+      aiNote: 'Flagged: exact perceptual match (pHash e4f1ce1a906b19f8) with Danta Ramgarh Tank and 77.8% budget spend vs 48% progress.',
+      polygon: [[30, 34], [66, 34], [66, 68], [30, 68]],
+      pin: [50, 50],
+      sha256: '452c90b7d1128ae4e7a002c6c5f9b4d09811ee4320f9b111452c90b7d112912e',
+      pHash: 'e4f1ce1a906b19f8',
+    },
+    'NGR-RJ-2026-0008': {
+      title: 'Tijara Rising Main · Recompressed Site Photo Check',
+      stage: 'During',
+      beforeImageUrl: '/evidence/sat-school-before.jpg',
+      afterImageUrl: '/evidence/sat-tank-incomplete.jpg',
+      fieldImageUrl: '/evidence/field-tank-staging.jpg',
+      beforeDate: '2026-09-12T05:10:00Z',
+      afterDate: '2026-12-15T05:30:00Z',
+      fieldDate: '2026-12-15T15:40:00+05:30',
+      latOffset: 0.00008,
+      lngOffset: 0.00006,
+      gpsDriftMeters: 10.6,
+      bearing: 95,
+      changeScore: 44,
+      ssim: 0.62,
+      verdict: 'Duplicate Detected',
+      duplicateMatchFound: true,
+      matchedProjectId: 'NGR-RJ-2026-0014',
+      similarityPct: 98.4,
+      reviewStatus: 'Unreviewed',
+      reviewNote: '',
+      aiNote: 'Recompressed copy visually matches staging photograph submitted on Alwar & Sikar works (98.4% pHash similarity, Hamming distance 1).',
+      polygon: [[28, 32], [68, 32], [68, 70], [28, 70]],
+      pin: [49, 49],
+      sha256: '8821d3e9f0124ca7b60091e3a1f7c4200911ad7420e8c2298821d3e9f0124b9c',
+      pHash: 'e4f1ce1a906b19fa',
+    },
   };
 
   for (const [projCode, spec] of Object.entries(EVIDENCE_BLUEPRINTS)) {
@@ -753,7 +897,9 @@ export async function seedPhase2({ manageConnection = true } = {}) {
           aiScreening: {
             verdict: spec.verdict,
             ssimScore: spec.ssim,
-            duplicateMatchFound: false,
+            duplicateMatchFound: Boolean(spec.duplicateMatchFound),
+            matchedProjectId: spec.matchedProjectId || '',
+            similarityPct: spec.similarityPct || 0,
             notes: spec.aiNote,
           },
           auditorReview: {

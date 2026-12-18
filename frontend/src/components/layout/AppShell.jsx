@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Network,
   Radar,
   Satellite,
   ShieldCheck,
@@ -36,6 +37,7 @@ const ROUTE_TITLES = {
   '/workspace/projects': 'Infrastructure Project Registry',
   '/workspace/projects/new': 'Register Infrastructure Project',
   '/workspace/evidence': 'Satellite, GIS & AI Photo Verify',
+  '/workspace/intelligence-graph': 'Evidence Intelligence Graph',
   '/workspace/drones': 'Drone Survey Connect',
   '/workspace/directory': 'Panchayats & Contractors',
   '/profile': 'Profile & Active Sessions',
@@ -79,6 +81,15 @@ export function AppShell() {
             label: tx('Satellite & Geo-Evidence', 'सैटेलाइट व भू-साक्ष्य'),
             to: '/workspace/evidence',
             icon: Satellite,
+          },
+        ]
+      : []),
+    ...(user?.role === 'auditor' || user?.role === 'admin'
+      ? [
+          {
+            label: tx('Evidence Intelligence Graph', 'साक्ष्य खुफिया ग्राफ़'),
+            to: '/workspace/intelligence-graph',
+            icon: Network,
           },
         ]
       : []),
