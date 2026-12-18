@@ -54,6 +54,9 @@ export function RoleDashboardPage() {
   const isDemoAdmin = isAdmin && Boolean(user?.isDemoAccount);
   const [showPhotoUpload, setShowPhotoUpload] = useState(false);
   const [selectedWorkId, setSelectedWorkId] = useState(null);
+  const [deskTab, setDeskTab] = useState(
+    ['auditor', 'admin'].includes(user?.role) ? 'priority' : 'clarifications'
+  );
 
   const overviewQuery = useQuery({
     queryKey: ['dashboard-overview', user?._id],
@@ -328,35 +331,35 @@ export function RoleDashboardPage() {
       {isAdmin || isOfficial ? (
         <section
           id={isOfficial ? 'official-progress-showcase' : 'admin-photo-showcase'}
-          className="border border-[#A7F3D0] bg-white rounded-[4px] overflow-hidden"
+          className="rounded-2xl border border-[#D1FAE5] bg-white overflow-hidden shadow-[0_12px_30px_-24px_rgba(3,54,36,0.14)]"
         >
-          <div className="border-b border-[#DCE7E0] bg-[#ECFDF5]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="border-b border-[#E6F4EC] px-6 py-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#047857]">
+              <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#033624]">
                 {isOfficial
-                  ? tx('Work Progress Tracker & Field Photographs', 'कार्य प्रगति ट्रैकर व साइट फ़ोटो')
-                  : tx('Progress Evidence Showcase & AI Verification', 'कार्य प्रगति फ़ोटो प्रदर्शन व AI सत्यापन')}
-              </span>
-              <h2 className="mt-0.5 font-display text-lg font-bold text-[#092218]">
+                  ? tx('Field Progress & Site Photographs', 'साइट प्रगति व निरीक्षण फ़ोटो')
+                  : tx('Site Progress Photographs', 'परियोजना प्रगति फ़ोटो पंजिका')}
+              </h2>
+              <p className="mt-1 text-sm text-[#435A4F]">
                 {isOfficial
                   ? tx(
-                      'Upload work completion progress (%) with site photographs',
-                      'प्रगति ट्रैक करने हेतु साइट फ़ोटो के साथ कार्य प्रतिशत अपलोड करें'
+                      'Attach current site photographs along with completion estimates for field verification.',
+                      'सत्यापन हेतु वर्तमान कार्य प्रतिशत के साथ साइट की फ़ोटो संलग्न करें।'
                     )
                   : tx(
-                      'Upload site photographs to document physical project progress',
-                      'परियोजना की वास्तविक प्रगति दिखाने के लिए साइट फ़ोटो अपलोड करें'
+                      'Recent field photography linked to physical completion records across districts.',
+                      'विभिन्न जिलों की परियोजनाओं से जुड़ी नवीनतम साइट प्रगति फ़ोटो।'
                     )}
-              </h2>
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => setShowPhotoUpload((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#065F46] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#033624] px-4 py-2 text-xs font-semibold text-white hover:bg-[#064E3B] transition-colors cursor-pointer"
               >
-                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <Camera className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
                 <span>
                   {showPhotoUpload
                     ? tx('Hide Upload Form', 'अपलोड फ़ॉर्म बंद करें')
@@ -365,20 +368,20 @@ export function RoleDashboardPage() {
               </button>
               <Link
                 to="/workspace/evidence"
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DCE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#092218] hover:bg-[#F7FAF8]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#033624] transition-colors"
               >
-                <Satellite className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
                 <span>
                   {isOfficial
-                    ? tx('Full Progress Log', 'पूर्ण प्रगति लॉग')
-                    : tx('Full Photo Inspector', 'पूर्ण फ़ोटो निरीक्षक')}
+                    ? tx('Open Full Progress Log', 'पूर्ण प्रगति लॉग देखें')
+                    : tx('Open Photo Inspector', 'पूर्ण फ़ोटो निरीक्षक')}
                 </span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
           {showPhotoUpload ? (
-            <div className="border-b border-[#DCE7E0] bg-[#F7FAF8] p-5">
+            <div className="border-b border-[#E6F4EC] bg-[#eff0ea]/60 p-6">
               {isOfficial ? (
                 <OfficialProgressUploadCard
                   onSaved={() => {
@@ -397,7 +400,7 @@ export function RoleDashboardPage() {
             </div>
           ) : null}
 
-          <div className="p-5">
+          <div className="p-6">
             {progressEvidenceQuery.isLoading ? (
               <LoadingState label={tx('Loading progress photos...', 'प्रगति फ़ोटो लोड हो रही हैं...')} />
             ) : (progressEvidenceQuery.data || []).length === 0 ? (
@@ -409,57 +412,42 @@ export function RoleDashboardPage() {
                 )}
               />
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {(progressEvidenceQuery.data || []).slice(0, 6).map((item) => {
                   const prog = item.projectInfo?.physicalProgress ?? 0;
                   return (
                     <Link
                       key={item._id}
                       to={`/workspace/projects/${item.projectId}?tab=evidence`}
-                      className="group border border-[#DCE7E0] bg-[#F7FAF8] rounded-[4px] overflow-hidden hover:border-[#047857] transition-colors flex flex-col justify-between"
+                      className="group rounded-xl border border-[#E3ECE6] bg-[#eff0ea]/40 overflow-hidden hover:border-[#047857] transition-colors flex flex-col justify-between"
                     >
-                      <div className="relative aspect-[16/10] bg-[#033624] overflow-hidden">
+                      <div className="aspect-[16/10] bg-[#033624] overflow-hidden">
                         <img
                           src={item.fieldPhoto?.imageUrl || item.satellitePass?.afterImageUrl}
                           alt={item.title}
+                          width={400}
+                          height={250}
                           className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                         />
-                        <span className="absolute top-2.5 left-2.5 rounded-[3px] bg-[#033624]/90 border border-emerald-700 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
-                          {item.stage}
-                        </span>
                       </div>
-                      <div className="p-3.5 space-y-2 bg-white flex-1 flex flex-col justify-between">
+                      <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#047857]">
-                              {item.projectId}
-                            </span>
-                            {isOfficial ? (
-                              <span className="font-mono text-[11px] font-semibold text-[#064E3B] rounded-[3px] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5">
-                                {item.stage}
-                              </span>
-                            ) : (
-                              <StatusBadge status={item.aiScreening?.verdict || 'Pending Review'} />
-                            )}
+                          <div className="flex items-center justify-between gap-2 text-xs text-[#435A4F]">
+                            <span>{item.stage} stage</span>
+                            <span className="font-semibold text-[#047857] tabular-nums">{prog}% built</span>
                           </div>
-                          <p className="mt-1 text-sm font-semibold text-[#092218] line-clamp-1">
+                          <p className="mt-1.5 text-sm font-semibold text-[#033624] line-clamp-1">
                             {item.title}
                           </p>
-                          <p className="text-xs text-[#435A4F] line-clamp-1">
+                          <p className="mt-0.5 text-xs text-[#435A4F] line-clamp-1">
                             {item.projectInfo?.name || 'Registered Work'}
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-[#DCE7E0]">
-                          <div className="flex items-center justify-between text-[11px] font-mono text-[#435A4F] mb-1">
-                            <span>{tx('Project Progress', 'परियोजना प्रगति')}</span>
-                            <span className="font-semibold text-[#047857]">{prog}%</span>
-                          </div>
-                          <div className="h-1.5 w-full bg-[#DCE7E0] rounded-[2px] overflow-hidden">
-                            <div
-                              className="h-full bg-[#047857]"
-                              style={{ width: `${Math.min(100, Math.max(0, prog))}%` }}
-                            />
-                          </div>
+                        <div className="h-1 w-full bg-[#DCE7E0] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-[#047857]"
+                            style={{ width: `${Math.min(100, Math.max(0, prog))}%` }}
+                          />
                         </div>
                       </div>
                     </Link>
@@ -471,146 +459,235 @@ export function RoleDashboardPage() {
         </section>
       ) : null}
 
-      {['auditor', 'admin'].includes(user?.role) && (overview?.highRiskQueue || []).length > 0 ? (
-        <section className="bento-rise border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F9FDFB] to-[#ECFDF5]/60 rounded-2xl overflow-hidden shadow-[0_12px_30px_-22px_rgba(3,54,36,0.16)]">
-          <div className="border-b border-[#D1FAE5] bg-white/90 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="font-mono text-[11px] font-semibold text-[#047857]">
-                {tx(
-                  'Stage 4 to Stage 5 · Priority Inspection & Accountability Queue',
-                  'चरण 4 से चरण 5 · प्राथमिकता ऑडिट व कार्रवाई कतार'
-                )}
-              </span>
-              <h2 className="font-editorial text-xl font-semibold text-[#033624]">
-                {tx(
-                  'Flagged & High-Risk Works Ranked by Risk Score',
-                  'जोखिम स्कोर के आधार पर चिन्हित व उच्च जोखिम परियोजनाएं'
-                )}
-              </h2>
-            </div>
-            <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 font-mono text-xs font-semibold text-[#064E3B]">
-              {overview.highRiskQueue.length} {tx('works flagged', 'कार्य समीक्षा में')}
-            </span>
-          </div>
-          <div className="divide-y divide-[#E6F4EC]">
-            {overview.highRiskQueue.slice(0, 5).map((item) => (
-              <div
-                key={item.projectId}
-                className="px-6 py-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between hover:bg-[#ECFDF5]/45 transition-colors"
-              >
-                <div className="space-y-0.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#047857]">{item.projectId}</span>
-                    <StatusBadge status={item.status} />
-                    <span
-                      className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded-[3px] border ${
-                        item.riskAssessment.riskScore >= 75
-                          ? 'border-red-300 bg-red-50 text-[#991B1B]'
-                          : 'border-amber-300 bg-amber-50 text-[#92400E]'
-                      }`}
-                    >
-                      Risk {item.riskAssessment.riskScore}/100 ({item.riskAssessment.riskLevel})
-                    </span>
-                  </div>
-                  <p className="text-sm font-semibold text-[#092218] truncate">{item.name}</p>
-                  <p className="font-mono text-[11px] text-[#435A4F]">
-                    {item.district} · {item.riskAssessment.rulesTriggeredCount} rules triggered ·{' '}
-                    {item.riskAssessment.openComplaintsCount} open complaints ·{' '}
-                    {item.riskAssessment.openActionsCount} actions
-                  </p>
-                </div>
-                <Link
-                  to={`/workspace/projects/${item.projectId}?tab=audit-act`}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#065F46]"
-                >
-                  <span>{tx('Audit & Take Action', 'जांचें व कार्रवाई करें')}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
       {user?.role !== 'citizen' &&
-      ((overview?.pendingClarifications || []).length > 0 ||
+      ((['auditor', 'admin'].includes(user?.role) && (overview?.highRiskQueue || []).length > 0) ||
+        (overview?.pendingClarifications || []).length > 0 ||
         (overview?.openComplaints || []).length > 0) ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-6 border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-            <div className="border-b border-[#DCE7E0] px-5 py-3.5 flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#092218]">
-                {tx('Open Auditor Clarifications & Orders', 'लंबित ऑडिटर स्पष्टीकरण व आदेश')}
-              </h2>
-              <span className="font-mono text-xs text-[#047857]">
-                {(overview?.pendingClarifications || []).length} open
-              </span>
-            </div>
-            {(overview?.pendingClarifications || []).length === 0 ? (
-              <div className="p-4 text-xs text-[#435A4F]">
-                {tx('No open clarification requests.', 'कोई लंबित स्पष्टीकरण नहीं।')}
-              </div>
-            ) : (
-              <div className="divide-y divide-[#DCE7E0]">
-                {overview.pendingClarifications.slice(0, 4).map((act) => (
-                  <Link
-                    key={act.actionId}
-                    to={`/workspace/projects/${act.projectId}?tab=audit-act`}
-                    className="block px-5 py-3 hover:bg-[#F7FAF8]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#047857]">
-                        {act.actionId} · {act.projectId}
-                      </span>
-                      <StatusBadge status={act.status} />
-                    </div>
-                    <p className="mt-1 text-xs font-semibold text-[#092218]">{act.summary}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
+        <section
+          aria-label={tx('Inspection Desk & Field Correspondence', 'जांच एवं पत्राचार पंजिका')}
+          className="rounded-2xl border border-[#D1FAE5] bg-white overflow-hidden shadow-[0_12px_30px_-24px_rgba(3,54,36,0.14)]"
+        >
+          {(() => {
+            const isAuditRole = ['auditor', 'admin'].includes(user?.role);
+            const highRiskItems = overview?.highRiskQueue || [];
+            const clarificationItems = overview?.pendingClarifications || [];
+            const complaintItems = overview?.openComplaints || [];
 
-          <section className="lg:col-span-6 border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-            <div className="border-b border-[#DCE7E0] px-5 py-3.5 flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#092218]">
-                {tx('Active Citizen Complaints', 'सक्रिय नागरिक शिकायतें')}
-              </h2>
-              <span className="font-mono text-xs text-[#B45309]">
-                {(overview?.openComplaints || []).length} active
-              </span>
-            </div>
-            {(overview?.openComplaints || []).length === 0 ? (
-              <div className="p-4 text-xs text-[#435A4F]">
-                {tx('No active citizen complaints.', 'कोई सक्रिय नागरिक शिकायत नहीं।')}
-              </div>
-            ) : (
-              <div className="divide-y divide-[#DCE7E0]">
-                {overview.openComplaints.slice(0, 4).map((cmp) => (
-                  <Link
-                    key={cmp.complaintId}
-                    to={`/workspace/projects/${cmp.projectId}?tab=audit-act`}
-                    className="block px-5 py-3 hover:bg-[#F7FAF8]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#092218]">
-                        {cmp.complaintId} · {cmp.projectId}
-                      </span>
-                      <StatusBadge status={cmp.status} />
+            const availableTabs = [
+              ...(isAuditRole && highRiskItems.length > 0
+                ? [{ id: 'priority', label: tx(`Priority Inspections (${highRiskItems.length})`, `प्राथमिकता जांच (${highRiskItems.length})`) }]
+                : []),
+              {
+                id: 'clarifications',
+                label: tx(
+                  `${isAuditRole ? 'Auditor Orders' : 'Clarification Notices'} (${clarificationItems.length})`,
+                  `स्पष्टीकरण व आदेश (${clarificationItems.length})`
+                ),
+              },
+              {
+                id: 'complaints',
+                label: tx(
+                  `Citizen Reports (${complaintItems.length})`,
+                  `नागरिक शिकायतें (${complaintItems.length})`
+                ),
+              },
+            ];
+
+            const activeTab = availableTabs.some((t) => t.id === deskTab)
+              ? deskTab
+              : availableTabs[0]?.id || 'clarifications';
+
+            return (
+              <>
+                <div className="border-b border-[#E6F4EC] px-6 pt-5 pb-0 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="pb-4">
+                    <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#033624]">
+                      {isAuditRole
+                        ? tx('Field Inspection & Accountability Notes', 'क्षेत्रीय जांच व जवाबदेही पंजिका')
+                        : tx('District Correspondence & Citizen Notices', 'विभागीय स्पष्टीकरण व नागरिक सूचनाएं')}
+                    </h2>
+                    <p className="mt-1 text-sm text-[#435A4F]">
+                      {isAuditRole
+                        ? tx(
+                            'Open an item below to review ground evidence, financial entries, or formal instructions.',
+                            'स्थलीय साक्ष्य, व्यय विवरण या जारी आदेश देखने के लिए नीचे किसी भी विषय को खोलें।'
+                          )
+                        : tx(
+                            'Review clarification queries requested by auditors and citizen issues reported in your jurisdiction.',
+                            'ऑडिटर द्वारा माँगे गए स्पष्टीकरण और नागरिकों की दर्ज समस्याओं की स्थिति देखें।'
+                          )}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-6 border-t lg:border-t-0 border-[#E6F4EC] pt-3 lg:pt-0">
+                    {availableTabs.map((tab) => {
+                      const selected = tab.id === activeTab;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setDeskTab(tab.id)}
+                          className={`pb-3.5 text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                            selected
+                              ? 'border-[#033624] text-[#033624] font-semibold'
+                              : 'border-transparent text-[#435A4F] hover:text-[#033624]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {activeTab === 'priority' ? (
+                  <div className="divide-y divide-[#E6F4EC]">
+                    {highRiskItems.slice(0, 6).map((item) => {
+                      const critical = item.riskAssessment.riskScore >= 75;
+                      return (
+                        <Link
+                          key={item.projectId}
+                          to={`/workspace/projects/${item.projectId}?tab=audit-act`}
+                          className="group px-6 py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#eff0ea]/50 transition-colors"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#435A4F]">
+                              <span className="inline-flex items-center gap-1.5 font-medium text-[#033624]">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    critical ? 'bg-red-600' : 'bg-amber-600'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  Risk {item.riskAssessment.riskScore}/100 ({item.riskAssessment.riskLevel})
+                                </span>
+                              </span>
+                              <span>·</span>
+                              <span>{item.district}</span>
+                              <span>·</span>
+                              <span>{item.status}</span>
+                            </div>
+                            <p className="text-[15px] font-semibold text-[#033624] truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-[#435A4F]">
+                              {item.riskAssessment.rulesTriggeredCount} verification findings
+                              {item.riskAssessment.openComplaintsCount > 0
+                                ? ` and ${item.riskAssessment.openComplaintsCount} resident complaint${
+                                    item.riskAssessment.openComplaintsCount > 1 ? 's' : ''
+                                  }`
+                                : ''}{' '}
+                              pending review ({item.projectId})
+                            </p>
+                          </div>
+
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#047857] group-hover:text-[#033624]">
+                            <span>{tx('Review File', 'फ़ाइल देखें')}</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : activeTab === 'clarifications' ? (
+                  clarificationItems.length === 0 ? (
+                    <div className="p-6 text-sm text-[#435A4F]">
+                      {tx('All auditor clarifications have been addressed.', 'सभी ऑडिटर स्पष्टीकरण पूर्ण हो चुके हैं।')}
                     </div>
-                    <p className="mt-1 text-xs text-[#435A4F] line-clamp-1">{cmp.description}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+                  ) : (
+                    <div className="divide-y divide-[#E6F4EC]">
+                      {clarificationItems.slice(0, 6).map((act) => (
+                        <Link
+                          key={act.actionId}
+                          to={`/workspace/projects/${act.projectId}?tab=audit-act`}
+                          className="group px-6 py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#eff0ea]/50 transition-colors"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <p className="text-[15px] font-semibold text-[#033624]">
+                              {act.summary}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#435A4F]">
+                              <span className="inline-flex items-center gap-1.5 font-medium text-[#064E3B]">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    act.status === 'Open' ? 'bg-amber-600' : 'bg-[#059669]'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <span>{act.status}</span>
+                              </span>
+                              <span>·</span>
+                              <span>Work File {act.projectId}</span>
+                              <span>·</span>
+                              <span>Notice Ref {act.actionId}</span>
+                            </div>
+                          </div>
+
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#047857] group-hover:text-[#033624]">
+                            <span>{tx('Respond in File', 'फ़ाइल में उत्तर दें')}</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )
+                ) : complaintItems.length === 0 ? (
+                  <div className="p-6 text-sm text-[#435A4F]">
+                    {tx('No open citizen reports at this time.', 'वर्तमान में कोई खुली नागरिक शिकायत नहीं है।')}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#E6F4EC]">
+                    {complaintItems.slice(0, 6).map((cmp) => (
+                      <Link
+                        key={cmp.complaintId}
+                        to={`/workspace/projects/${cmp.projectId}?tab=audit-act`}
+                        className="group px-6 py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#eff0ea]/50 transition-colors"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <p className="text-[15px] font-semibold text-[#033624] line-clamp-1">
+                            {cmp.description}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#435A4F]">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[#064E3B]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
+                              <span>{cmp.status}</span>
+                            </span>
+                            <span>·</span>
+                            <span>Work File {cmp.projectId}</span>
+                            <span>·</span>
+                            <span>Complaint {cmp.complaintId}</span>
+                          </div>
+                        </div>
+
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#047857] group-hover:text-[#033624]">
+                          <span>{tx('View Report', 'विवरण देखें')}</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </section>
       ) : null}
 
       {isAdmin && adminData ? (
         <div className="grid gap-6 lg:grid-cols-12">
           <section className="lg:col-span-5 border border-[#D1FAE5] bg-white rounded-2xl overflow-hidden card-lift">
             <div className="border-b border-[#D1FAE5] px-5 py-4 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#033624]">
+              <h2 className="font-editorial text-lg font-semibold text-[#033624]">
                 Accounts by Role
               </h2>
               <Link
@@ -623,8 +700,8 @@ export function RoleDashboardPage() {
             <div className="divide-y divide-[#E6F4EC]">
               {Object.entries(adminData.roleBreakdown).map(([roleKey, count]) => (
                 <div key={roleKey} className="px-5 py-3.5 flex items-center justify-between">
-                  <RoleBadge role={roleKey} />
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#033624]">
+                  <span className="text-sm font-medium capitalize text-[#033624]">{roleKey}</span>
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#047857]">
                     {count}
                   </span>
                 </div>
@@ -632,9 +709,9 @@ export function RoleDashboardPage() {
             </div>
           </section>
 
-          <section className="lg:col-span-7 border border-[#D1FAE5] bg-gradient-to-br from-white to-[#ECFDF5]/50 rounded-2xl overflow-hidden card-lift">
+          <section className="lg:col-span-7 border border-[#D1FAE5] bg-white rounded-2xl overflow-hidden card-lift">
             <div className="border-b border-[#D1FAE5] px-5 py-4 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#033624]">
+              <h2 className="font-editorial text-lg font-semibold text-[#033624]">
                 {isDemoAdmin ? 'Scoped Access Telemetry' : 'Pending Approval Queue'}
               </h2>
               {!isDemoAdmin ? (
@@ -642,7 +719,7 @@ export function RoleDashboardPage() {
                   Review All
                 </Link>
               ) : (
-                <span className="font-mono text-xs text-[#047857]">
+                <span className="text-xs font-medium text-[#047857]">
                   {adminData.counts.activeSessions} active sessions
                 </span>
               )}
@@ -650,9 +727,9 @@ export function RoleDashboardPage() {
             {isDemoAdmin ? (
               <div className="p-5 space-y-3 text-sm text-[#435A4F]">
                 <p>
-                  You are signed in with a scoped administrator access ID (
-                  <code className="font-mono text-xs text-[#064E3B]">{user?.demoAccessId}</code>).
-                  Live user approval tables are isolated to provisioned administrators; use{' '}
+                  Signed in with scoped administrator Access ID{' '}
+                  <code className="font-mono text-xs text-[#064E3B]">{user?.demoAccessId}</code>.
+                  Use{' '}
                   <Link to="/admin/demo-users" className="font-semibold text-[#047857] underline">
                     Access ID Studio
                   </Link>{' '}
@@ -677,17 +754,19 @@ export function RoleDashboardPage() {
                       <p className="text-sm font-semibold text-[#092218] truncate">
                         {pendingUser.name}
                       </p>
-                      <p className="font-mono text-xs text-[#435A4F] truncate">
+                      <p className="text-xs text-[#435A4F] truncate">
                         {pendingUser.email} · {pendingUser.department || 'No department'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <RoleBadge role={pendingUser.role} />
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-xs font-medium capitalize text-[#047857]">
+                        {pendingUser.role}
+                      </span>
                       <Link
                         to="/admin/users"
-                        className="rounded-[4px] border border-[#DCE7E0] px-2.5 py-1 text-xs font-medium text-[#092218] hover:bg-[#F7FAF8]"
+                        className="text-xs font-semibold text-[#033624] hover:underline"
                       >
-                        Review
+                        Review →
                       </Link>
                     </div>
                   </div>
@@ -697,60 +776,20 @@ export function RoleDashboardPage() {
           </section>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <section className="bento-rise bento-delay-1 card-lift lg:col-span-5 border border-[#D1FAE5] bg-gradient-to-br from-white to-[#ECFDF5]/60 p-6 rounded-2xl space-y-4">
-            <h2 className="font-editorial text-lg font-semibold text-[#033624]">
-              Jurisdiction &amp; Identity Record
-            </h2>
-            <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
-                <dt className="text-[#435A4F]">{user?.demoAccessId ? 'Access ID' : 'Email'}</dt>
-                <dd className="font-mono text-xs text-[#033624]">
-                  {user?.demoAccessId || user?.email}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
-                <dt className="text-[#435A4F]">Email Verification</dt>
-                <dd className="font-mono text-xs text-[#047857]">
-                  {user?.emailVerified ? 'Verified' : 'Unverified'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
-                <dt className="text-[#435A4F]">Assigned Districts</dt>
-                <dd className="text-right text-[#033624]">
-                  {user?.assignedDistricts?.length ? user.assignedDistricts.join(', ') : 'All public'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
-                <dt className="text-[#435A4F]">Assigned Panchayats</dt>
-                <dd className="text-right text-[#033624]">
-                  {user?.assignedPanchayats?.length ? user.assignedPanchayats.join(', ') : 'All public'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#435A4F]">Last Sign In</dt>
-                <dd className="font-mono text-xs text-[#033624]">
-                  {formatTimestamp(user?.lastLoginAt)}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="bento-rise bento-delay-2 card-lift lg:col-span-7 border border-[#D1FAE5] bg-white p-6 rounded-2xl space-y-4">
-            <h2 className="font-editorial text-lg font-semibold text-[#033624]">
-              Active Workspace Capabilities
-            </h2>
-            <div className="divide-y divide-[#E6F4EC] border border-[#D1FAE5] rounded-xl overflow-hidden">
-              {(overview?.phase?.activeCapabilities || []).map((cap) => (
-                <div key={cap} className="px-4 py-3 flex items-center justify-between gap-3 bg-white hover:bg-[#F7FCF9] transition-colors">
-                  <span className="text-sm font-medium text-[#033624]">{cap}</span>
-                  <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-xs text-[#047857]">
-                    Active
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
+        <div className="rounded-xl border border-[#DCE7E0] bg-white/75 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#435A4F]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>
+              <strong className="font-semibold text-[#033624]">Jurisdiction:</strong>{' '}
+              {user?.assignedDistricts?.length ? user.assignedDistricts.join(', ') : 'All Rajasthan'}
+              {user?.assignedPanchayats?.length ? ` (${user.assignedPanchayats.join(', ')})` : ''}
+            </span>
+            <span>·</span>
+            <span>
+              <strong className="font-semibold text-[#033624]">Account:</strong>{' '}
+              {user?.emailVerified ? 'Verified' : 'Standard'}
+            </span>
+          </div>
+          <span>Last sign in: {formatTimestamp(user?.lastLoginAt)}</span>
         </div>
       )}
 
