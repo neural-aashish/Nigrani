@@ -14,8 +14,8 @@
   --color-emerald-500: #10B981;
   --color-emerald-400: #34D399;
   --color-emerald-tint: #ECFDF5;
-  --color-canvas: #FFFFFF;
-  --color-surface: #FFFFFF;
+  --color-canvas: #EFF0EA;
+  --color-surface: #EFF0EA;
   --color-hairline: #D1FAE5;
   --color-ink: #092218;
   --color-ink-muted: #435A4F;
@@ -32,7 +32,7 @@
   html {
     font-family: var(--font-sans);
     color: #092218;
-    background-color: #FFFFFF;
+    background-color: #EFF0EA;
     scroll-behavior: smooth;
   }
 
@@ -76,23 +76,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Emerald & White gradient surfaces */
+/* Emerald & #EFF0EA gradient surfaces */
 .surface-hero-emerald-white {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 62%, rgba(209, 250, 229, 0.72) 0%, rgba(236, 253, 245, 0.45) 45%, #FFFFFF 82%),
-    #FFFFFF;
+    radial-gradient(ellipse 80% 55% at 50% 62%, rgba(209, 250, 229, 0.72) 0%, rgba(236, 253, 245, 0.45) 45%, #EFF0EA 82%),
+    #EFF0EA;
 }
 
 .surface-emerald-mist {
-  background: linear-gradient(135deg, #D1FAE5 0%, #ECFDF5 52%, #FFFFFF 100%);
+  background: linear-gradient(135deg, #D1FAE5 0%, #ECFDF5 52%, #EFF0EA 100%);
 }
 
 .surface-emerald-frost {
-  background: linear-gradient(145deg, #FFFFFF 0%, #F2FBF6 55%, #ECFDF5 100%);
+  background: linear-gradient(145deg, #EFF0EA 0%, #F0F8F2 55%, #ECFDF5 100%);
 }
 
 .surface-emerald-soft {
-  background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 65%, #D1FAE5 100%);
+  background: linear-gradient(135deg, #ECFDF5 0%, #EFF0EA 65%, #D1FAE5 100%);
 }
 
 .surface-emerald-pill {
@@ -109,8 +109,35 @@
 }
 
 .surface-emerald-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 251, 246, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(239, 240, 234, 0.98) 0%, rgba(236, 248, 241, 0.94) 100%);
   box-shadow: 0 14px 36px -18px rgba(3, 54, 36, 0.14);
+}
+
+@layer utilities {
+  .bg-white {
+    background-color: #EFF0EA;
+  }
+  .bg-white\/95 {
+    background-color: rgba(239, 240, 234, 0.95);
+  }
+  .bg-white\/92 {
+    background-color: rgba(239, 240, 234, 0.92);
+  }
+  .bg-white\/90 {
+    background-color: rgba(239, 240, 234, 0.9);
+  }
+  .bg-white\/85 {
+    background-color: rgba(239, 240, 234, 0.85);
+  }
+  .from-white {
+    --tw-gradient-from: #EFF0EA;
+  }
+  .via-white {
+    --tw-gradient-via: #EFF0EA;
+  }
+  .to-white {
+    --tw-gradient-to: #EFF0EA;
+  }
 }
 
 /* Masked hero line-by-line reveal with ascender clearance for Devanagari matras */

@@ -236,7 +236,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F4FBF7] via-[#F9FDFA] to-white text-[#092218] flex">
+    <div className="min-h-screen bg-[#eff0ea] text-[#092218] flex">
       <GlobalQueryLoadingBar />
       <a
         href="#main-content"
