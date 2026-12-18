@@ -91,11 +91,6 @@ export function RoleBadge({ role }) {
   );
 }
 
-export function DemoBadge({ label }) {
-  const { tx } = useLanguage();
-  return (
-    <span className="inline-flex items-center rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-medium text-[#92400E]">
-      {label || tx('Demonstration Data', 'प्रदर्शन डेटा')}
-    </span>
-  );
+export function DemoBadge() {
+  return null;
 }

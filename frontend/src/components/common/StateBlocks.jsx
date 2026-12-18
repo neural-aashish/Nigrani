@@ -22,7 +22,7 @@ export function LoadingState({ label = 'Loading records...' }) {
         </div>
         {isSlow ? (
           <p className="pl-7 text-xs text-[#435A4F]">
-            Still waiting for backend response — cold starts or restarts may take up to 20s before timing out.
+            Still waiting for backend response. Cold starts or restarts may take up to 20s before timing out.
           </p>
         ) : null}
       </div>

@@ -66,20 +66,20 @@ export function AdminUsersPage() {
 
   if (isDemoAdmin) {
     return (
-      <div className="border border-[#DCE7E0] bg-white p-8 rounded-[4px] space-y-4 max-w-2xl">
-        <p className="font-mono text-xs uppercase text-[#047857]">Demo Administrator Scope</p>
-        <h1 className="font-display text-2xl font-bold text-[#092218]">
-          Use Author Studio for Showcase Accounts
+      <div className="border border-[#D1FAE5] bg-white p-8 rounded-2xl space-y-4 max-w-2xl">
+        <p className="font-mono text-xs uppercase text-[#047857]">Scoped Administrator Access</p>
+        <h1 className="font-editorial text-2xl font-semibold text-[#033624]">
+          Use Access ID Studio for Temporary Accounts
         </h1>
         <p className="text-sm leading-relaxed text-[#435A4F]">
-          Production account approval tables are restricted to full administrators. Use Author Studio
-          to create and manage temporary Citizen, Auditor, and Official showcase accounts and Judge IDs.
+          Production account approval tables are restricted to primary administrators. Use Access ID Studio
+          to provision and manage scoped Citizen, Auditor, and Official profiles.
         </p>
         <Link
           to="/admin/demo-users"
-          className="inline-flex items-center rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
+          className="inline-flex items-center rounded-full surface-emerald-pill px-5 py-2 text-sm font-semibold text-white"
         >
-          Open Author &amp; Judge IDs
+          Open Access ID Studio
         </Link>
       </div>
     );
@@ -249,7 +249,7 @@ export function AdminUsersPage() {
                       <RoleBadge role={item.role} />
                     </td>
                     <td className="px-5 py-3.5 text-xs text-slate-600">
-                      <p className="text-slate-800 font-medium">{item.department || '—'}</p>
+                      <p className="text-slate-800 font-medium">{item.department || '-'}</p>
                       <p>
                         {item.assignedDistricts?.length
                           ? `Districts: ${item.assignedDistricts.join(', ')}`

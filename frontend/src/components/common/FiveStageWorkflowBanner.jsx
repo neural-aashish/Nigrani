@@ -22,7 +22,7 @@ const PITCH_STAGES = [
     enSubtitle: 'Centralized Digital Identity',
     hiSubtitle: 'परियोजना डिजिटल पहचान',
     enCopy:
-      'Officials enter the project name, approved budget, Panchayat GPS location, department, contractor details, and completion deadline — creating one trackable digital ID.',
+      'Officials enter the project name, approved budget, Panchayat GPS location, department, contractor details, and completion deadline, creating one trackable digital ID.',
     hiCopy:
       'अधिकारी परियोजना का नाम, स्वीकृत बजट, स्थान, विभाग, ठेकेदार विवरण और समय-सीमा दर्ज करते हैं जिससे एक केंद्रीकृत डिजिटल आईडी बनती है।',
     ctaTo: '/workspace/projects/new',

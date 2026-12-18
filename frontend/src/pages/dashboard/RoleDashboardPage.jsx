@@ -13,7 +13,7 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { OfficialProgressUploadCard } from '../../components/evidence/OfficialProgressUploadCard';
 import { useAuth } from '../../context/AuthContext';
@@ -22,7 +22,7 @@ import { api, getApiErrorMessage } from '../../lib/api';
 import { formatINR } from '../../lib/format';
 
 function formatTimestamp(iso) {
-  if (!iso) return '—';
+  if (!iso) return 'Not recorded';
   return new Date(iso).toLocaleString('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -117,11 +117,15 @@ export function RoleDashboardPage() {
             </h1>
             <RoleBadge role={user?.role} />
             <StatusBadge status={user?.accountStatus} />
-            {user?.demoAccessId ? <DemoBadge label={user.demoAccessId} /> : null}
+            {user?.demoAccessId ? (
+              <span className="rounded-full border border-[#A7F3D0] bg-white px-2.5 py-0.5 font-mono text-xs font-medium text-[#064E3B]">
+                {user.demoAccessId}
+              </span>
+            ) : null}
           </div>
           <p className="mt-1.5 text-sm text-[#435A4F]">
             {user?.department
-              ? `${user.department}${user.designation ? ` — ${user.designation}` : ''}`
+              ? `${user.department}${user.designation ? `, ${user.designation}` : ''}`
               : overview?.phase?.current || tx('Nigrani Workspace', 'निगरानी कार्यक्षेत्र')}
           </p>
         </div>
@@ -187,7 +191,7 @@ export function RoleDashboardPage() {
               className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
             >
               <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>Author &amp; Judge IDs</span>
+              <span>Access ID Studio</span>
             </Link>
           ) : null}
           {isAdmin && !isDemoAdmin ? (
@@ -210,20 +214,20 @@ export function RoleDashboardPage() {
       {isAdmin ? (
         <Link
           to="/admin/demo-users"
-          className="group grid gap-0 overflow-hidden border border-emerald-950 bg-[#033624] text-white rounded-[4px] transition-colors hover:bg-[#04412B] sm:grid-cols-[1fr_auto]"
+          className="group grid gap-0 overflow-hidden border border-emerald-950 surface-sidebar-emerald text-white rounded-2xl transition-all card-lift sm:grid-cols-[1fr_auto]"
         >
           <div className="p-5 sm:p-6">
-            <span className="font-mono text-xs text-[#6EE7B7]">Author Showcase Studio</span>
-            <h2 className="mt-1.5 font-display text-xl font-semibold text-white">
-              Generate fake Citizen, Auditor &amp; Official profiles with shareable Judge IDs
+            <span className="font-mono text-xs text-[#6EE7B7]">Role Access Studio</span>
+            <h2 className="mt-1.5 font-editorial text-xl font-semibold text-white sm:text-2xl">
+              Provision Citizen, Auditor &amp; Official profiles with shareable Access IDs
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-emerald-100/80">
-              Create demonstration accounts on the spot during your hackathon pitch and copy their
-              unique login IDs for judges to inspect any role view.
+              Issue temporary scoped profiles on demand and share direct sign-in Access IDs with
+              assigned reviewers.
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-emerald-800 bg-[#064E3B] px-5 py-4 text-sm font-semibold text-white sm:border-l sm:border-t-0 sm:px-6">
-            <span>Open ID Generator</span>
+            <span>Open Access Studio</span>
             <ArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-1"
               aria-hidden="true"
@@ -235,7 +239,7 @@ export function RoleDashboardPage() {
       {user?.role === 'citizen' || user?.role === 'auditor' ? (
         <Link
           to="/workspace/evidence"
-          className="group grid gap-0 overflow-hidden border border-[#A7F3D0] bg-white rounded-[4px] transition-colors hover:border-[#047857] sm:grid-cols-[1fr_auto]"
+          className="group grid gap-0 overflow-hidden border border-[#D1FAE5] bg-white rounded-2xl transition-all card-lift sm:grid-cols-[1fr_auto]"
         >
           <div className="p-5 sm:p-6">
             <div className="flex items-center gap-2 font-mono text-xs text-[#047857]">
@@ -328,7 +332,7 @@ export function RoleDashboardPage() {
                       'प्रगति ट्रैक करने हेतु साइट फ़ोटो के साथ कार्य प्रतिशत अपलोड करें'
                     )
                   : tx(
-                      'Upload site photographs to demonstrate physical project progress',
+                      'Upload site photographs to document physical project progress',
                       'परियोजना की वास्तविक प्रगति दिखाने के लिए साइट फ़ोटो अपलोड करें'
                     )}
               </h2>
@@ -456,31 +460,31 @@ export function RoleDashboardPage() {
       ) : null}
 
       {['auditor', 'admin'].includes(user?.role) && (overview?.highRiskQueue || []).length > 0 ? (
-        <section className="border border-amber-300 bg-white rounded-[4px] overflow-hidden">
-          <div className="border-b border-amber-200 bg-amber-50/70 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+        <section className="bento-rise border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F9FDFB] to-[#ECFDF5]/60 rounded-2xl overflow-hidden shadow-[0_12px_30px_-22px_rgba(3,54,36,0.16)]">
+          <div className="border-b border-[#D1FAE5] bg-white/90 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="font-mono text-[11px] font-semibold text-[#92400E]">
+              <span className="font-mono text-[11px] font-semibold text-[#047857]">
                 {tx(
-                  'Stage 4 -> Stage 5 · Priority Inspection & Accountability Queue',
-                  'चरण 4 -> चरण 5 · प्राथमिकता ऑडिट व कार्रवाई कतार'
+                  'Stage 4 to Stage 5 · Priority Inspection & Accountability Queue',
+                  'चरण 4 से चरण 5 · प्राथमिकता ऑडिट व कार्रवाई कतार'
                 )}
               </span>
-              <h2 className="font-display text-base font-bold text-[#092218]">
+              <h2 className="font-editorial text-xl font-semibold text-[#033624]">
                 {tx(
                   'Flagged & High-Risk Works Ranked by Risk Score',
                   'जोखिम स्कोर के आधार पर चिन्हित व उच्च जोखिम परियोजनाएं'
                 )}
               </h2>
             </div>
-            <span className="font-mono text-xs font-semibold text-[#B45309]">
+            <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 font-mono text-xs font-semibold text-[#064E3B]">
               {overview.highRiskQueue.length} {tx('works flagged', 'कार्य समीक्षा में')}
             </span>
           </div>
-          <div className="divide-y divide-[#DCE7E0]">
+          <div className="divide-y divide-[#E6F4EC]">
             {overview.highRiskQueue.slice(0, 5).map((item) => (
               <div
                 key={item.projectId}
-                className="px-5 py-3.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between hover:bg-[#F7FAF8]"
+                className="px-6 py-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between hover:bg-[#ECFDF5]/45 transition-colors"
               >
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -592,10 +596,10 @@ export function RoleDashboardPage() {
 
       {isAdmin && adminData ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-5 border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-            <div className="border-b border-[#DCE7E0] px-5 py-4 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#092218]">
-                {isDemoAdmin ? 'Demo Profiles by Role' : 'Accounts by Role'}
+          <section className="lg:col-span-5 border border-[#D1FAE5] bg-white rounded-2xl overflow-hidden card-lift">
+            <div className="border-b border-[#D1FAE5] px-5 py-4 flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#033624]">
+                Accounts by Role
               </h2>
               <Link
                 to={isDemoAdmin ? '/admin/demo-users' : '/admin/users'}
@@ -604,11 +608,11 @@ export function RoleDashboardPage() {
                 {isDemoAdmin ? 'Manage IDs' : 'View Directory'}
               </Link>
             </div>
-            <div className="divide-y divide-[#DCE7E0]">
+            <div className="divide-y divide-[#E6F4EC]">
               {Object.entries(adminData.roleBreakdown).map(([roleKey, count]) => (
                 <div key={roleKey} className="px-5 py-3.5 flex items-center justify-between">
                   <RoleBadge role={roleKey} />
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#092218]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#033624]">
                     {count}
                   </span>
                 </div>
@@ -616,10 +620,10 @@ export function RoleDashboardPage() {
             </div>
           </section>
 
-          <section className="lg:col-span-7 border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden">
-            <div className="border-b border-[#DCE7E0] px-5 py-4 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#092218]">
-                {isDemoAdmin ? 'Demo Session Telemetry' : 'Pending Approval Queue'}
+          <section className="lg:col-span-7 border border-[#D1FAE5] bg-gradient-to-br from-white to-[#ECFDF5]/50 rounded-2xl overflow-hidden card-lift">
+            <div className="border-b border-[#D1FAE5] px-5 py-4 flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#033624]">
+                {isDemoAdmin ? 'Scoped Access Telemetry' : 'Pending Approval Queue'}
               </h2>
               {!isDemoAdmin ? (
                 <Link to="/admin/users?status=pending" className="text-xs font-semibold text-[#047857]">
@@ -634,13 +638,13 @@ export function RoleDashboardPage() {
             {isDemoAdmin ? (
               <div className="p-5 space-y-3 text-sm text-[#435A4F]">
                 <p>
-                  You are signed in with a demonstration administrator access ID (
+                  You are signed in with a scoped administrator access ID (
                   <code className="font-mono text-xs text-[#064E3B]">{user?.demoAccessId}</code>).
                   Live user approval tables are isolated to provisioned administrators; use{' '}
                   <Link to="/admin/demo-users" className="font-semibold text-[#047857] underline">
-                    Author &amp; Judge IDs
+                    Access ID Studio
                   </Link>{' '}
-                  to create and share fake reviewer accounts.
+                  to create and share reviewer accounts.
                 </p>
               </div>
             ) : adminData.pendingAccounts.length === 0 ? (
@@ -682,51 +686,53 @@ export function RoleDashboardPage() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-5 border border-[#DCE7E0] bg-white p-5 rounded-[4px] space-y-4">
-            <h2 className="font-display text-base font-bold text-[#092218]">
+          <section className="bento-rise bento-delay-1 card-lift lg:col-span-5 border border-[#D1FAE5] bg-gradient-to-br from-white to-[#ECFDF5]/60 p-6 rounded-2xl space-y-4">
+            <h2 className="font-editorial text-lg font-semibold text-[#033624]">
               Jurisdiction &amp; Identity Record
             </h2>
             <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4 border-b border-[#DCE7E0] pb-2">
-                <dt className="text-[#435A4F]">Email</dt>
-                <dd className="font-mono text-xs text-[#092218]">{user?.email}</dd>
+              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
+                <dt className="text-[#435A4F]">{user?.demoAccessId ? 'Access ID' : 'Email'}</dt>
+                <dd className="font-mono text-xs text-[#033624]">
+                  {user?.demoAccessId || user?.email}
+                </dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-[#DCE7E0] pb-2">
+              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
                 <dt className="text-[#435A4F]">Email Verification</dt>
                 <dd className="font-mono text-xs text-[#047857]">
                   {user?.emailVerified ? 'Verified' : 'Unverified'}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-[#DCE7E0] pb-2">
+              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
                 <dt className="text-[#435A4F]">Assigned Districts</dt>
-                <dd className="text-right text-[#092218]">
+                <dd className="text-right text-[#033624]">
                   {user?.assignedDistricts?.length ? user.assignedDistricts.join(', ') : 'All public'}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-[#DCE7E0] pb-2">
+              <div className="flex justify-between gap-4 border-b border-[#D1FAE5] pb-2">
                 <dt className="text-[#435A4F]">Assigned Panchayats</dt>
-                <dd className="text-right text-[#092218]">
+                <dd className="text-right text-[#033624]">
                   {user?.assignedPanchayats?.length ? user.assignedPanchayats.join(', ') : 'All public'}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-[#435A4F]">Last Sign In</dt>
-                <dd className="font-mono text-xs text-[#092218]">
+                <dd className="font-mono text-xs text-[#033624]">
                   {formatTimestamp(user?.lastLoginAt)}
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section className="lg:col-span-7 border border-[#DCE7E0] bg-white p-5 rounded-[4px] space-y-4">
-            <h2 className="font-display text-base font-bold text-[#092218]">
+          <section className="bento-rise bento-delay-2 card-lift lg:col-span-7 border border-[#D1FAE5] bg-white p-6 rounded-2xl space-y-4">
+            <h2 className="font-editorial text-lg font-semibold text-[#033624]">
               Active Workspace Capabilities
             </h2>
-            <div className="divide-y divide-[#DCE7E0] border border-[#DCE7E0] rounded-[4px]">
+            <div className="divide-y divide-[#E6F4EC] border border-[#D1FAE5] rounded-xl overflow-hidden">
               {(overview?.phase?.activeCapabilities || []).map((cap) => (
-                <div key={cap} className="px-4 py-3 flex items-center justify-between gap-3">
-                  <span className="text-sm font-medium text-[#092218]">{cap}</span>
-                  <span className="rounded-[3px] border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 font-mono text-xs text-[#047857]">
+                <div key={cap} className="px-4 py-3 flex items-center justify-between gap-3 bg-white hover:bg-[#F7FCF9] transition-colors">
+                  <span className="text-sm font-medium text-[#033624]">{cap}</span>
+                  <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-xs text-[#047857]">
                     Active
                   </span>
                 </div>
@@ -738,14 +744,12 @@ export function RoleDashboardPage() {
 
       {(() => {
         const recentWorks = overview?.recentProjects || [];
-        const hasDemoEntries = recentWorks.some((item) => item.isDemoData);
         const activeWork =
           recentWorks.find((item) => item.projectId === selectedWorkId) || recentWorks[0] || null;
-
         return (
           <section
             aria-label={tx('Active Panchayat Works Desk', 'सक्रिय पंचायत निर्माण पंजिका')}
-            className="rounded-2xl border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F8FCF9] to-[#ECFDF5]/60 shadow-[0_14px_34px_-24px_rgba(3,54,36,0.16)] overflow-hidden"
+            className="bento-rise rounded-2xl border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F8FCF9] to-[#ECFDF5]/60 shadow-[0_14px_34px_-24px_rgba(3,54,36,0.16)] overflow-hidden"
           >
             <div className="border-b border-[#D1FAE5] bg-white/85 px-6 py-5 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -760,9 +764,9 @@ export function RoleDashboardPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-4">
-                {hasDemoEntries ? (
-                  <span className="text-xs italic text-[#435A4F]">
-                    {tx('Sample Rajasthan Registry', 'नमूना राजस्थान पंजिका')}
+                {recentWorks.length > 0 ? (
+                  <span className="text-xs text-[#435A4F]">
+                    {tx('Rajasthan Works Ledger', 'राजस्थान निर्माण पंजिका')}
                   </span>
                 ) : null}
                 <Link

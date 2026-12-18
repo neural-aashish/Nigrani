@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, List, Map, Plus, Search } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Calendar, List, Map, MapPin, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 import { EmptyState, ErrorState, LoadingState } from '../common/StateBlocks';
-import { DemoBadge, StatusBadge } from '../common/StatusBadge';
+import { StatusBadge } from '../common/StatusBadge';
 import { GisProjectMap } from '../maps/GisProjectMap';
 
 export function ProjectListView({ mode = 'public', userRole = null }) {
@@ -78,33 +78,33 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
               ? tx('GIS & Infrastructure Project Registry', 'GIS एवं अवसंरचना परियोजना रजिस्ट्री')
               : tx('Public GIS & Infrastructure Explorer', 'सार्वजनिक GIS व अवसंरचना मानचित्र')}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#435A4F]">
             {tx(
-              'Browse registered public works on the interactive GIS map or financial ledger table.',
-              'इंटरैक्टिव GIS मानचित्र या वित्तीय लेज़र पर पंजीकृत सार्वजनिक कार्य देखें।'
+              'Browse registered public works as structured Bento ledger cards or on the interactive GIS map.',
+              'इंटरैक्टिव GIS मानचित्र या बेंटो लेज़र कार्ड पर पंजीकृत सार्वजनिक कार्य देखें।'
             )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <div className="inline-flex rounded-[4px] border border-[#DCE7E0] bg-white p-0.5 text-xs font-semibold">
+          <div className="inline-flex rounded-full border border-[#D1FAE5] bg-white p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               aria-pressed={viewMode === 'list'}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
-                viewMode === 'list' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#092218]'
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors ${
+                viewMode === 'list' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#033624]'
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{tx('Registry Table', 'तालिका सूची')}</span>
+              <span>{tx('Registry Cards', 'परियोजना कार्ड')}</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('map')}
               aria-pressed={viewMode === 'map'}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 cursor-pointer transition-colors ${
-                viewMode === 'map' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#092218]'
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 cursor-pointer transition-colors ${
+                viewMode === 'map' ? 'bg-[#033624] text-white' : 'text-[#435A4F] hover:text-[#033624]'
               }`}
             >
               <Map className="h-3.5 w-3.5" aria-hidden="true" />
@@ -308,115 +308,118 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
       ) : viewMode === 'map' ? (
         <GisProjectMap projects={projects} detailPrefix={detailPrefix} />
       ) : (
-        <div className="border border-slate-200 bg-white rounded-[4px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
-                <tr>
-                  <th className="px-5 py-3">Project</th>
-                  <th className="px-5 py-3">Location &amp; Category</th>
-                  <th className="px-5 py-3">Financials</th>
-                  <th className="px-5 py-3">Progress &amp; Deadline</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {projects.map((proj) => (
-                  <tr key={proj._id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4 align-top">
+        <div className="space-y-6">
+          <div className="grid gap-5 md:grid-cols-2">
+            {projects.map((proj, index) => {
+              const delayClass = `bento-delay-${(index % 6) + 1}`;
+              return (
+                <article
+                  key={proj._id}
+                  className={`bento-rise ${delayClass} card-lift rounded-2xl border border-[#D1FAE5] bg-gradient-to-br from-white via-[#F9FDFB] to-[#ECFDF5]/60 p-6 shadow-[0_12px_32px_-22px_rgba(3,54,36,0.16)] flex flex-col justify-between gap-5`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#047857]">
+                        {proj.projectId} · {proj.category}
+                      </span>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-medium text-[#059669]">
-                          {proj.projectId}
-                        </span>
-                        {proj.isDemoData ? <DemoBadge /> : null}
-                      </div>
-                      <Link
-                        to={`${detailPrefix}/${proj.projectId}`}
-                        className="mt-1 block font-semibold text-[#044E31] hover:text-[#059669] transition-colors"
-                      >
-                        {proj.name}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {proj.department} • {proj.contractorName}
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4 align-top text-xs text-slate-700">
-                      <p className="font-medium text-[#044E31]">
-                        {proj.village}, {proj.gramPanchayat}
-                      </p>
-                      <p className="text-slate-500">
-                        Block {proj.block}, {proj.district}
-                      </p>
-                      <p className="mt-1 text-slate-600">{proj.category}</p>
-                    </td>
-
-                    <td className="px-5 py-4 align-top text-xs">
-                      <p className="font-mono font-medium tabular-nums text-[#044E31]">
-                        Sanctioned: {formatINR(proj.sanctionedBudget)}
-                      </p>
-                      <p className="mt-0.5 font-mono tabular-nums text-slate-600">
-                        Spent: {formatINR(proj.reportedExpenditure)} (
-                        {proj.metrics?.budgetUtilizationPct ?? 0}%)
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4 align-top text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-[#044E31]">
-                          {proj.physicalProgress}%
-                        </span>
-                        {proj.metrics?.isOverdue ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#DC2626]">
-                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                            {proj.metrics.delayDays}d overdue
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-32 bg-slate-200 rounded-[2px] overflow-hidden">
-                        <div
-                          className="h-full bg-[#059669]"
-                          style={{ width: `${Math.min(100, Math.max(0, proj.physicalProgress))}%` }}
-                        />
-                      </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
-                        Due: {formatDate(proj.expectedCompletionDate)}
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4 align-top whitespace-nowrap">
-                      <StatusBadge status={proj.status} />
-                      {proj.riskAssessment ? (
-                        <div className="mt-1.5">
+                        <StatusBadge status={proj.status} />
+                        {proj.riskAssessment ? (
                           <span
-                            className={`inline-block rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                               proj.riskAssessment.riskScore >= 75
-                                ? 'border-red-300 bg-red-50 text-[#991B1B]'
+                                ? 'border-red-200 bg-red-50 text-[#991B1B]'
                                 : proj.riskAssessment.riskScore >= 50
-                                  ? 'border-amber-300 bg-amber-50 text-[#92400E]'
+                                  ? 'border-amber-200 bg-amber-50 text-[#92400E]'
                                   : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
                             }`}
                           >
                             Risk {proj.riskAssessment.riskScore}/100 ({proj.riskAssessment.riskLevel})
                           </span>
-                        </div>
-                      ) : null}
-                      <div className="mt-2">
-                        <Link
-                          to={`${detailPrefix}/${proj.projectId}`}
-                          className="text-xs font-semibold text-[#059669] hover:text-[#047857]"
-                        >
-                          Inspect Record →
-                        </Link>
+                        ) : null}
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+
+                    <h3 className="mt-3 font-editorial text-xl font-semibold leading-snug text-[#033624]">
+                      <Link
+                        to={`${detailPrefix}/${proj.projectId}`}
+                        className="hover:text-[#047857] transition-colors"
+                      >
+                        {proj.name}
+                      </Link>
+                    </h3>
+
+                    <p className="mt-1.5 text-xs text-[#435A4F] leading-relaxed">
+                      {proj.department} · {proj.contractorName}
+                    </p>
+
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#064E3B]">
+                      <MapPin className="h-3.5 w-3.5 text-[#047857] shrink-0" aria-hidden="true" />
+                      <span>
+                        {proj.village}, {proj.gramPanchayat} · Block {proj.block}, {proj.district}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-[#D1FAE5] bg-white p-4">
+                    <div>
+                      <p className="text-[11px] font-medium text-[#435A4F]">
+                        {tx('Sanctioned & Utilized', 'स्वीकृत व व्यय राशि')}
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold tabular-nums text-[#033624]">
+                        {formatINR(proj.sanctionedBudget)}
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs tabular-nums text-[#435A4F]">
+                        Spent: {formatINR(proj.reportedExpenditure)} (
+                        {proj.metrics?.budgetUtilizationPct ?? 0}%)
+                      </p>
+                    </div>
+
+                    <div className="sm:border-l sm:border-[#E6F4EC] sm:pl-4">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-[#435A4F]">
+                          {tx('Physical Progress', 'भौतिक प्रगति')}
+                        </span>
+                        <span className="font-mono font-semibold tabular-nums text-[#047857]">
+                          {proj.physicalProgress}%
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#ECFDF5] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#047857] to-[#34D399] transition-all duration-500"
+                          style={{ width: `${Math.min(100, Math.max(0, proj.physicalProgress))}%` }}
+                        />
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#435A4F]">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3 text-[#047857]" aria-hidden="true" />
+                          <span>Due {formatDate(proj.expectedCompletionDate)}</span>
+                        </span>
+                        {proj.metrics?.isOverdue ? (
+                          <span className="inline-flex items-center gap-1 font-mono font-medium text-[#DC2626]">
+                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            {proj.metrics.delayDays}d overdue
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-1 flex items-center justify-end">
+                    <Link
+                      to={`${detailPrefix}/${proj.projectId}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#033624] transition-colors"
+                    >
+                      <span>{tx('Inspect Record', 'विवरण जांचें')}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          <div className="border-t border-slate-200 px-5 py-3 flex items-center justify-between text-xs text-slate-600">
+          <div className="rounded-2xl border border-[#D1FAE5] bg-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#435A4F]">
             <span>
               Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
             </span>
@@ -425,7 +428,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))}
-                className="rounded-[4px] border border-slate-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
+                className="rounded-full border border-[#D1FAE5] bg-[#F7FCF9] px-4 py-1.5 font-medium text-[#033624] hover:bg-[#ECFDF5] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 Previous
               </button>
@@ -433,7 +436,7 @@ export function ProjectListView({ mode = 'public', userRole = null }) {
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
-                className="rounded-[4px] border border-slate-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
+                className="rounded-full border border-[#D1FAE5] bg-[#F7FCF9] px-4 py-1.5 font-medium text-[#033624] hover:bg-[#ECFDF5] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 Next
               </button>

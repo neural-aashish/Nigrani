@@ -12,7 +12,6 @@ import {
   Network,
   Radar,
   Satellite,
-  ShieldCheck,
   UserCog,
   Users,
   X,
@@ -24,12 +23,12 @@ import { useLanguage } from '../../context/LanguageContext';
 import { BrandMark } from '../common/BrandMark';
 import { LanguageSwitch } from '../common/LanguageSwitch';
 import { GlobalQueryLoadingBar } from '../common/MotionPrimitives';
-import { DemoBadge, RoleBadge } from '../common/StatusBadge';
+import { RoleBadge } from '../common/StatusBadge';
 
 const ROUTE_TITLES = {
   '/admin/dashboard': 'Administrator Dashboard',
   '/admin/users': 'User & Approval Management',
-  '/admin/demo-users': 'Author Studio & Judge IDs',
+  '/admin/demo-users': 'Access ID Studio',
   '/admin/activity-logs': 'System Activity Logs',
   '/official/dashboard': 'Government Official Workspace',
   '/auditor/dashboard': 'Auditor Workspace',
@@ -142,7 +141,7 @@ export function AppShell() {
     ...(user?.role === 'admin'
       ? [
           {
-            label: tx('Author & Judge IDs', 'ऑथर व जज आईडी'),
+            label: tx('Access ID Studio', 'एक्सेस आईडी स्टूडियो'),
             to: '/admin/demo-users',
             icon: KeyRound,
           },
@@ -197,7 +196,6 @@ export function AppShell() {
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           <RoleBadge role={user?.role} />
-          {user?.isDemoAccount ? <DemoBadge label="Demo Session" /> : null}
         </div>
       </div>
 
@@ -224,19 +222,7 @@ export function AppShell() {
         })}
       </nav>
 
-      <div className="border-t border-emerald-900/70 p-4 space-y-3">
-        <div className="rounded-xl border border-emerald-700/60 bg-white/5 px-3.5 py-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-white">
-            <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
-            <span>Verification Portal Active</span>
-          </div>
-          <p className="mt-1 text-xs text-emerald-100/80 leading-relaxed">
-            {isDemoAdmin
-              ? 'Author mode active: create & share Judge IDs from Author & Judge IDs.'
-              : 'Satellite passes, EXIF checks, intelligence graphs & role-gated audit lifecycle.'}
-          </p>
-        </div>
-
+      <div className="border-t border-emerald-900/70 p-4">
         <button
           type="button"
           onClick={handleSignOut}
@@ -312,10 +298,10 @@ export function AppShell() {
           </div>
         </main>
 
-        <footer className="border-t border-[#DCE7E0] bg-white px-4 py-4 sm:px-6 lg:px-8">
+        <footer className="border-t border-[#D1FAE5] bg-white px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-[#435A4F]">
-            <span>Nigrani — Evidence-Led Public Infrastructure Accountability</span>
-            <span className="font-mono">Emerald Audit Workspace</span>
+            <span className="font-semibold text-[#033624]">Nigrani</span>
+            <span>&copy; 2026 Nigrani. All rights reserved.</span>
           </div>
         </footer>
       </div>

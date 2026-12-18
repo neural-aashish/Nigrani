@@ -179,7 +179,7 @@ export function ProjectForm({
               }
               className="rounded-[4px] border border-[#047857] bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#064E3B] hover:bg-[#D1FAE5] cursor-pointer"
             >
-              Auto-Fill Pitch Demo Project
+              Auto-Fill Sample Project
             </button>
           ) : null}
         </div>

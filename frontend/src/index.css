@@ -296,6 +296,45 @@
   animation: shutterReveal 380ms var(--ease-enter) both;
 }
 
+@keyframes bentoRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bento-rise {
+  animation: bentoRise 460ms var(--ease-enter) both;
+}
+
+.bento-delay-1 {
+  animation-delay: 50ms;
+}
+
+.bento-delay-2 {
+  animation-delay: 110ms;
+}
+
+.bento-delay-3 {
+  animation-delay: 170ms;
+}
+
+.bento-delay-4 {
+  animation-delay: 230ms;
+}
+
+.bento-delay-5 {
+  animation-delay: 290ms;
+}
+
+.bento-delay-6 {
+  animation-delay: 350ms;
+}
+
 /* Selective architectural scroll reveal */
 [data-reveal-block] {
   transition:
@@ -408,6 +447,7 @@
   .orbit-ring-reverse,
   .hero-media-settle,
   .animate-shutter,
+  .bento-rise,
   .skeleton-sweep::after,
   .route-rail-indicator {
     animation: none !important;

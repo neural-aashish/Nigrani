@@ -201,7 +201,7 @@ export function PublicLayout() {
                 </li>
                 <li>
                   <Link to="/login" className="hover:text-white transition-colors">
-                    Sign In / Author &amp; Judge IDs
+                    Sign In &amp; Access IDs
                   </Link>
                 </li>
               </ul>
@@ -214,9 +214,9 @@ export function PublicLayout() {
               </p>
             </div>
           </div>
-          <div className="mt-8 border-t border-emerald-800/70 pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-emerald-200/80">
-            <span>Nigrani — Public Infrastructure Audit &amp; Verification System</span>
-            <span className="font-mono">Emerald Ledger Edition</span>
+          <div className="mt-8 border-t border-emerald-800/70 pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-emerald-200/85">
+            <span>Nigrani: Public Infrastructure Monitoring &amp; Fund Audit</span>
+            <span>&copy; 2026 Nigrani. All rights reserved.</span>
           </div>
         </div>
       </footer>

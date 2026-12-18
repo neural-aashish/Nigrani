@@ -32,25 +32,25 @@ export function AdminActivityLogsPage() {
 
   if (isDemoAdmin) {
     return (
-      <div className="border border-[#DCE7E0] bg-white p-8 rounded-[4px] space-y-4 max-w-2xl">
-        <p className="font-mono text-xs uppercase text-[#047857]">Demo Administrator Scope</p>
-        <h1 className="font-display text-2xl font-bold text-[#092218]">
+      <div className="border border-[#D1FAE5] bg-white p-8 rounded-2xl space-y-4 max-w-2xl">
+        <p className="font-mono text-xs uppercase text-[#047857]">Scoped Administrator Access</p>
+        <h1 className="font-editorial text-2xl font-semibold text-[#033624]">
           System Activity Logs Restricted
         </h1>
         <p className="text-sm leading-relaxed text-[#435A4F]">
-          Organization-wide security logs are reserved for provisioned administrators. Your demo
-          session activity remains visible in Profile &amp; Sessions.
+          Organization-wide security logs are reserved for provisioned administrators. Session
+          history remains available in Profile &amp; Sessions.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
             to="/admin/demo-users"
-            className="inline-flex items-center rounded-[4px] bg-[#047857] px-4 py-2 text-sm font-semibold text-white hover:bg-[#065F46]"
+            className="inline-flex items-center rounded-full surface-emerald-pill px-4 py-2 text-sm font-semibold text-white"
           >
-            Open Author &amp; Judge IDs
+            Open Access ID Studio
           </Link>
           <Link
             to="/profile"
-            className="inline-flex items-center rounded-[4px] border border-[#DCE7E0] bg-white px-4 py-2 text-sm font-semibold text-[#092218] hover:bg-[#F7FAF8]"
+            className="inline-flex items-center rounded-full border border-[#D1FAE5] bg-white px-4 py-2 text-sm font-semibold text-[#033624] hover:bg-[#ECFDF5]"
           >
             My Profile &amp; Sessions
           </Link>
@@ -157,7 +157,7 @@ export function AdminActivityLogsPage() {
                     </td>
                     <td className="px-5 py-3 text-slate-700">{log.description}</td>
                     <td className="px-5 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">
-                      {log.ipAddress || '—'}
+                      {log.ipAddress || '-'}
                     </td>
                   </tr>
                 ))}

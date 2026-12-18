@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 
@@ -244,7 +243,7 @@ export function DirectoryPage() {
                         <td className="px-5 py-3 text-slate-700">{gp.district}</td>
                         <td className="px-5 py-3 text-slate-700">{gp.state}</td>
                         <td className="px-5 py-3">
-                          {gp.isDemoData ? <DemoBadge /> : <span className="font-mono text-xs text-slate-500">Live</span>}
+                          <span className="font-mono text-xs text-[#047857]">Registered</span>
                         </td>
                       </tr>
                     ))}
@@ -347,11 +346,11 @@ export function DirectoryPage() {
                       <tr key={ct._id}>
                         <td className="px-5 py-3 font-semibold text-[#044E31]">{ct.name}</td>
                         <td className="px-5 py-3 font-mono text-xs text-slate-600">
-                          {ct.registrationNumber || '—'}
+                          {ct.registrationNumber || 'N/A'}
                         </td>
-                        <td className="px-5 py-3 text-slate-700">{ct.contactPerson || '—'}</td>
+                        <td className="px-5 py-3 text-slate-700">{ct.contactPerson || 'N/A'}</td>
                         <td className="px-5 py-3">
-                          {ct.isDemoData ? <DemoBadge /> : <span className="font-mono text-xs text-slate-500">Live</span>}
+                          <span className="font-mono text-xs text-[#047857]">Empaneled</span>
                         </td>
                       </tr>
                     ))}

@@ -250,7 +250,7 @@ export function OfficialProgressUploadCard({
                 >
                   {projectOptions.map((proj) => (
                     <option key={proj.projectId} value={proj.projectId}>
-                      {proj.projectId} — {proj.name} ({proj.physicalProgress ?? 0}%)
+                      {proj.projectId} · {proj.name} ({proj.physicalProgress ?? 0}%)
                     </option>
                   ))}
                 </select>

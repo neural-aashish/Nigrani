@@ -451,7 +451,7 @@ export function ProjectStageFourFivePanel({
                   minLength={3}
                   value={docForm.title}
                   onChange={(e) => setDocForm((f) => ({ ...f, title: e.target.value }))}
-                  placeholder={tx('MB Page 42 — CC Road Running Bill', 'माप पुस्तिका पृष्ठ 42 — रनिंग बिल')}
+                  placeholder={tx('MB Page 42: CC Road Running Bill', 'माप पुस्तिका पृष्ठ 42: रनिंग बिल')}
                   className="mt-1 block w-full rounded-[4px] border border-[#DCE7E0] bg-white px-3 py-1.5 text-sm"
                 />
               </div>
@@ -512,7 +512,7 @@ export function ProjectStageFourFivePanel({
         </div>
       </section>
 
-      {/* STAGE 5: ACCOUNTABILITY — AUDITOR ACTIONS / CLARIFICATIONS & CITIZEN COMPLAINTS */}
+      {/* STAGE 5: ACCOUNTABILITY, AUDITOR ACTIONS & CITIZEN COMPLAINTS */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* AUDITOR ACTIONS & CLARIFICATION THREADS */}
         <section className="lg:col-span-6 border border-[#DCE7E0] bg-white rounded-[4px] overflow-hidden flex flex-col">

@@ -3,7 +3,7 @@ import { Camera, Map, MapPin, Plus, Satellite, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { OfficialProgressUploadCard } from '../../components/evidence/OfficialProgressUploadCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
@@ -129,7 +129,6 @@ export function SatelliteEvidencePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <DemoBadge label={tx('Demonstration Satellite Dataset', 'प्रदर्शन सैटेलाइट डेटासेट')} />
           {canCheckDuplicate ? (
             <button
               type="button"
@@ -214,7 +213,7 @@ export function SatelliteEvidencePage() {
         >
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#092218]">
-              Record Demo Geo-Tagged Field Check-In
+              Record Geo-Tagged Field Check-In
             </h2>
             <span className="font-mono text-xs text-[#047857]">Auto Haversine GPS Drift Check</span>
           </div>

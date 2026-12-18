@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clipboard, ExternalLink, KeyRound, Power, Sparkles, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge, RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { RoleBadge, StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 
@@ -17,17 +17,17 @@ const INITIAL_FORM = {
 
 const QUICK_PRESETS = {
   citizen: [
-    { name: 'Priya Deshmukh', district: 'Jaipur', gramPanchayat: 'Bassi', designation: 'Gram Sabha Observer (Demo)' },
-    { name: 'Mahesh Choudhary', district: 'Sikar', gramPanchayat: 'Danta Ramgarh', designation: 'Ward Citizen Reviewer (Demo)' },
-    { name: 'Anita Rathore', district: 'Jodhpur', gramPanchayat: 'Mandore', designation: 'School Parent Committee (Demo)' },
+    { name: 'Priya Deshmukh', district: 'Jaipur', gramPanchayat: 'Bassi', designation: 'Gram Sabha Observer' },
+    { name: 'Mahesh Choudhary', district: 'Sikar', gramPanchayat: 'Danta Ramgarh', designation: 'Ward Citizen Reviewer' },
+    { name: 'Anita Rathore', district: 'Jodhpur', gramPanchayat: 'Mandore', designation: 'School Parent Committee' },
   ],
   auditor: [
-    { name: 'Vikram Singhania', department: 'Directorate of Local Fund Audit', district: 'Jaipur', gramPanchayat: 'Chaksu', designation: 'Lead Field Auditor (Demo)' },
-    { name: 'Dr. Kavita Joshi', department: 'State Vigilance & Audit Wing', district: 'Udaipur', gramPanchayat: 'Gogunda', designation: 'Technical Quality Auditor (Demo)' },
+    { name: 'Vikram Singhania', department: 'Directorate of Local Fund Audit', district: 'Jaipur', gramPanchayat: 'Chaksu', designation: 'Lead Field Auditor' },
+    { name: 'Dr. Kavita Joshi', department: 'State Vigilance & Audit Wing', district: 'Udaipur', gramPanchayat: 'Gogunda', designation: 'Technical Quality Auditor' },
   ],
   official: [
-    { name: 'Suresh Meena', department: 'Public Works Department (PWD)', district: 'Jaipur', gramPanchayat: 'Bassi', designation: 'Assistant Engineer (Demo)' },
-    { name: 'Rajeshwari Verma', department: 'Public Health Engineering Dept (PHED)', district: 'Sikar', gramPanchayat: 'Danta Ramgarh', designation: 'Junior Civil Engineer (Demo)' },
+    { name: 'Suresh Meena', department: 'Public Works Department (PWD)', district: 'Jaipur', gramPanchayat: 'Bassi', designation: 'Assistant Engineer' },
+    { name: 'Rajeshwari Verma', department: 'Public Health Engineering Dept (PHED)', district: 'Sikar', gramPanchayat: 'Danta Ramgarh', designation: 'Junior Civil Engineer' },
   ],
 };
 
@@ -55,14 +55,14 @@ export function AdminDemoUsersPage() {
       setCreatedId(data.demoAccessId);
       setFeedback({
         type: 'success',
-        message: `Created fake ${data.user?.role} profile with Judge ID ${data.demoAccessId}.`,
+        message: `Created ${data.user?.role} profile with Access ID ${data.demoAccessId}.`,
       });
       setForm(INITIAL_FORM);
       await queryClient.invalidateQueries({ queryKey: ['admin-demo-users'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
     onError: (error) =>
-      setFeedback({ type: 'error', message: getApiErrorMessage(error, 'Could not create the demo account.') }),
+      setFeedback({ type: 'error', message: getApiErrorMessage(error, 'Could not create the access account.') }),
   });
 
   const toggleMutation = useMutation({
@@ -133,17 +133,17 @@ export function AdminDemoUsersPage() {
 
   return (
     <div className="space-y-6 animate-settle">
-      <header className="border border-emerald-950 bg-[#033624] text-white p-6 rounded-[4px] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <header className="border border-emerald-950 surface-sidebar-emerald text-white p-6 rounded-2xl flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="font-mono text-xs text-[#6EE7B7]">
-            Author Showcase Studio · {currentUser?.demoAccessId || 'Administrator'}
+            Access Studio · {currentUser?.demoAccessId || 'Administrator'}
           </span>
-          <h1 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-            Fake User &amp; Judge ID Generator
+          <h1 className="mt-1.5 font-editorial text-2xl font-semibold sm:text-3xl">
+            Scoped Role Profile &amp; Access ID Generator
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-emerald-100/80">
-            Generate temporary Citizen, Auditor, or Official profiles for hackathon judges. Share any
-            generated ID or login link—zero email or password required.
+            Provision temporary Citizen, Auditor, or Official profiles for authorized field reviewers.
+            Share any generated ID or direct sign-in link cleanly without password setup.
           </p>
         </div>
 
@@ -225,7 +225,7 @@ export function AdminDemoUsersPage() {
         >
           <div className="flex items-center gap-2 text-[#064E3B]">
             <UserPlus className="h-4 w-4" aria-hidden="true" />
-            <h2 className="font-display text-lg font-bold text-[#092218]">Custom Fake Profile</h2>
+            <h2 className="font-display text-lg font-bold text-[#092218]">Custom Role Profile</h2>
           </div>
 
           <div className="mt-5 space-y-4">
@@ -312,7 +312,7 @@ export function AdminDemoUsersPage() {
               className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#047857] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] disabled:opacity-60 cursor-pointer"
             >
               <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>{createMutation.isPending ? 'Generating ID…' : 'Create Fake User & ID'}</span>
+              <span>{createMutation.isPending ? 'Generating ID…' : 'Create Profile & Access ID'}</span>
             </button>
           </div>
         </form>
@@ -330,18 +330,18 @@ export function AdminDemoUsersPage() {
             <span className="font-mono text-xs text-[#047857]">{users.length} profiles</span>
           </div>
 
-          {demoUsersQuery.isLoading ? <LoadingState label="Loading demo accounts…" /> : null}
+          {demoUsersQuery.isLoading ? <LoadingState label="Loading access profiles…" /> : null}
           {demoUsersQuery.isError ? (
             <ErrorState
-              title="Could not load demo accounts"
+              title="Could not load access profiles"
               message={getApiErrorMessage(demoUsersQuery.error)}
               onRetry={() => demoUsersQuery.refetch()}
             />
           ) : null}
           {!demoUsersQuery.isLoading && !demoUsersQuery.isError && users.length === 0 ? (
             <EmptyState
-              title="No demo users yet"
-              description="Use the quick generator buttons or custom form to create fake profiles."
+              title="No access profiles yet"
+              description="Use the quick generator buttons or custom form to provision role profiles."
             />
           ) : null}
           {!demoUsersQuery.isLoading && !demoUsersQuery.isError && users.length > 0 ? (
@@ -364,7 +364,9 @@ export function AdminDemoUsersPage() {
                         <RoleBadge role={profile.role} />
                         <StatusBadge status={profile.accountStatus} />
                         {profile.demoAccessId?.startsWith('AUTHOR-') ? (
-                          <DemoBadge label="Master Author" />
+                          <span className="inline-flex items-center rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#064E3B]">
+                            Master Author
+                          </span>
                         ) : null}
                       </div>
                       <p className="mt-1 text-xs text-[#435A4F]">
@@ -419,7 +421,7 @@ export function AdminDemoUsersPage() {
                               type="button"
                               disabled={deleteMutation.isPending}
                               onClick={() => deleteMutation.mutate(profile._id)}
-                              title="Remove demo user"
+                              title="Remove access profile"
                               aria-label={`Remove ${profile.name}`}
                               className="inline-flex items-center gap-1 rounded-[4px] border border-red-200 px-2 py-1.5 text-xs text-[#B91C1C] hover:bg-red-50 cursor-pointer"
                             >

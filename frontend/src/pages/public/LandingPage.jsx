@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkflowBanner';
 import { ParallaxFrame, ScrollReveal } from '../../components/common/MotionPrimitives';
-import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { StatusBadge } from '../../components/common/StatusBadge';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../lib/api';
@@ -31,7 +31,7 @@ const VERIFICATION_STAGES = [
     summary:
       'High-resolution aerial passes establish pre-construction land baseline and verify structural completion inside sanctioned Panchayat polygons.',
     rule: '0.5 m nadir orthophoto overlay paired with registered GeoJSON coordinates.',
-    guardrail: 'Simulated satellite imagery is clearly labeled in demonstration datasets.',
+    guardrail: 'Baseline satellite imagery is cross-referenced against Panchayat GeoJSON extents.',
     kind: 'split',
     beforeImg: '/evidence/sat-school-before.jpg',
     beforeW: 1152,
@@ -137,30 +137,30 @@ const ACCOUNTABILITY_BLOCKS = [
 const ROLE_SPECIFICATIONS = [
   {
     role: 'Citizen',
-    gate: 'Instant OTP or Judge ID',
+    gate: 'Instant OTP or Role ID',
     summary:
       'Explores registered public works by Panchayat, reviews sanctioned budgets, and inspects satellite passes alongside geo-tagged site photographs.',
     constraint: 'Internal draft projects remain private; citizen identity stays protected.',
   },
   {
     role: 'Auditor',
-    gate: 'Admin Approved / Judge ID',
+    gate: 'Admin Approved / Role ID',
     summary:
       'Investigates Evidence Intelligence Graph clusters, verifies satellite and photo evidence, inspects repeated invoices, and authorizes completion.',
     constraint: 'Makes independent verification decisions backed by chronological records.',
   },
   {
     role: 'Government Official',
-    gate: 'Admin Approved / Judge ID',
+    gate: 'Admin Approved / Role ID',
     summary:
       'Registers public works with coordinates, records treasury tranches, uploads progress photos, and documents contractor details.',
     constraint: 'Cannot mark own project Completed, delete evidence, or clear audit flags.',
   },
   {
-    role: 'Administrator & Author',
-    gate: 'Provisioned / Author ID',
+    role: 'Administrator',
+    gate: 'Provisioned / Master ID',
     summary:
-      'Approves official and auditor accounts, assigns project auditors, inspects immutable ActivityLogs, and mints temporary Judge IDs for demos.',
+      'Approves official and auditor accounts, assigns project auditors, inspects immutable ActivityLogs, and issues scoped role access IDs.',
     constraint: 'Every role grant, suspension, and assignment appends to the audit trail.',
   },
 ];
@@ -462,7 +462,7 @@ export function LandingPage() {
                     className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-white px-6 py-3 text-sm font-semibold text-[#033624] hover:bg-[#ECFDF5] transition-colors active:scale-[0.985]"
                   >
                     <KeyRound className="h-4 w-4 text-[#047857]" aria-hidden="true" />
-                    <span>{tx('Sign In / Judge ID', 'लॉगिन / जज आईडी')}</span>
+                    <span>{tx('Sign In & Access IDs', 'लॉगिन व एक्सेस आईडी')}</span>
                   </Link>
                 )}
               </div>
@@ -655,7 +655,7 @@ export function LandingPage() {
                   </div>
                   <p className="text-[11px] text-[#435A4F]">Sanctioned Public Allocation</p>
                   <p className="font-display text-2xl font-bold tabular-nums text-[#033624]">
-                    {projectsPreviewQuery.isLoading ? '₹ —' : formatINR(totalSanctioned)}
+                    {projectsPreviewQuery.isLoading ? '₹ ...' : formatINR(totalSanctioned)}
                   </p>
                 </div>
 
@@ -845,7 +845,7 @@ export function LandingPage() {
             </div>
 
             <div className="mt-8 grid gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-6 lg:row-span-2 border border-emerald-950 surface-sidebar-emerald text-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_20px_48px_-24px_rgba(3,54,36,0.38)]">
+              <div className="bento-rise bento-delay-1 lg:col-span-6 lg:row-span-2 border border-emerald-950 surface-sidebar-emerald text-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_20px_48px_-24px_rgba(3,54,36,0.38)] card-lift">
                 <ParallaxFrame className="aspect-[16/9] bg-[#064E3B]">
                   <img
                     src="/evidence/field-school-wing.jpg"
@@ -890,7 +890,9 @@ export function LandingPage() {
               {ACCOUNTABILITY_BLOCKS.map((item, idx) => (
                 <div
                   key={item.code}
-                  className={`lg:col-span-3 border p-5 rounded-2xl flex flex-col justify-between card-lift ${
+                  className={`bento-rise bento-delay-${idx + 2} ${
+                    idx === 0 || idx === 3 ? 'lg:col-span-4' : 'lg:col-span-2'
+                  } border p-5 rounded-2xl flex flex-col justify-between card-lift ${
                     idx === 0 || idx === 3
                       ? 'border-[#A7F3D0] surface-emerald-mist'
                       : 'border-[#D1FAE5] bg-white'
@@ -959,10 +961,10 @@ export function LandingPage() {
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#A7F3D0]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Author ID, Intelligence Graph &amp; Resend OTP Live</span>
+              <span>Intelligence Graph, Satellite Inspection &amp; Resend OTP Live</span>
             </div>
             <h2 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold text-white">
-              Inspect live projects or launch Auditor &amp; Judge workspaces
+              Inspect live projects or launch Auditor &amp; Official workspaces
             </h2>
             <p className="mt-1.5 text-sm text-emerald-100/80 max-w-2xl">
               Use <code className="font-mono text-[#6EE7B7]">AUTHOR-NIGRANI-01</code> or{' '}
@@ -976,7 +978,7 @@ export function LandingPage() {
               to="/login"
               className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#033624] hover:bg-[#ECFDF5] transition-colors active:scale-[0.985]"
             >
-              Open Sign-In &amp; Judge IDs
+              Open Sign-In &amp; Access IDs
             </Link>
             <Link
               to="/projects"

@@ -20,15 +20,15 @@ import { api, getApiErrorCode, getApiErrorMessage } from '../../lib/api';
 
 const AUTHOR_ACCOUNT = {
   id: 'AUTHOR-NIGRANI-01',
-  role: 'Author Master ID',
-  note: 'Opens the Fake User & Judge ID Generator to showcase any role to reviewers',
+  role: 'Master Access ID',
+  note: 'Opens the Access ID Studio to provision temporary role profiles for field reviewers',
 };
 
 const JUDGE_IDS = [
   { role: 'Citizen', id: 'JUDGE-CITIZEN-01', note: 'Public records, satellite passes & geo-tagged photos' },
   { role: 'Auditor', id: 'JUDGE-AUDITOR-01', note: 'Satellite evidence verification & anomaly triage' },
   { role: 'Official', id: 'JUDGE-OFFICIAL-01', note: 'Project registration & fund tranche updates' },
-  { role: 'Admin', id: 'JUDGE-ADMIN-01', note: 'Demo governance overview & Judge ID studio' },
+  { role: 'Admin', id: 'JUDGE-ADMIN-01', note: 'Governance overview & Access ID studio' },
 ];
 
 export function LoginPage() {
@@ -153,7 +153,7 @@ export function LoginPage() {
         code: getApiErrorCode(err),
         message: getApiErrorMessage(
           err,
-          'Demo account not seeded yet. Run `npm run seed:users` in backend/.'
+          'Access profile is not provisioned on the server yet.'
         ),
       });
     } finally {
@@ -458,14 +458,14 @@ export function LoginPage() {
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#6EE7B7]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Hackathon Showcase · Author &amp; Judge Access</span>
+              <span>Direct Role Access · Governance &amp; Audit IDs</span>
             </div>
             <h2 className="mt-3 font-editorial text-3xl font-semibold leading-tight sm:text-4xl">
-              Launch Author Studio or preview Judge views
+              Launch Access Studio or inspect role views
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-100/80">
-              Sign in with the Author Master ID to create fake Citizen, Auditor, and Official users
-              and distribute unique Judge IDs during your presentation.
+              Sign in with the Master Access ID to issue scoped Citizen, Auditor, and Official
+              credentials or open any role workspace directly.
             </p>
           </div>
 
@@ -485,7 +485,7 @@ export function LoginPage() {
               onClick={() => handleDemoLogin(AUTHOR_ACCOUNT.id, true)}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#033624] transition-colors hover:bg-[#ECFDF5] active:scale-[0.985] disabled:opacity-50 cursor-pointer"
             >
-              <span>Open Author Studio</span>
+              <span>Open Access Studio</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>

@@ -5,7 +5,7 @@ const ARCHITECTURE_LAYERS = [
     layer: 'Frontend Portal',
     stack: 'React 19 + Vite + Tailwind CSS + TanStack Query',
     responsibility:
-      'Role-separated emerald & white workspaces, Resend OTP sign-in, interactive satellite swipe & geo-tag inspection, and Author ID demo user generator.',
+      'Role-separated emerald and white workspaces, Resend OTP sign-in, interactive satellite swipe and geo-tag inspection, and Access ID profile management.',
   },
   {
     layer: 'Application API',

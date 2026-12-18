@@ -110,7 +110,7 @@ export function getApiErrorMessage(err, fallback = 'An unexpected error occurred
     return apiMessage;
   }
   if (err?.code === 'ECONNABORTED' || /timeout/i.test(err?.message || '')) {
-    return 'Request timed out (20s). The Nigrani backend service may be offline or restarting — please retry shortly.';
+    return 'Request timed out (20s). The Nigrani backend service may be offline or restarting, please retry shortly.';
   }
   if (!err?.response && err?.request) {
     return 'Cannot reach the Nigrani backend API right now. Please check backend service status and retry.';

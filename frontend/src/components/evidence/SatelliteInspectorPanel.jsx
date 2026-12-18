@@ -13,10 +13,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { DemoBadge, StatusBadge } from '../common/StatusBadge';
+import { StatusBadge } from '../common/StatusBadge';
 
 function formatDateTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return 'N/A';
   return new Date(iso).toLocaleString('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -89,7 +89,9 @@ export function SatelliteInspectorPanel({
               <span className="font-mono text-xs font-semibold text-[#047857]">
                 {record.projectId}
               </span>
-              <DemoBadge label="Simulated Satellite & EXIF Data" />
+              <span className="text-[11px] font-medium text-[#435A4F]">
+                Geo-Tagged Evidence Pass
+              </span>
             </div>
             <h2 className="mt-1 font-display text-base font-bold text-[#092218] truncate">
               {record.title}
@@ -399,7 +401,7 @@ export function SatelliteInspectorPanel({
               “{review.note}”
               {review.reviewedByName ? (
                 <span className="block mt-1 font-mono text-[11px] text-[#047857]">
-                  — {review.reviewedByName}
+                  Reviewed by {review.reviewedByName}
                 </span>
               ) : null}
             </p>

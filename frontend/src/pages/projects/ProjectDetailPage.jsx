@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FiveStageWorkflowBanner } from '../../components/common/FiveStageWorkflowBanner';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { StatusBadge } from '../../components/common/StatusBadge';
 import { OfficialPhotoVerifyCard } from '../../components/evidence/OfficialPhotoVerifyCard';
 import { OfficialProgressUploadCard } from '../../components/evidence/OfficialProgressUploadCard';
 import { SatelliteInspectorPanel } from '../../components/evidence/SatelliteInspectorPanel';
@@ -226,7 +226,6 @@ export function ProjectDetailPage({ mode = 'public' }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
-            {project.isDemoData ? <DemoBadge /> : null}
             <StatusBadge status={project.status} />
             {isWorkspace && user && ['auditor', 'admin'].includes(user.role) ? (
               <Link
@@ -484,7 +483,7 @@ export function ProjectDetailPage({ mode = 'public' }) {
                   <dd className="font-mono text-xs text-[#044E31]">
                     {project.contractorDetails?.registrationNumber ||
                       project.contractor?.registrationNumber ||
-                      '—'}
+                      'N/A'}
                   </dd>
                 </div>
                 <div>
@@ -829,9 +828,9 @@ export function ProjectDetailPage({ mode = 'public' }) {
                           {formatINR(tr.amount)}
                         </td>
                         <td className="px-5 py-3 font-mono text-xs text-slate-600">
-                          {tr.referenceNumber || '—'}
+                          {tr.referenceNumber || 'N/A'}
                         </td>
-                        <td className="px-5 py-3 text-slate-700">{tr.remarks || '—'}</td>
+                        <td className="px-5 py-3 text-slate-700">{tr.remarks || 'N/A'}</td>
                       </tr>
                     ))}
                   </tbody>

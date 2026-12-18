@@ -15,7 +15,7 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateBlocks';
-import { DemoBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -137,7 +137,6 @@ export function DroneProvidersPage({ mode = 'workspace' }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <DemoBadge label={tx('Simulated Operator Directory', 'प्रदर्शन ऑपरेटर निर्देशिका')} />
           {canOnboardProvider ? (
             <button
               type="button"
@@ -485,7 +484,7 @@ export function DroneProvidersPage({ mode = 'workspace' }) {
                 {projects.length > 0 ? (
                   projects.map((proj) => (
                     <option key={proj.projectId} value={proj.projectId}>
-                      {proj.projectId} — {proj.name}
+                      {proj.projectId} · {proj.name}
                     </option>
                   ))
                 ) : (

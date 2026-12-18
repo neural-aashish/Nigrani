@@ -231,7 +231,7 @@ export function OfficialPhotoVerifyCard({
         height: 864,
         name: 'field-road-paving.jpg (Reused Sample Photo)',
       });
-      setTitle('Completed Site Photo — Reused Duplicate Check');
+      setTitle('Completed Site Photo: Reused Duplicate Check');
     } catch {
       setFileError('Unable to load sample duplicate image.');
     }
@@ -362,7 +362,7 @@ export function OfficialPhotoVerifyCard({
                 >
                   {projectOptions.map((proj) => (
                     <option key={proj.projectId} value={proj.projectId}>
-                      {proj.projectId} — {proj.name} ({proj.physicalProgress ?? 0}%)
+                      {proj.projectId} · {proj.name} ({proj.physicalProgress ?? 0}%)
                     </option>
                   ))}
                 </select>
@@ -510,8 +510,8 @@ export function OfficialPhotoVerifyCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="ai-before-file" className="text-xs font-semibold text-[#092218] cursor-pointer">
                 {tx(
-                  'Before Baseline Photo (Optional — auto-compares stored Before pass if omitted)',
-                  'पूर्व बेसलाइन फ़ोटो (वैकल्पिक — न चुनने पर सहेजे गए पूर्व चित्र से स्वतः तुलना)'
+                  'Before Baseline Photo (Optional: auto-compares stored Before pass if omitted)',
+                  'पूर्व बेसलाइन फ़ोटो (वैकल्पिक: न चुनने पर सहेजे गए पूर्व चित्र से स्वतः तुलना)'
                 )}
               </label>
               {beforePreview ? (
@@ -742,7 +742,7 @@ export function OfficialPhotoVerifyCard({
                 <div>
                   <span className="block text-[10px] text-[#435A4F]">{tx('Sharpness', 'स्पष्टता')}</span>
                   <strong className="text-sm text-[#092218]">
-                    {aiReport.report.metrics?.blurScore ?? '—'}
+                    {aiReport.report.metrics?.blurScore ?? 'N/A'}
                   </strong>
                 </div>
                 <div>

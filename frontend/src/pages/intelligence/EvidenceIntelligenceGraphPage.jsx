@@ -140,7 +140,7 @@ function GraphEntityNode({ data, selected }) {
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#092218] truncate">{data.label}</p>
               <p className="font-mono text-[10px] text-[#435A4F] truncate">
-                pHash: {data.details?.perceptualHash || '—'}
+                pHash: {data.details?.perceptualHash || 'Pending'}
               </p>
             </div>
           </div>
@@ -443,7 +443,7 @@ export function EvidenceIntelligenceGraphPage() {
                 <option value="">All Discovered Suspicious Clusters</option>
                 {allProjects.map((p) => (
                   <option key={p.projectId} value={p.projectId}>
-                    {p.projectId} — {p.name} ({p.district})
+                    {p.projectId} · {p.name} ({p.district})
                   </option>
                 ))}
               </select>
@@ -645,7 +645,7 @@ export function EvidenceIntelligenceGraphPage() {
                 Interactive Entity-Relationship Graph (React Flow)
               </h2>
               <p className="font-mono text-[11px] text-[#435A4F]">
-                {rfNodes.length} nodes · {rfEdges.length} edges — click any node to load its MongoDB record or click an edge for its trigger reason
+                {rfNodes.length} nodes · {rfEdges.length} edges · click any node to load its MongoDB record or click an edge for its trigger reason
               </p>
             </div>
             <div className="flex flex-wrap gap-2 font-mono text-[10px]">
@@ -1137,8 +1137,8 @@ export function EvidenceIntelligenceGraphPage() {
                   <div className="bg-white border border-[#DCE7E0] p-2.5 rounded-[3px]">
                     <span className="text-[10px] text-[#435A4F] block">GSTIN / Amount</span>
                     <span className="font-bold text-[#092218]">
-                      {extractInvoiceMutation.data.gstins?.[0] || '—'} ·{' '}
-                      {extractInvoiceMutation.data.amountsFound?.[0] || '—'}
+                      {extractInvoiceMutation.data.gstins?.[0] || 'N/A'} ·{' '}
+                      {extractInvoiceMutation.data.amountsFound?.[0] || 'N/A'}
                     </span>
                   </div>
                 </div>
@@ -1152,7 +1152,7 @@ export function EvidenceIntelligenceGraphPage() {
                         to={`/workspace/projects/${m.projectId}?tab=audit-act`}
                         className="block border border-red-200 bg-white p-2 rounded-[3px] hover:border-red-400"
                       >
-                        <span className="font-mono font-bold text-[#047857]">{m.projectId}</span> —{' '}
+                        <span className="font-mono font-bold text-[#047857]">{m.projectId}</span> ·{' '}
                         <span className="font-medium text-[#092218]">{m.projectName}</span> ({m.district})
                       </Link>
                     ))}
