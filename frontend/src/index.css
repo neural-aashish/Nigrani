@@ -299,40 +299,40 @@
 @keyframes bentoRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.985);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .bento-rise {
-  animation: bentoRise 460ms var(--ease-enter) both;
+  animation: bentoRise 260ms var(--ease-enter) both;
 }
 
 .bento-delay-1 {
-  animation-delay: 50ms;
+  animation-delay: 25ms;
 }
 
 .bento-delay-2 {
-  animation-delay: 110ms;
+  animation-delay: 50ms;
 }
 
 .bento-delay-3 {
-  animation-delay: 170ms;
+  animation-delay: 75ms;
 }
 
 .bento-delay-4 {
-  animation-delay: 230ms;
+  animation-delay: 100ms;
 }
 
 .bento-delay-5 {
-  animation-delay: 290ms;
+  animation-delay: 125ms;
 }
 
 .bento-delay-6 {
-  animation-delay: 350ms;
+  animation-delay: 150ms;
 }
 
 /* Selective architectural scroll reveal */
