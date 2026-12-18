@@ -13,6 +13,7 @@ import { GeoEvidence } from '../models/GeoEvidence.js';
 import { Panchayat } from '../models/Panchayat.js';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
+import { seedSiteDna } from './seedSiteDna.js';
 
 const DEMO_PROJECTS = [
   {
@@ -1197,6 +1198,8 @@ export async function seedPhase2({ manageConnection = true } = {}) {
       { upsert: true }
     ),
   ]);
+
+  await seedSiteDna({ manageConnection: false });
 
   console.log('=== NIGRANI — PHASE 2 DEMONSTRATION PROJECTS SEED COMPLETE ===');
   console.log(`Created: ${created}, Updated: ${updated} (Total demo projects: ${DEMO_PROJECTS.length})`);

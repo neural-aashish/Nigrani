@@ -55,6 +55,9 @@ export function PublicLayout() {
             <NavLink to="/projects" className={navLinkClass}>
               {tx('GIS & Projects', 'GIS व परियोजनाएं')}
             </NavLink>
+            <NavLink to="/site-dna" className={navLinkClass}>
+              {tx('SiteDNA', 'साइटडीएनए')}
+            </NavLink>
           </nav>
 
           <div className="hidden lg:flex items-center gap-3">
@@ -127,6 +130,13 @@ export function PublicLayout() {
               className="block rounded-xl px-4 py-2.5 text-sm font-medium text-[#092218] hover:bg-[#D1FAE5]/60"
             >
               {tx('GIS & Projects', 'GIS व परियोजनाएं')}
+            </NavLink>
+            <NavLink
+              to="/site-dna"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-xl px-4 py-2.5 text-sm font-medium text-[#092218] hover:bg-[#D1FAE5]/60"
+            >
+              {tx('SiteDNA', 'साइटडीएनए')}
             </NavLink>
             <div className="pt-2 border-t border-[#D1FAE5] flex flex-col gap-2">
               {isAuthenticated && user ? (

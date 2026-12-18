@@ -4,6 +4,7 @@ import {
   Calendar,
   Camera,
   FileText,
+  Fingerprint,
   KeyRound,
   MapPin,
   Network,
@@ -152,6 +153,13 @@ export function RoleDashboardPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
+          <Link
+            to="/workspace/site-dna"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-gradient-to-r from-[#ECFDF5] to-white px-4 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#D1FAE5] transition-colors"
+          >
+            <Fingerprint className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+            <span>{tx('SiteDNA Biometrics', 'साइटडीएनए')}</span>
+          </Link>
           {user?.role === 'auditor' || isAdmin ? (
             <Link
               to="/workspace/intelligence-graph"

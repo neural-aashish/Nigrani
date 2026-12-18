@@ -32,6 +32,12 @@ const EvidenceIntelligenceGraphPage = lazy(() =>
   }))
 );
 
+const SiteDnaPage = lazy(() =>
+  import('./pages/sitedna/SiteDnaPage').then((mod) => ({
+    default: mod.SiteDnaPage,
+  }))
+);
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -77,6 +83,14 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/projects" element={<ProjectsListPage mode="public" />} />
                 <Route path="/projects/:id" element={<ProjectDetailPage mode="public" />} />
+                <Route
+                  path="/site-dna"
+                  element={
+                    <Suspense fallback={<LoadingState label="Loading SiteDNA Visual Biometrics..." />}>
+                      <SiteDnaPage />
+                    </Suspense>
+                  }
+                />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -146,6 +160,14 @@ export default function App() {
                 <Route element={<AppShell />}>
                   <Route path="/workspace/projects" element={<ProjectsListPage mode="workspace" />} />
                   <Route path="/workspace/projects/:id" element={<ProjectDetailPage mode="workspace" />} />
+                  <Route
+                    path="/workspace/site-dna"
+                    element={
+                      <Suspense fallback={<LoadingState label="Loading SiteDNA Visual Biometrics..." />}>
+                        <SiteDnaPage />
+                      </Suspense>
+                    }
+                  />
                   <Route path="/workspace/evidence" element={<SatelliteEvidencePage />} />
                   <Route path="/workspace/directory" element={<DirectoryPage />} />
                   <Route path="/profile" element={<ProfilePage />} />

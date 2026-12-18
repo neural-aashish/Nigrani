@@ -3,6 +3,7 @@ import {
   Building2,
   Camera,
   ChevronRight,
+  Fingerprint,
   FolderKanban,
   FolderPlus,
   KeyRound,
@@ -36,6 +37,7 @@ const ROUTE_TITLES = {
   '/workspace/projects': 'Infrastructure Project Registry',
   '/workspace/projects/new': 'Register Infrastructure Project',
   '/workspace/evidence': 'Satellite, GIS & AI Photo Verify',
+  '/workspace/site-dna': 'SiteDNA Visual Identity & Change Intelligence',
   '/workspace/intelligence-graph': 'Evidence Intelligence Graph',
   '/workspace/drones': 'Drone Survey Connect',
   '/workspace/directory': 'Panchayats & Contractors',
@@ -73,6 +75,11 @@ export function AppShell() {
       label: tx('Role Dashboard', 'मुख्य डैशबोर्ड'),
       to: homePath,
       icon: LayoutDashboard,
+    },
+    {
+      label: tx('SiteDNA Biometrics', 'साइटडीएनए पहचान'),
+      to: '/workspace/site-dna',
+      icon: Fingerprint,
     },
     ...(user?.role === 'citizen' || user?.role === 'auditor'
       ? [

@@ -23,6 +23,14 @@ from app.intelligence_graph import (
     analyze_intelligence_graph,
     extract_invoice_metadata,
 )
+from app.sitedna import (
+    SiteDnaBaselineRequest,
+    SiteDnaTimelineRequest,
+    SiteDnaVerifyRequest,
+    analyze_sitedna_timeline,
+    build_site_dna_baseline,
+    verify_site_dna_capture,
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -430,3 +438,21 @@ def analyze_graph(payload: IntelligenceGraphRequest):
 def extract_invoice(payload: ExtractInvoiceRequest):
     """Extract invoice numbers, GSTINs, dates, and rupee totals from PDF/text documents."""
     return extract_invoice_metadata(payload)
+
+
+@app.post("/site-dna/baseline", dependencies=[Depends(verify_service_key)])
+def site_dna_baseline(payload: SiteDnaBaselineRequest):
+    """Generate a visual SiteDNA baseline fingerprint (ORB descriptors + structural cues + pHash)."""
+    return build_site_dna_baseline(payload)
+
+
+@app.post("/site-dna/verify-capture", dependencies=[Depends(verify_service_key)])
+def site_dna_verify(payload: SiteDnaVerifyRequest):
+    """Verify an active proof capture session using ORB scene matching, pan continuity, GPS drift, and visual diff."""
+    return verify_site_dna_capture(payload)
+
+
+@app.post("/site-dna/compare-timeline", dependencies=[Depends(verify_service_key)])
+def site_dna_compare_timeline(payload: SiteDnaTimelineRequest):
+    """Compare chronological site inspections to flag discrepancies between reported progress and visual evidence."""
+    return analyze_sitedna_timeline(payload)

@@ -18,6 +18,7 @@ import evidenceRoutes from './routes/evidence.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import intelligenceGraphRoutes from './routes/intelligenceGraph.routes.js';
 import projectRoutes from './routes/project.routes.js';
+import siteDnaRoutes from './routes/sitedna.routes.js';
 import { AppError } from './utils/apiResponse.js';
 
 export function createApp() {
@@ -63,7 +64,8 @@ export function createApp() {
     if (
       req.path.startsWith('/api/evidence/') ||
       req.path.startsWith('/api/projects/') ||
-      req.path.startsWith('/api/intelligence-graph/')
+      req.path.startsWith('/api/intelligence-graph/') ||
+      req.path.startsWith('/api/site-dna/')
     ) {
       return jsonUpload(req, res, next);
     }
@@ -96,6 +98,7 @@ export function createApp() {
   app.use('/api/projects', projectRoutes);
   app.use('/api/evidence', evidenceRoutes);
   app.use('/api/intelligence-graph', intelligenceGraphRoutes);
+  app.use('/api/site-dna', siteDnaRoutes);
   app.use('/api/complaints', complaintRoutes);
   app.use('/api/audit-actions', auditActionRoutes);
   app.use('/api/drones', droneRoutes);

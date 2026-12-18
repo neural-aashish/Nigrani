@@ -4,19 +4,23 @@ import { env } from './config/env.js';
 import { DroneProvider } from './models/DroneProvider.js';
 import { GeoEvidence } from './models/GeoEvidence.js';
 import { Project } from './models/Project.js';
+import { SiteDnaInspection } from './models/SiteDnaInspection.js';
 import { User } from './models/User.js';
 import { seedPhase2 } from './scripts/seedPhase2.js';
+import { seedSiteDna } from './scripts/seedSiteDna.js';
 import { seedUsers } from './scripts/seedUsers.js';
 
 async function ensureDemoSeeded() {
   if (!env.AUTO_SEED_DEMO || env.NODE_ENV === 'test') return;
 
-  const [demoUsersCount, demoProjectsCount, droneCount, crossProjectEvidenceExists] = await Promise.all([
-    User.countDocuments({ isDemoAccount: true }),
-    Project.countDocuments({ isDemoData: true }),
-    DroneProvider.countDocuments({ isDemoData: true }),
-    GeoEvidence.exists({ projectId: 'NGR-RJ-2026-0014', isDemoData: true }),
-  ]);
+  const [demoUsersCount, demoProjectsCount, droneCount, crossProjectEvidenceExists, siteDnaSeedExists] =
+    await Promise.all([
+      User.countDocuments({ isDemoAccount: true }),
+      Project.countDocuments({ isDemoData: true }),
+      DroneProvider.countDocuments({ isDemoData: true }),
+      GeoEvidence.exists({ projectId: 'NGR-RJ-2026-0014', isDemoData: true }),
+      SiteDnaInspection.exists({ projectId: 'NGR-RJ-2026-0003', isDemoData: true }),
+    ]);
 
   if (demoUsersCount === 0) {
     console.log('AUTO_SEED_DEMO: Seeding initial Author & Judge accounts...');
@@ -25,6 +29,10 @@ async function ensureDemoSeeded() {
   if (demoProjectsCount === 0 || droneCount === 0 || !crossProjectEvidenceExists) {
     console.log('AUTO_SEED_DEMO: Seeding initial projects, cross-project graph evidence, and drone providers...');
     await seedPhase2({ manageConnection: false });
+  }
+  if (!siteDnaSeedExists) {
+    console.log('AUTO_SEED_DEMO: Seeding initial SiteDNA baselines and longitudinal inspections...');
+    await seedSiteDna({ manageConnection: false });
   }
 }
 
