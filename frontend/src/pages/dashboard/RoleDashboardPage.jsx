@@ -111,23 +111,27 @@ export function RoleDashboardPage() {
     <div className="space-y-6 animate-settle">
       <div className="border border-[#D1FAE5] surface-emerald-frost p-6 rounded-2xl shadow-[0_14px_34px_-22px_rgba(3,54,36,0.18)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#033624]">
-              {tx('Welcome,', 'स्वागत है,')} {user?.name}
-            </h1>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#033624]">
+            {tx('Welcome,', 'स्वागत है,')} {user?.name}
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#435A4F]">
             <RoleBadge role={user?.role} />
             <StatusBadge status={user?.accountStatus} />
             {user?.demoAccessId ? (
-              <span className="rounded-full border border-[#A7F3D0] bg-white px-2.5 py-0.5 font-mono text-xs font-medium text-[#064E3B]">
-                {user.demoAccessId}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-[#D1FAE5] px-3 py-0.5 text-[11px] font-medium text-[#064E3B] shadow-2xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#047857]" aria-hidden="true" />
+                <span>ID: {user.demoAccessId}</span>
               </span>
             ) : null}
+            {user?.department ? (
+              <span>
+                · {user.department}
+                {user.designation ? `, ${user.designation}` : ''}
+              </span>
+            ) : (
+              <span>· {overview?.phase?.current || tx('Nigrani Workspace', 'निगरानी कार्यक्षेत्र')}</span>
+            )}
           </div>
-          <p className="mt-1.5 text-sm text-[#435A4F]">
-            {user?.department
-              ? `${user.department}${user.designation ? `, ${user.designation}` : ''}`
-              : overview?.phase?.current || tx('Nigrani Workspace', 'निगरानी कार्यक्षेत्र')}
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">

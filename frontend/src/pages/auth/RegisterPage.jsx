@@ -1,10 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Clock, Loader2, MailCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { OtpCodeInput } from '../../components/auth/OtpCodeInput';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
-import { api, getApiErrorMessage, getApiFieldErrors } from '../../lib/api';
+import { getApiErrorMessage, getApiFieldErrors } from '../../lib/api';
 
 const ROLE_OPTIONS = [
   {
@@ -55,16 +54,6 @@ export function RegisterPage() {
   const [otp, setOtp] = useState('');
   const [cooldownSec, setCooldownSec] = useState(0);
   const [notice, setNotice] = useState('');
-
-  const authConfigQuery = useQuery({
-    queryKey: ['auth-config'],
-    queryFn: async () => {
-      const res = await api.get('/auth/config');
-      return res.data?.data;
-    },
-    staleTime: 60000,
-    retry: 1,
-  });
 
   useEffect(() => {
     if (cooldownSec <= 0) return undefined;
@@ -119,7 +108,7 @@ export function RegisterPage() {
         const res = await requestOtp({ email: form.email.trim(), purpose: 'register' });
         setOtpRequested(true);
         setCooldownSec(res?.data?.cooldownSeconds || 30);
-        setNotice(`A random 6-digit verification code was sent to ${form.email.trim()} via Resend.`);
+        setNotice(`A random 6-digit verification code was sent to ${form.email.trim()}.`);
         return;
       }
 
@@ -198,25 +187,12 @@ export function RegisterPage() {
     );
   }
 
-  const resendReady = authConfigQuery.data?.resendConfigured;
-
   return (
-    <div className="bg-[#F7FAF8] py-12 sm:py-16 px-4 sm:px-6">
+    <div className="min-h-full surface-hero-emerald-white py-12 sm:py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-xl animate-settle">
-        <div className="border border-[#DCE7E0] bg-white p-6 sm:p-8 rounded-[4px]">
+        <div className="border border-[#D1FAE5] bg-white/95 p-6 rounded-3xl sm:p-8 shadow-[0_24px_60px_-24px_rgba(3,54,36,0.2)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs text-[#047857]">Resend OTP Registration</span>
-            {authConfigQuery.isSuccess ? (
-              <span
-                className={`rounded-[3px] border px-2 py-0.5 font-mono text-[11px] ${
-                  resendReady
-                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                    : 'border-amber-200 bg-amber-50 text-[#B45309]'
-                }`}
-              >
-                {resendReady ? 'Resend Email Ready' : 'Set RESEND_API_KEY in backend/.env'}
-              </span>
-            ) : null}
+            <span className="font-mono text-xs text-[#047857]">Email Verification</span>
           </div>
 
           <div className="mt-3 flex items-center gap-4">
@@ -228,11 +204,11 @@ export function RegisterPage() {
               className="h-14 w-auto shrink-0 object-contain"
             />
             <div>
-              <h1 className="font-display text-2xl font-bold text-[#092218]">
+              <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#033624]">
                 Create Nigrani Account
               </h1>
               <p className="mt-1 text-sm text-[#435A4F]">
-                Citizens activate immediately after Resend email OTP verification. Officials and auditors
+                Citizens activate immediately after email OTP verification. Officials and auditors
                 await administrator approval.
               </p>
             </div>
@@ -350,7 +326,7 @@ export function RegisterPage() {
                   <span className="font-mono text-xs text-[#047857]">Expires in 10 min</span>
                 </div>
                 <p className="text-xs leading-relaxed text-[#435A4F]">
-                  Sent to {form.email} via Resend.
+                  Sent to {form.email}.
                 </p>
                 <OtpCodeInput id="reg-otp" value={otp} onChange={setOtp} disabled={submitting} />
                 <div className="flex items-center justify-between text-xs pt-1">
@@ -376,14 +352,14 @@ export function RegisterPage() {
                           purpose: 'register',
                         });
                         setCooldownSec(res?.data?.cooldownSeconds || 30);
-                        setNotice('A fresh random 6-digit code was sent via Resend.');
+                        setNotice('A fresh 6-digit verification code was sent to your email.');
                       } catch (err) {
-                        setErrorMessage(getApiErrorMessage(err, 'Could not resend the code.'));
+                        setErrorMessage(getApiErrorMessage(err, 'Could not send another code right now.'));
                       }
                     }}
                     className="font-semibold text-[#047857] hover:text-[#033624] disabled:opacity-50 cursor-pointer"
                   >
-                    {cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend code'}
+                    {cooldownSec > 0 ? `Send again in ${cooldownSec}s` : 'Send another code'}
                   </button>
                 </div>
               </div>
@@ -480,7 +456,7 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#047857] px-4 py-3 text-sm font-semibold text-white hover:bg-[#065F46] active:scale-[0.985] disabled:opacity-60 transition-colors cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-full surface-emerald-pill px-5 py-3 text-sm font-semibold text-white active:scale-[0.985] disabled:opacity-60 transition-transform cursor-pointer"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               <span>
@@ -488,7 +464,7 @@ export function RegisterPage() {
                   ? 'Please wait…'
                   : otpRequested
                     ? 'Verify OTP & Create Account'
-                    : 'Send 6-Digit Code via Resend'}
+                    : 'Send 6-Digit Email Code'}
               </span>
             </button>
           </form>
@@ -496,7 +472,7 @@ export function RegisterPage() {
           <div className="mt-6 border-t border-[#DCE7E0] pt-5 text-sm text-[#435A4F] flex items-center justify-between">
             <span>Already registered?</span>
             <Link to="/login" className="font-semibold text-[#047857] hover:text-[#033624]">
-              Sign In or Use Judge ID →
+              Sign In or Use Access ID →
             </Link>
           </div>
         </div>

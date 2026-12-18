@@ -5,13 +5,13 @@ const ARCHITECTURE_LAYERS = [
     layer: 'Frontend Portal',
     stack: 'React 19 + Vite + Tailwind CSS + TanStack Query',
     responsibility:
-      'Role-separated emerald and white workspaces, Resend OTP sign-in, interactive satellite swipe and geo-tag inspection, and Access ID profile management.',
+      'Role-separated emerald and white workspaces, email OTP sign-in, interactive satellite swipe and geo-tag inspection, and Access ID profile management.',
   },
   {
     layer: 'Application API',
     stack: 'Node.js + Express + MongoDB + Mongoose + JWT',
     responsibility:
-      'Zod input validation, HMAC-SHA256 email OTP verification via Resend, refresh token family rotation, RBAC enforcement, and immutable ActivityLog recording.',
+      'Zod input validation, HMAC-SHA256 email OTP verification, refresh token family rotation, RBAC enforcement, and immutable ActivityLog recording.',
   },
   {
     layer: 'AI Verification Service',
@@ -22,7 +22,7 @@ const ARCHITECTURE_LAYERS = [
 ];
 
 const MODULES = [
-  { id: 'Auth & OTP', scope: 'Resend 6-digit Random OTP, Author/Judge IDs, RBAC & Session Rotation', status: 'Active' },
+  { id: 'Auth & OTP', scope: '6-Digit Email OTP, Role Access IDs, RBAC & Session Rotation', status: 'Active' },
   { id: 'Projects & Funds', scope: 'Project Registration, Budget Tranches & Role-Enforced Lifecycle', status: 'Active' },
   { id: 'Geo & Satellite', scope: 'Satellite Before/After Passes, EXIF GPS Drift & Auditor Verification', status: 'Active' },
   { id: 'AI Screening', scope: 'Perceptual Hashing, Duplicate Photo Detection & Visual Diff Engine', status: 'Integrated' },

@@ -923,7 +923,7 @@ export function LandingPage() {
                 Four distinct roles with server-enforced boundaries
               </h2>
               <p className="mt-2 text-sm text-[#435A4F] leading-relaxed">
-                Every action is verified by JWT authentication, role middleware, and Resend OTP or
+                Every action is verified by JWT authentication, role middleware, and email OTP or
                 authorized access IDs.
               </p>
             </div>
@@ -961,7 +961,7 @@ export function LandingPage() {
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#A7F3D0]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Intelligence Graph, Satellite Inspection &amp; Resend OTP Live</span>
+              <span>Intelligence Graph, Satellite Inspection &amp; Email OTP Live</span>
             </div>
             <h2 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold text-white">
               Inspect live projects or launch Auditor &amp; Official workspaces

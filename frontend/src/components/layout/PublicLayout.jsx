@@ -209,7 +209,7 @@ export function PublicLayout() {
             <div className="md:col-span-3 space-y-2">
               <h2 className="font-mono text-xs font-medium text-[#A7F3D0]">Accountability Scope</h2>
               <p className="text-sm text-emerald-100/80 leading-relaxed">
-                Role-enforced lifecycle controls, Resend OTP authentication, NetworkX evidence
+                Role-enforced lifecycle controls, email OTP authentication, NetworkX evidence
                 graphs, satellite &amp; EXIF checks, and immutable audit logs.
               </p>
             </div>

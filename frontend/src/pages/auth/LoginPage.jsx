@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,7 +15,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { OtpCodeInput } from '../../components/auth/OtpCodeInput';
 import { ROLE_HOME_PATHS, useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { api, getApiErrorCode, getApiErrorMessage } from '../../lib/api';
+import { getApiErrorCode, getApiErrorMessage } from '../../lib/api';
 
 const AUTHOR_ACCOUNT = {
   id: 'AUTHOR-NIGRANI-01',
@@ -51,16 +50,6 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
   const [errorState, setErrorState] = useState(null);
-
-  const authConfigQuery = useQuery({
-    queryKey: ['auth-config'],
-    queryFn: async () => {
-      const res = await api.get('/auth/config');
-      return res.data?.data;
-    },
-    staleTime: 60000,
-    retry: 1,
-  });
 
   useEffect(() => {
     if (cooldownSec <= 0) return undefined;
@@ -121,7 +110,7 @@ export function LoginPage() {
         const res = await requestOtp({ email: email.trim(), purpose: 'login' });
         setOtpRequested(true);
         setCooldownSec(res?.data?.cooldownSeconds || 30);
-        setNotice(`A random 6-digit verification code was sent to ${email.trim()} via Resend.`);
+        setNotice(`A random 6-digit verification code was sent to ${email.trim()}.`);
       } else {
         if (otp.length !== 6) {
           setErrorState({ message: 'Enter all 6 digits of your email verification code.' });
@@ -170,7 +159,6 @@ export function LoginPage() {
   }
 
   const isPending = errorState?.code === 'ACCOUNT_PENDING_APPROVAL';
-  const resendReady = authConfigQuery.data?.resendConfigured;
 
   return (
     <div className="min-h-full surface-hero-emerald-white px-4 py-10 sm:px-6 sm:py-14">
@@ -179,17 +167,6 @@ export function LoginPage() {
         <section className="border border-[#D1FAE5] bg-white/95 p-6 rounded-3xl sm:p-8 shadow-[0_24px_60px_-24px_rgba(3,54,36,0.2)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs text-[#047857]">Portal Authentication</span>
-            {authConfigQuery.isSuccess ? (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[11px] ${
-                  resendReady
-                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                    : 'border-amber-200 bg-amber-50 text-[#B45309]'
-                }`}
-              >
-                {resendReady ? 'Resend OTP Live' : 'Set RESEND_API_KEY in backend/.env'}
-              </span>
-            ) : null}
           </div>
 
           <div className="mt-4 flex items-center gap-4">
@@ -206,8 +183,8 @@ export function LoginPage() {
               </h1>
               <p className="mt-1 text-sm leading-relaxed text-[#435A4F]">
                 {tx(
-                  'Verify with a random 6-digit Resend OTP, your password, or an Author / Judge ID.',
-                  '6-अंकीय Resend OTP कोड, पासवर्ड या ऑथर / जज आईडी से प्रवेश करें।'
+                  'Verify with a 6-digit email OTP, your password, or a role Access ID.',
+                  '6-अंकीय ईमेल OTP कोड, पासवर्ड या एक्सेस आईडी से प्रवेश करें।'
                 )}
               </p>
             </div>
@@ -229,7 +206,7 @@ export function LoginPage() {
                   : 'border-transparent text-[#435A4F] hover:text-[#092218]'
               }`}
             >
-              Resend OTP
+              Email OTP
             </button>
             <button
               type="button"
@@ -404,10 +381,10 @@ export function LoginPage() {
                       try {
                         const res = await requestOtp({ email: email.trim(), purpose: 'login' });
                         setCooldownSec(res?.data?.cooldownSeconds || 30);
-                        setNotice('A fresh random 6-digit code was sent via Resend.');
+                        setNotice('A fresh 6-digit verification code was sent to your email.');
                       } catch (err) {
                         setErrorState({
-                          message: getApiErrorMessage(err, 'Could not resend the code.'),
+                          message: getApiErrorMessage(err, 'Could not send another code right now.'),
                         });
                       } finally {
                         setSubmitting(false);
@@ -415,7 +392,7 @@ export function LoginPage() {
                     }}
                     className="font-semibold text-[#047857] hover:text-[#033624] disabled:opacity-50 cursor-pointer"
                   >
-                    {cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend code'}
+                    {cooldownSec > 0 ? `Send again in ${cooldownSec}s` : 'Send another code'}
                   </button>
                 </div>
               </div>
@@ -440,7 +417,7 @@ export function LoginPage() {
                       ? 'Sign In'
                       : otpRequested
                         ? 'Verify Code & Sign In'
-                        : 'Send 6-Digit Code via Resend'}
+                        : 'Send 6-Digit Email Code'}
               </span>
             </button>
           </form>
@@ -448,12 +425,12 @@ export function LoginPage() {
           <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#DCE7E0] pt-5 text-sm text-[#435A4F]">
             <span>New to Nigrani?</span>
             <Link to="/register" className="font-semibold text-[#047857] hover:text-[#033624]">
-              Create account with Resend OTP →
+              Create account with Email OTP →
             </Link>
           </div>
         </section>
 
-        {/* RIGHT: DEEP EMERALD GRADIENT AUTHOR & JUDGE SHOWCASE ACCESS */}
+        {/* RIGHT: DEEP EMERALD GRADIENT ACCESS STUDIO */}
         <section className="border border-emerald-950 surface-sidebar-emerald px-6 py-8 text-white rounded-3xl sm:px-8 sm:py-9 space-y-6 shadow-[0_24px_56px_-24px_rgba(3,54,36,0.45)]">
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#6EE7B7]">
@@ -499,9 +476,9 @@ export function LoginPage() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <p className="text-sm font-semibold text-white">{item.role}</p>
-                    <code className="rounded-[2px] bg-[#04412B] border border-emerald-800 px-2 py-0.5 font-mono text-xs text-[#6EE7B7]">
+                    <span className="rounded-full bg-white/10 border border-emerald-400/25 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[#A7F3D0]">
                       {item.id}
-                    </code>
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-emerald-100/75">{item.note}</p>
                 </div>
